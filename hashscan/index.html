@@ -54,6 +54,18 @@
     <p v-if="uploadMsg" class="text-sm mt-2" :class="uploadOk ? 'text-emerald-600' : 'text-red-600'">{{ uploadMsg }}</p>
   </div>
   <section class="mt-8 border-t pt-6">
+    <h2 class="text-lg font-bold mb-2">子项目：本地视频批量处理 videoclean.py</h2>
+    <p class="text-sm text-gray-600 mb-3">纯本地处理，不连云端、不需要令牌：对一个文件夹里的视频做<b>内部去重</b>和<b>去广告</b>。判定口径与上面一致——快速算头部 hash（默认开头 1MB 的 SHA-256）加文件大小。</p>
+    <p class="text-sm mb-3"><a href="videoclean.py" download class="text-blue-600 underline">下载 videoclean.py</a>（Python 3，只用标准库），双击或 python videoclean.py 运行。</p>
+    <h3 class="font-semibold text-sm mb-1">怎么用</h3>
+    <p class="text-sm text-gray-600 mb-2"><b>步骤 1</b> 输入要处理的文件夹路径（直接回车 = 脚本所在文件夹）。<b>步骤 2</b> 广告文件夹：把广告视频放一个文件夹，指定它，脚本算出广告 hash 存进同目录的 videoclean-ads.json；以后再指定广告文件夹，新广告 hash 追加进库；没有广告要去的直接回车跳过。</p>
+    <p class="text-sm text-gray-600 mb-2">然后脚本扫描视频、列出清单，直接回车即移动（输入 n 取消）：广告视频和重复视频集中移进目标文件夹下的「_重复与广告」（分「广告」「重复」两个子文件夹，按原相对路径存放）；<b>重复视频每组只留一份在原地</b>，其余移走。结束停在完成提示、按 Enter 再退出。</p>
+    <pre class="mono text-sm bg-gray-50 border rounded p-3 overflow-x-auto">python videoclean.py D:\视频
+python videoclean.py D:\视频 --ads D:\广告样本
+python videoclean.py D:\视频 --head-size 2 --yes</pre>
+    <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded p-3 mb-3">头部 hash 只看文件开头一段：头部与大小都相同才判重复/广告。极少数头部相同、后面不同的文件可能误判，移动前请看清清单。</p>
+  </section>
+  <section class="mt-8 border-t pt-6">
     <h2 class="text-lg font-bold mb-2">客户端 hashscan.py — 用法</h2>
     <p class="text-sm text-gray-600 mb-3">直接运行客户端就进扫描，一共两步：<b>步骤 1</b> 输入要扫描的目录路径；<b>步骤 2</b> 选项目（列出已有项目，输入序号选用，上次用过的直接按 Enter）。然后扫描上传，重复文件（和库重复 + 本批内重复）列出清单、直接回车即移到目标文件夹的子文件夹 duplicates（输入 n 取消）。扫描时显示进度条。自体去重：同一批里内容相同的文件也算重复，只保留第一个。头部大小等额外配置只在首次运行时问一次，存进配置文件，以后直接用；不喜欢就删除配置文件重新设置。项目列表在后台预取，输入路径时不卡顿；结束后停在完成提示、按 Enter 再退出，双击运行窗口不会一闪而过。</p>
     <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded p-3 mb-3">只算文件头部 hash：默认只取每个文件开头 1MB 算 SHA-256（小于 1MB 取全部），速度快，但头部相同、后面不同的两个文件会被误判为重复——模式 2 移动前请看清确认清单。头部大小可用 --head-size 改（单位 MB）。</p>
