@@ -54,9 +54,9 @@
     <p v-if="uploadMsg" class="text-sm mt-2" :class="uploadOk ? 'text-emerald-600' : 'text-red-600'">{{ uploadMsg }}</p>
   </div>
   <section class="mt-8 border-t pt-6">
-    <h2 class="text-lg font-bold mb-2">子项目：本地视频批量处理（dyfilter 集成版）</h2>
-    <p class="text-sm text-gray-600 mb-3">去重去广告已并入二筛工具 dyfilter，成为其中一个按钮：对当前列表直接分析打标记（广告/重复徽标 + 筛选），<b>不移动任何文件</b>。判定口径与上面一致——快速算头部 hash（默认开头 1MB 的 SHA-256）加文件大小。广告 hash 库保存在本站「广告hash库」项目里，同时本地 videoclean-ads.json 也可离线读取；可输入广告文件夹路径添加，也可把当前视频标为广告。</p>
-    <p class="text-sm mb-3"><a href="dyfilter.pyz" download class="text-blue-600 underline">下载 dyfilter.pyz</a>（单文件，Python 3 + Flask），运行 python dyfilter.pyz 打开二筛页面，点「去重去广告」即可；首次同步网站时粘贴一次 lightapi 令牌（与 hashscan.py 共用）。</p>
+    <h2 class="text-lg font-bold mb-2">子项目：本地视频批量处理（dy1 / dy2 / dy3）</h2>
+    <p class="text-sm text-gray-600 mb-3">三段式已全部上架：dy1 粗筛（第一关，缩略图网格、5 星保留、1 星标记广告）→ dy2 快看（二筛快速过片，只查重复）→ dy3 长看（多文件夹长期观看，评分/备注/续看按 hash 保存）。判定口径与上面一致——头部 hash（开头 1MB 的 SHA-256）加文件大小；dy2 评分会单向导入 dy3，不覆盖 dy3 后续修改。</p>
+    <p class="text-sm mb-3"><a href="dy1.pyz" download class="text-blue-600 underline">下载 dy1.pyz</a>（粗筛） · <a href="dy2.pyz" download class="text-blue-600 underline">下载 dy2.pyz</a>（快看） · <a href="dy3.pyz" download class="text-blue-600 underline">下载 dy3.pyz</a>（长看）。三件均为单文件，运行环境 Python 3 + Flask；dy1 缩略图需要 ffmpeg（没有时页面会提示）。项目报告：<a href="dy123-report.html" class="text-blue-600 underline">dy1 / dy2 / dy3 项目报告</a>。</p>
     <p class="text-sm mb-3"><a href="videoclean.py" download class="text-blue-600 underline">下载 videoclean.py</a>（Python 3，只用标准库），双击或 python videoclean.py 运行。</p>
     <h3 class="font-semibold text-sm mb-1">独立脚本 videoclean.py（直接移动文件版）</h3>
     <p class="text-sm text-gray-600 mb-2"><b>步骤 1</b> 输入要处理的文件夹路径（直接回车 = 脚本所在文件夹）。<b>步骤 2</b> 广告文件夹：把广告视频放一个文件夹，指定它，脚本算出广告 hash 存进同目录的 videoclean-ads.json；以后再指定广告文件夹，新广告 hash 追加进库；没有广告要去的直接回车跳过。</p>

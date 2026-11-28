@@ -112,7 +112,7 @@
 <li><b>Windows 改名</b>：沿用 dy2 已有的句柄占用重试 + 前端释放 src 后切回时间点，dy3 标签回写同机制。</li>
 <li><b>hash 缓存</b>：(path,size,mtime)→hash 跳过机制；dy2 目录旁落 .dy2_hash.tsv 保持无库定位。</li>
 </ul>
-<div class="callout">实施顺序：① dy2 定版（撤广告、查重复、hash 缓存）+ 骨架抽离到 shared/；② dy3 先行验证带库复用；③ dy1 重构（缩略图激进预生成、广告库、5 星归档）。每件完成即挂 hashscan 子项目区，浏览器验收下载。</div>
+<div class="callout">实施状态：三件已完成并挂 hashscan 子项目区。dy2 定版（撤广告、查重复、hash 缓存）；dy3 长看（多文件夹、sqlite3 记录、沉浸播放、dy2 评分单向导入）；dy1 粗筛（缩略图激进预生成、广告库、5 星归档）。本地接口与页面实测通过，等待真实目录使用反馈。</div>
 </main>
 </body>
 </html>
