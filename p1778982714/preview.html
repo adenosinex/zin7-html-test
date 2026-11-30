@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>运动项目投入产出比（ROI）评估模型</title>
+    <style>
+/* ==========================================================================
+   Design Tokens & Modern Adaptive Theme (Light / Dark)
+   ========================================================================== */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-serif: "Times New Roman", Times, "Songti SC", SimSun, serif;
+
+  /* Color Palette - Light */
+  --bg-page: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-muted: #f8fafc;
+  --bg-subtle: #f1f5f9;
+
+  --border-light: #e2e8f0;
+  --border-subtle: #cbd5e1;
+
+  --text-main: #0f172a;
+  --text-body: #334155;
+  --text-muted: #64748b;
+
+  --primary: #2563eb;
+  --primary-strong: #1d4ed8;
+  --primary-light: #eff6ff;
+  --primary-text: #1e40af;
+
+  --success: #059669;
+  --success-light: #ecfdf5;
+  --success-text: #065f46;
+
+  --warning: #d97706;
+  --warning-light: #fffbeb;
+  --warning-text: #92400e;
+
+  --danger: #dc2626;
+  --danger-light: #fef2f2;
+  --danger-text: #991b1b;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-page: #0b1120;
+    --bg-card: #131d33;
+    --bg-muted: #1e293b;
+    --bg-subtle: #24344d;
+
+    --border-light: #24344d;
+    --border-subtle: #334155;
+
+    --text-main: #f8fafc;
+    --text-body: #cbd5e1;
+    --text-muted: #94a3b8;
+
+    --primary: #3b82f6;
+    --primary-strong: #60a5fa;
+    --primary-light: rgba(59, 130, 246, 0.15);
+    --primary-text: #93c5fd;
+
+    --success: #10b981;
+    --success-light: rgba(16, 185, 129, 0.15);
+    --success-text: #6ee7b7;
+
+    --warning: #f59e0b;
+    --warning-light: rgba(245, 158, 11, 0.15);
+    --warning-text: #fcd34d;
+
+    --danger: #ef4444;
+    --danger-light: rgba(239, 68, 68, 0.15);
+    --danger-text: #fca5a5;
+
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* ==========================================================================
+   Reset & Global Baseline
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-body);
+  background-color: var(--bg-page);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 640px) {
+  body {
+    padding: 32px 20px;
+  }
+}
+
+.container {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  background-color: var(--bg-card);
+  padding: 24px 20px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-light);
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding: 40px;
+  }
+}
+
+/* ==========================================================================
+   Header Banner
+   ========================================================================== */
+.page-header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #38bdf8 100%);
+  color: #ffffff;
+  margin: -24px -20px 28px -20px;
+  padding: 32px 20px;
+  border-bottom: 4px solid #60a5fa;
+}
+
+@media (min-width: 640px) {
+  .page-header {
+    margin: -40px -40px 36px -40px;
+    padding: 44px 40px;
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+  }
+}
+
+.page-header h1 {
+  margin: 0 0 10px 0;
+  font-size: clamp(22px, 5.5vw, 32px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.page-header p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #e0f2fe;
+  opacity: 0.95;
+}
+
+/* ==========================================================================
+   Summary Card Component (.sum-card, .sum-title, .sum-item)
+   ========================================================================== */
+.sum-card {
+  background: var(--bg-muted);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 28px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 600px) {
+  .sum-card {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    padding: 20px;
+    gap: 16px;
+  }
+}
+
+.sum-title {
+  grid-column: 1 / -1;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 6px;
+}
+
+.sum-item {
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-body);
+}
+
+.sum-item strong {
+  color: var(--text-main);
+  font-size: 16px;
+}
+
+/* ==========================================================================
+   Typography & Flow Elements
+   ========================================================================== */
+h2 {
+  font-size: clamp(18px, 4vw, 22px);
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 36px 0 16px 0;
+  padding-left: 12px;
+  border-left: 4px solid var(--primary);
+  line-height: 1.4;
+}
+
+h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 24px 0 12px 0;
+  line-height: 1.5;
+}
+
+p, ul {
+  margin: 0 0 16px 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+ul {
+  padding-left: 20px;
+}
+
+li {
+  margin-bottom: 8px;
+  line-height: 1.65;
+}
+
+/* Interactive elements & links touch target rule */
+a, button, [role="button"] {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ==========================================================================
+   Formula Container
+   ========================================================================== */
+.formula-container {
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 20px 16px;
+  margin: 24px 0;
+  text-align: center;
+}
+
+.formula-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.formula-display {
+  font-family: var(--font-serif);
+  font-size: clamp(18px, 5vw, 24px);
+  font-weight: 700;
+  color: var(--primary-strong);
+  margin: 12px 0;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.formula-display span.math {
+  font-style: italic;
+  color: var(--primary);
+  padding: 0 2px;
+}
+
+.formula-note {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   Matrix Grid / Table
+   ========================================================================== */
+.matrix-table {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  width: 100%;
+  margin: 20px 0 32px 0;
+}
+
+@media (min-width: 540px) {
+  .matrix-table {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .matrix-table {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.matrix-cell {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-top: 4px solid var(--primary);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+}
+
+.matrix-cell.cost {
+  border-top-color: var(--danger);
+}
+
+.matrix-cell-title {
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 12px;
+  color: var(--text-main);
+  text-align: center;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.matrix-cell ul {
+  padding-left: 18px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-body);
+  flex-grow: 1;
+}
+
+.matrix-cell li {
+  margin-bottom: 6px;
+}
+
+/* ==========================================================================
+   Project Cards
+   ========================================================================== */
+.project-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px dashed var(--border-subtle);
+  padding-bottom: 12px;
+}
+
+.project-title {
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--text-main);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.project-roi {
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--primary);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.project-roi.high {
+  color: var(--success);
+}
+
+.project-roi.low {
+  color: var(--danger);
+}
+
+.project-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+@media (min-width: 580px) {
+  .project-details {
+    flex-direction: row;
+    align-items: stretch;
+  }
+}
+
+.project-metrics {
+  flex: 1 1 65%;
+  font-size: 15px;
+  color: var(--text-body);
+  line-height: 1.65;
+}
+
+.project-conclusion {
+  flex: 1 1 35%;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 44px;
+}
+
+/* Project Status Variants */
+.project-card.core {
+  border-left: 6px solid var(--success);
+}
+.project-card.core .project-conclusion {
+  background-color: var(--success-light);
+  color: var(--success-text);
+}
+
+.project-card.main {
+  border-left: 6px solid var(--primary);
+}
+.project-card.main .project-conclusion {
+  background-color: var(--primary-light);
+  color: var(--primary-text);
+}
+
+.project-card.sub {
+  border-left: 6px solid var(--warning);
+}
+.project-card.sub .project-conclusion {
+  background-color: var(--warning-light);
+  color: var(--warning-text);
+}
+
+.project-card.eliminated {
+  border-left: 6px solid var(--danger);
+  background-color: var(--bg-muted);
+}
+.project-card.eliminated .project-conclusion {
+  background-color: var(--danger-light);
+  color: var(--danger-text);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Ranking Chart Bar
+   ========================================================================== */
+.ranking-container {
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 18px 16px;
+  margin: 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ranking-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+.ranking-row:last-child {
+  margin-bottom: 0;
+}
+
+.ranking-name {
+  width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+@media (min-width: 480px) {
+  .ranking-row {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .ranking-name {
+    width: 25%;
+    flex-shrink: 0;
+  }
+}
+
+.ranking-bar-wrapper {
+  flex-grow: 1;
+  min-width: 140px;
+}
+
+.ranking-bar-bg {
+  background-color: var(--border-subtle);
+  border-radius: 999px;
+  height: 14px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.ranking-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--success));
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ranking-score {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary-strong);
+  text-align: right;
+  min-width: 48px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Strategy Multi-Columns
+   ========================================================================== */
+.strategy-table {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+@media (min-width: 640px) {
+  .strategy-table {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.strategy-col {
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.strategy-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text-main);
+  margin-bottom: 14px;
+  border-bottom: 2px solid var(--border-subtle);
+  padding-bottom: 8px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.strategy-item {
+  font-size: 15px;
+  margin-bottom: 12px;
+  color: var(--text-body);
+  line-height: 1.65;
+}
+
+.strategy-item strong {
+  color: var(--text-main);
+}
+
+/* ==========================================================================
+   Badge Component
+   ========================================================================== */
+.badge-delta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  background-color: var(--danger-light);
+  color: var(--danger-text);
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 6px 0;
+  border: 1px solid var(--danger);
+  line-height: 1.4;
+}
+</style>
+<style>nav a{color:inherit;text-decoration:none}.sum-card{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 20px}.sum-title{grid-column:1/-1}@media (max-width:640px){.sum-card{grid-template-columns:1fr}}h2[id],section[id],div[id],table{scroll-margin-top:64px}</style></head>
+<body><div class="sum-card"><div class="sum-title">先看要点</div><div class="sum-item">引入 ROI 与 1–5 分制，量化运动取舍与精力分配。</div><div class="sum-item">自重训练性价比优势无与伦比，长期游泳处于明显投入劣势。</div><div class="sum-item">精简优化形成互补“黄金组合体系”，最大化运动总收益率。</div></div>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>运动项目投入产出比（ROI）评估模型</h1>
+            <p>一套可执行的量化分析工具，用于决定个人运动项目的取舍与精力分配。</p>
+        </div>
+
+        <h2>一、 模型核心架构</h2>
+        <p>本模型引入商业决策中的 ROI 概念，将主观运动体验转化为量化指标，以科学管理个人精力。核心评价公式如下：</p>
+        
+        <div class="formula-container">
+            <div class="formula-title">量化评估核心公式</div>
+            <div class="formula-display">
+                ROI = (<span class="math">收益 × 使用频率 × 可持续性</span>) / <span class="math" style="color:#ef4444;">成本阻力</span>
+            </div>
+            <div class="formula-note">* 综合得分越高表示该运动越值得投入精力；得分过低则应当精简或果断淘汰。</div>
+        </div>
+
+        <p>各项指标采用 1–5 分制打分，多维度细分评估标准见如下矩阵：</p>
+
+        <div class="matrix-table">
+            <div class="matrix-cell">
+                <div class="matrix-cell-title">收益 (Benefits)</div>
+                <ul>
+                    <li><strong>5分:</strong> 多维收益 (体能+健康+实用+多场景)</li>
+                    <li><strong>3分:</strong> 单一收益 (如纯绝对力量)</li>
+                    <li><strong>1分:</strong> 娱乐消遣为主</li>
+                </ul>
+            </div>
+            <div class="matrix-cell">
+                <div class="matrix-cell-title">使用频率 (Frequency)</div>
+                <ul>
+                    <li><strong>5分:</strong> 高频 (每周 &ge; 3次)</li>
+                    <li><strong>3分:</strong> 中频 (每周 1–2次)</li>
+                    <li><strong>1分:</strong> 低频 (偶尔/随机)</li>
+                </ul>
+            </div>
+            <div class="matrix-cell">
+                <div class="matrix-cell-title">可持续性 (Sustainability)</div>
+                <ul>
+                    <li><strong>5分:</strong> 几乎无门槛限制</li>
+                    <li><strong>3分:</strong> 有一定环境/场地限制</li>
+                    <li><strong>1分:</strong> 极易因外在因素中断</li>
+                </ul>
+            </div>
+            <div class="matrix-cell cost">
+                <div class="matrix-cell-title" style="color:#b91c1c;">成本阻力 (Resistance)</div>
+                <ul>
+                    <li><strong>1分:</strong> 极低 (几乎无资金/时间损耗)</li>
+                    <li><strong>3分:</strong> 中等阻力与损耗</li>
+                    <li><strong>5分:</strong> 极高 (资金/时间/门槛要求过高)</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2>二、 当前项目代入测算</h2>
+        
+        <div class="project-card core">
+            <div class="project-header">
+                <div class="project-title">1️⃣ 自重力量训练（引体、双杠等）</div>
+                <div class="project-roi high">ROI: 125</div>
+            </div>
+            <div class="project-details">
+                <div class="project-metrics">
+                    • 收益：5（力量 + 控制 + 爆发 + 体型）<br>
+                    • 频率：5（随时随地可练） | 可持续：5（完全不受外界限制）<br>
+                    • 成本阻力：1（接近 0 成本消耗） &rarr; <em>(5 × 5 × 5) / 1</em>
+                </div>
+                <div class="project-conclusion">
+                    绝对核心项目<br>效率极高，不可动摇
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card main">
+            <div class="project-header">
+                <div class="project-title">2️⃣ 骑行（山地 + 公路）</div>
+                <div class="project-roi">ROI: 26.7</div>
+            </div>
+            <div class="project-details">
+                <div class="project-metrics">
+                    • 收益：5（心肺 + 耐力 + 恢复 + 户外）<br>
+                    • 频率：4（已有良好习惯） | 可持续：4（受天气与路线轻微影响）<br>
+                    • 成本阻力：3（时间消耗 + 装备损耗） &rarr; <em>(5 × 4 × 4) / 3</em>
+                </div>
+                <div class="project-conclusion">
+                    长期主力项目<br>维持现有频次，深化专项耐力
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card sub">
+            <div class="project-header">
+                <div class="project-title">3️⃣ 跑步（作为补充）</div>
+                <div class="project-roi">ROI: 18.0</div>
+            </div>
+            <div class="project-details">
+                <div class="project-metrics">
+                    • 收益：4（高效心肺激活 + 快速补短板）<br>
+                    • 频率：3 | 可持续：3（需注意防范关节冲击与劳损）<br>
+                    • 成本阻力：2（低资金成本，低时间门槛） &rarr; <em>(4 × 3 × 3) / 2</em>
+                </div>
+                <div class="project-conclusion">
+                    优质备选/补充项目<br>动态穿插于主线间隙
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card sub">
+            <div class="project-header">
+                <div class="project-title">4️⃣ 爬山 / 徒步</div>
+                <div class="project-roi">ROI: 13.3</div>
+            </div>
+            <div class="project-details">
+                <div class="project-metrics">
+                    • 收益：5（长时耐力 + 下肢专项 + 精神恢复）<br>
+                    • 频率：2（低频） | 可持续：4（可长期坚持的终身爱好）<br>
+                    • 成本阻力：3（单次硬性时间成本较高） &rarr; <em>(5 × 2 × 4) / 3</em>
+                </div>
+                <div class="project-conclusion">
+                    低频放松项目<br>保留作为周末特定调节机制
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card sub">
+            <div class="project-header">
+                <div class="project-title">5️⃣ 游泳（场景 A：低频突击 / 仅为学会水性）</div>
+                <div class="project-roi">ROI: 7.5</div>
+            </div>
+            <div class="project-details">
+                <div class="project-metrics">
+                    • 收益：3（生存技能兜底 + 运动体验）<br>
+                    • 频率：1 | 可持续：5（学会即终身掌握，边际效应长青）<br>
+                    • 成本阻力：2（单次虽有花费，但总投入次数少，总成本低） &rarr; <em>(3 × 1 × 5) / 2</em>
+                </div>
+                <div class="project-conclusion">
+                    一次性技能解锁<br>属于高回报的“单点投资”
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card eliminated">
+            <div class="project-header">
+                <div class="project-title">5️⃣ 游泳（场景 B：长期日常 / 作为固定锻炼）</div>
+                <div class="project-roi low">ROI: 4.0</div>
+            </div>
+            <div class="project-details">
+                <div class="project-metrics">
+                    • 收益：4（全身运动 + 关节恢复友好）<br>
+                    • 频率：2（严重受场地局限） | 可持续：2（受通勤、卫生、水质影响）<br>
+                    • 成本阻力：4（长期累积资金与时间成本过高） &rarr; <em>(4 × 2 × 2) / 4</em>
+                </div>
+                <div class="project-conclusion">
+                    性价比极低 &rarr; 淘汰<br>不建议作为日常主练项目
+                </div>
+            </div>
+        </div>
+
+        <h2>三、 整体优先级可视化排序</h2>
+        <p>清晰的市场断层结构表明：自重训练性价比优势无与伦比，长期游泳则处于明显投入劣势。</p>
+        
+        <div class="ranking-container">
+            <div class="ranking-row">
+                <div class="ranking-name">自重力量训练</div>
+                <div class="ranking-bar-wrapper"><div class="ranking-bar-bg"><div class="ranking-bar-fill" style="width: 100%;"></div></div></div>
+                <div class="ranking-score">125.0</div>
+            </div>
+            <div class="ranking-row">
+                <div class="ranking-name">骑行（山地/公路）</div>
+                <div class="ranking-bar-wrapper"><div class="ranking-bar-bg"><div class="ranking-bar-fill" style="width: 21.3%;"></div></div></div>
+                <div class="ranking-score">26.7</div>
+            </div>
+            <div class="ranking-row">
+                <div class="ranking-name">跑步（补充）</div>
+                <div class="ranking-bar-wrapper"><div class="ranking-bar-bg"><div class="ranking-bar-fill" style="width: 14.4%;"></div></div></div>
+                <div class="ranking-score">18.0</div>
+            </div>
+            <div class="ranking-row">
+                <div class="ranking-name">爬山 / 徒步</div>
+                <div class="ranking-bar-wrapper"><div class="ranking-bar-bg"><div class="ranking-bar-fill" style="width: 10.6%;"></div></div></div>
+                <div class="ranking-score">13.3</div>
+            </div>
+            <div class="ranking-row">
+                <div class="ranking-name">游泳（技能解锁）</div>
+                <div class="ranking-bar-wrapper"><div class="ranking-bar-bg"><div class="ranking-bar-fill" style="width: 6.0%; background: #64748b;"></div></div></div>
+                <div class="ranking-score">7.5</div>
+            </div>
+            <div class="ranking-row" style="opacity: 0.6;">
+                <div class="ranking-name">游泳（长期日常）</div>
+                <div class="ranking-bar-wrapper"><div class="ranking-bar-bg"><div class="ranking-bar-fill" style="width: 3.2%; background: #ef4444;"></div></div></div>
+                <div class="ranking-score">4.0</div>
+            </div>
+        </div>
+
+        <h2>四、 最优项目组合与执行策略</h2>
+        <p>通过精简与结构优化，建议形成以下互补的“黄金组合体系”，最大化运动总收益率：</p>
+
+        <div class="strategy-table">
+            <div class="strategy-col">
+                <div class="strategy-title">💡 核心结构 (日常基石)</div>
+                <div class="strategy-item"><strong>主线 1：力量（自重训练）</strong><br>无损耗的高频刺激，维持肌肉质量、身体控制力和基础代谢。</div>
+                <div class="strategy-item"><strong>主线 2：骑行（有氧大户）</strong><br>构建强大的心肺耐力系统与下肢力量恢复窗口。</div>
+            </div>
+            <div class="strategy-col">
+                <div class="strategy-title">⚡ 辅助结构 (场景补充)</div>
+                <div class="strategy-item"><strong>补短板：跑步</strong><br>不受场地约束，在时间碎片化或出差场景下灵活穿插。</div>
+                <div class="strategy-item"><strong>精神恢复：徒步</strong><br>周末低频进行，作为有氧补充与精神“森林浴”洗礼。</div>
+                <div class="strategy-item"><strong>技能解锁：游泳</strong><br>采用短期高集中度攻克，掌握后封存，不列入日常。</div>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 25px; color:#0f172a;">📈 关键优化原则</h3>
+        <ul>
+            <li><strong>强化绝对优势：</strong> 骑行已作为王牌，未来可精细化拆分为 <em>Z2</em> 基础耐力构建与爬坡力量耐力专项；自重力量则继续向高阶控制力（如倒立架、全水平）与爆发力（双力臂进阶）纵深发展。</li>
+            <li><strong>防御性加法准则：</strong> <br><div class="badge-delta">动态门槛阈值 &ge; 18.0</div><br> 未来任何试图加入日常训练体系的新项目，其代入公式计算后的修正 ROI <strong>必须高于 18.0（即跑步的得分）</strong>。若低于此红线，坚决不予纳入日常课程表，从源头上杜绝精力分散。</li>
+        </ul>
+    </div>
+
+</body>
+</html>
