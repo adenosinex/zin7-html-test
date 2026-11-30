@@ -5,698 +5,281 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>双层+等效距离 · 路线对比计算器（分类梯度版）</title>
     <style>
-:root {
-    --bg: #f3f6fb;
-    --card-bg: #ffffff;
-    --card-subtle: #f8fafc;
-    --primary: #1e3a8a;
-    --primary-light: #2563eb;
-    --accent: #059669;
-    --accent-light: #10b981;
-    --warn: #d97706;
-    --danger: #dc2626;
-    --text: #0f172a;
-    --text-light: #334155;
-    --text-muted: #64748b;
-    --border: #e2e8f0;
-    --border-hover: #cbd5e1;
-    --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
-    --shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
-    --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.12);
-    --radius: 14px;
-    --radius-sm: 10px;
-    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
-
-    /* 梯度语义色 */
-    --good-strong: #047857;
-    --good-mid: #059669;
-    --good-light: #34d399;
-    --bad-strong: #b91c1c;
-    --bad-mid: #dc2626;
-    --bad-light: #f87171;
-    --neutral: #64748b;
-
-    /* 路线专属配色（明亮） */
-    --route-a-base: #1d4ed8;
-    --route-a-bg: #eff6ff;
-    --route-a-border: #bfdbfe;
-    --route-b-base: #047857;
-    --route-b-bg: #ecfdf5;
-    --route-b-border: #a7f3d0;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg: #090d16;
-        --card-bg: #131b2a;
-        --card-subtle: #192438;
-        --primary: #3b82f6;
-        --primary-light: #60a5fa;
-        --accent: #10b981;
-        --accent-light: #34d399;
-        --warn: #f59e0b;
-        --danger: #ef4444;
-        --text: #f8fafc;
-        --text-light: #cbd5e1;
-        --text-muted: #94a3b8;
-        --border: #1e293b;
-        --border-hover: #334155;
-        --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
-        --shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.5);
-        --shadow-lg: 0 14px 28px -4px rgba(0, 0, 0, 0.6);
-
-        --good-strong: #34d399;
-        --good-mid: #10b981;
-        --good-light: #6ee7b7;
-        --bad-strong: #f87171;
-        --bad-mid: #ef4444;
-        --bad-light: #fca5a5;
-        --neutral: #94a3b8;
-
-        /* 路线专属配色（暗色） */
-        --route-a-base: #60a5fa;
-        --route-a-bg: #172554;
-        --route-a-border: #1e40af;
-        --route-b-base: #34d399;
-        --route-b-bg: #064e3b;
-        --route-b-border: #065f46;
-    }
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-}
-
-body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
-    background: var(--bg);
-    color: var(--text);
-    padding: 16px;
-    min-height: 100vh;
-    word-break: break-word;
-}
-
-.container {
-    width: 100%;
-    max-width: 1040px;
-    margin: 0 auto;
-}
-
-/* 顶部标题区 */
-.header {
-    text-align: center;
-    margin-bottom: 20px;
-    padding: 28px 18px;
-    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 55%, #065f46 100%);
-    border-radius: var(--radius);
-    color: #ffffff;
-    box-shadow: var(--shadow-lg);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.header h1 {
-    font-size: clamp(1.35rem, 4vw, 1.75rem);
-    font-weight: 700;
-    line-height: 1.35;
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
-    color: #ffffff;
-}
-
-.header .subtitle {
-    font-size: 15px;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.88);
-}
-
-/* 基础卡片 */
-.card {
-    background: var(--card-bg);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 20px;
-    margin-bottom: 18px;
-    border: 1px solid var(--border);
-    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
-}
-
-.card:hover {
-    box-shadow: var(--shadow-lg);
-    border-color: var(--border-hover);
-}
-
-.card-title {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 12px;
-}
-
-.card-title .icon {
-    font-size: 1.25rem;
-    line-height: 1;
-}
-
-/* 顶部摘要卡拓展 (.sum-card / .sum-title / .sum-item) */
-.sum-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-left: 5px solid var(--accent);
-    border-radius: var(--radius);
-    padding: 18px;
-    margin-bottom: 18px;
-    box-shadow: var(--shadow);
-}
-
-.sum-title {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.sum-item {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    background: var(--card-subtle);
-    padding: 12px 14px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    min-height: 44px;
-}
-
-/* 原摘要卡结构兼容 */
-.summary-card {
-    background: var(--card-bg);
-    border-left: 5px solid var(--accent);
-    padding: 18px;
-}
-
-.summary-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 12px;
-}
-
-.summary-item {
-    text-align: center;
-    padding: 12px 8px;
-    border-radius: var(--radius-sm);
-    background: var(--card-subtle);
-    border: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 72px;
-}
-
-.summary-item .label,
-.sum-item .label {
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.4;
-    color: var(--text-muted);
-    letter-spacing: 0.3px;
-}
-
-.summary-item .value,
-.sum-item .value {
-    font-size: 1.35rem;
-    font-weight: 700;
-    font-family: var(--font-mono);
-    color: var(--primary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* 表单与输入项 */
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 14px;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.form-group label {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-light);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-}
-
-.form-group .unit {
-    font-size: 13px;
-    color: var(--text-muted);
-    font-weight: normal;
-    white-space: nowrap;
-}
-
-.form-group input {
-    height: 44px;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-size: 15px;
-    line-height: 44px;
-    color: var(--text);
-    background: var(--card-subtle);
-    width: 100%;
-    transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
-}
-
-.form-group input:focus {
-    outline: none;
-    border-color: var(--primary);
-    background: var(--card-bg);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
-}
-
-/* 路线对比布局 */
-.routes-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-}
-
-.route-card {
-    border-radius: var(--radius);
-    padding: 18px;
-    background: var(--card-subtle);
-    border: 2px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.route-a {
-    border-color: var(--route-a-border);
-    background: var(--route-a-bg);
-}
-
-.route-b {
-    border-color: var(--route-b-border);
-    background: var(--route-b-bg);
-}
-
-.route-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-}
-
-.route-label {
-    font-weight: 700;
-    font-size: 1.05rem;
-}
-
-.route-a .route-label {
-    color: var(--route-a-base);
-}
-
-.route-b .route-label {
-    color: var(--route-b-base);
-}
-
-.route-badge {
-    padding: 3px 10px;
-    border-radius: 9999px;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.route-a .route-badge {
-    background: rgba(37, 99, 235, 0.15);
-    color: var(--route-a-base);
-}
-
-.route-b .route-badge {
-    background: rgba(16, 185, 129, 0.18);
-    color: var(--route-b-base);
-}
-
-/* 触控交互按钮 */
-.btn {
-    min-height: 44px;
-    padding: 10px 22px;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    letter-spacing: 0.3px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all var(--transition);
-}
-
-.btn:active {
-    transform: scale(0.98);
-}
-
-.btn-primary {
-    background: var(--primary);
-    color: #ffffff;
-}
-
-.btn-primary:hover {
-    background: var(--primary-light);
-    transform: translateY(-1px);
-}
-
-.btn-secondary {
-    background: var(--card-subtle);
-    color: var(--text);
-    border: 1px solid var(--border);
-}
-
-.btn-secondary:hover {
-    background: var(--border);
-}
-
-.btn-row {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-top: 10px;
-}
-
-/* 梯度色彩控制 */
-.good-strong { color: var(--good-strong) !important; }
-.good-mid    { color: var(--good-mid) !important; }
-.good-light  { color: var(--good-light) !important; }
-.bad-strong  { color: var(--bad-strong) !important; }
-.bad-mid     { color: var(--bad-mid) !important; }
-.bad-light   { color: var(--bad-light) !important; }
-.neutral     { color: var(--neutral) !important; }
-
-/* 结果卡片 */
-.results-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 14px;
-    margin-top: 10px;
-}
-
-.result-card {
-    background: var(--card-subtle);
-    border-radius: var(--radius-sm);
-    padding: 14px 16px;
-    border: 1px solid var(--border);
-    transition: border-color var(--transition), box-shadow var(--transition);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.result-card:hover {
-    border-color: var(--border-hover);
-    box-shadow: var(--shadow-sm);
-}
-
-.result-card .label {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-muted);
-    letter-spacing: 0.3px;
-    margin-bottom: 4px;
-}
-
-.result-card .value {
-    font-size: 1.25rem;
-    font-weight: 700;
-    font-family: var(--font-mono);
-    color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.result-card .desc {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-top: 4px;
-    line-height: 1.5;
-}
-
-.result-card .value.highlight { color: var(--accent); }
-.result-card .value.warn      { color: var(--warn); }
-.result-card .value.danger    { color: var(--danger); }
-
-.result-card.winner {
-    border-left: 4px solid var(--accent);
-    background: var(--route-b-bg);
-}
-
-.result-card.loser {
-    border-left: 4px solid var(--danger);
-    background: rgba(239, 68, 68, 0.08);
-}
-
-.result-card.neutral {
-    border-left: 4px solid var(--neutral);
-}
-
-/* 折叠卡片 details */
-details.card {
-    padding: 0;
-    overflow: hidden;
-}
-
-details.card > summary {
-    min-height: 48px;
-    padding: 12px 18px;
-    font-weight: 700;
-    font-size: 15px;
-    color: var(--text);
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--card-subtle);
-    border-bottom: 1px solid transparent;
-    transition: background var(--transition);
-    user-select: none;
-}
-
-details.card > summary::-webkit-details-marker {
-    display: none;
-}
-
-details.card > summary::after {
-    content: "▾";
-    margin-left: auto;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    transition: transform var(--transition);
-}
-
-details.card[open] > summary {
-    border-bottom-color: var(--border);
-}
-
-details.card[open] > summary::after {
-    transform: rotate(180deg);
-}
-
-details.card > summary:hover {
-    background: var(--border);
-}
-
-details.card .card-content {
-    padding: 18px;
-}
-
-/* 表格排版 */
-.table-wrapper {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    margin-top: 14px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    max-width: 100%;
-}
-
-table {
-    width: 100%;
-    min-width: 320px;
-    border-collapse: collapse;
-    font-size: 15px;
-    line-height: 1.6;
-}
-
-table th,
-table td {
-    padding: 10px 14px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-}
-
-table th {
-    background: var(--card-subtle);
-    font-weight: 700;
-    color: var(--text-light);
-    font-size: 13.5px;
-    white-space: nowrap;
-}
-
-table tr:last-child td {
-    border-bottom: none;
-}
-
-.mono {
-    font-family: var(--font-mono);
-    white-space: nowrap;
-}
-
-/* 结论与标签 */
-.conclusion {
-    padding: 16px 18px;
-    border-radius: var(--radius-sm);
-    font-size: 15px;
-    line-height: 1.7;
-    border-left: 4px solid var(--accent);
-    background: var(--card-subtle);
-    font-weight: 500;
-    color: var(--text);
-    margin-top: 8px;
-}
-
-.conclusion strong {
-    color: var(--text);
-    font-weight: 700;
-}
-
-.winner-tag {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-weight: 700;
-    font-size: 13.5px;
-    margin: 0 4px;
-    white-space: nowrap;
-    vertical-align: baseline;
-}
-
-.winner-tag.route-a-win {
-    background: rgba(37, 99, 235, 0.16);
-    color: var(--route-a-base);
-}
-
-.winner-tag.route-b-win {
-    background: rgba(16, 185, 129, 0.2);
-    color: var(--route-b-base);
-}
-
-/* 图表容器 */
-.chart-container {
-    margin-top: 14px;
-    padding: 14px;
-    background: var(--card-subtle);
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    text-align: center;
-    width: 100%;
-    overflow: hidden;
-}
-
-.chart-container canvas {
-    max-width: 100% !important;
-    height: auto !important;
-    margin: 0 auto;
-}
-
-/* 响应式调整（适配 390px 视口无溢出） */
-@media (max-width: 768px) {
-    .routes-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 480px) {
-    body {
-        padding: 10px;
-    }
-
-    .card {
-        padding: 16px 14px;
-        margin-bottom: 14px;
-    }
-
-    .header {
-        padding: 20px 14px;
-        margin-bottom: 14px;
-    }
-
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-    }
-
-    .summary-item {
-        padding: 10px 6px;
-        min-height: 64px;
-    }
-
-    .summary-item .value,
-    .sum-item .value {
-        font-size: 1.15rem;
-    }
-
-    .results-grid {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-
-    .btn {
-        width: 100%;
-    }
-
-    .btn-row {
-        flex-direction: column;
-        gap: 8px;
-    }
-}
-</style>
-<style>nav a{color:inherit;text-decoration:none}.sum-card{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 20px}.sum-title{grid-column:1/-1}@media (max-width:640px){.sum-card{grid-template-columns:1fr}}h2[id],section[id],div[id],table{scroll-margin-top:64px}td,th{white-space:nowrap}</style></head>
-<body><div class="sum-card"><div class="sum-title">先看要点</div><div class="sum-item">双层模型结合经济成本与安全/舒适，输出临界距离与等效距离。</div><div class="sum-item">B实际距离低于临界值时经济占优，超过则A经济更优。</div><div class="sum-item">当前W高于时间价值临界点W*时建议选A，否则选B。</div></div>
+        :root {
+            --bg: #f0f4f8;
+            --card-bg: #ffffff;
+            --primary: #1a365d;
+            --primary-light: #2b4c7e;
+            --accent: #2f855a;
+            --accent-light: #48bb78;
+            --warn: #c05621;
+            --danger: #c53030;
+            --text: #1a202c;
+            --text-light: #4a5568;
+            --text-muted: #718096;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.2s ease;
+            --font-mono: 'SF Mono','Fira Code','Consolas',monospace;
+
+            /* 梯度颜色定义 */
+            --good-strong: #1a7a3a;
+            --good-mid: #38a169;
+            --good-light: #68d391;
+            --bad-strong: #c53030;
+            --bad-mid: #e53e3e;
+            --bad-light: #fc8181;
+            --neutral: #a0aec0;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 25px 20px;
+            background: linear-gradient(135deg, #1a365d 0%, #2b4c7e 50%, #2f855a 100%);
+            border-radius: var(--radius);
+            color: white;
+            box-shadow: var(--shadow-lg);
+        }
+        .header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing:0.5px; margin-bottom:6px; }
+        .header .subtitle { font-size: 0.9rem; opacity: 0.85; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            transition: box-shadow var(--transition);
+        }
+        .card:hover { box-shadow: var(--shadow-lg); }
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+        }
+        .card-title .icon { font-size: 1.2rem; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 12px; }
+        .form-group { display:flex; flex-direction:column; gap:4px; }
+        .form-group label { font-size:0.8rem; font-weight:500; color:var(--text-light); }
+        .form-group .unit { font-size:0.7rem; color:var(--text-muted); }
+        .form-group input {
+            padding: 8px 10px;
+            border:1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size:0.85rem;
+            transition:border-color var(--transition);
+            background:#fafbfc;
+            width:100%;
+        }
+        .form-group input:focus { outline:none; border-color:var(--accent); background:white; }
+
+        .routes-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        @media (max-width: 700px) { .routes-grid { grid-template-columns:1fr; } }
+        .route-card {
+            border-radius: var(--radius);
+            padding:16px;
+            background:#fafbfc;
+            border:2px solid var(--border);
+        }
+        .route-a { border-color:#4299e1; background:#f0f7ff; }
+        .route-b { border-color:#48bb78; background:#f0fff4; }
+        .route-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+        .route-label { font-weight:700; font-size:1rem; }
+        .route-a .route-label { color:#2b6cb0; }
+        .route-b .route-label { color:#2f855a; }
+        .route-badge { padding:2px 8px; border-radius:20px; font-size:0.7rem; font-weight:600; }
+        .route-a .route-badge { background:#bee3f8; color:#2b6cb0; }
+        .route-b .route-badge { background:#c6f6d5; color:#2f855a; }
+
+        .btn {
+            padding:10px 24px; border:none; border-radius:var(--radius-sm);
+            font-size:0.95rem; font-weight:600; cursor:pointer;
+            letter-spacing:0.5px; transition: all var(--transition);
+        }
+        .btn-primary { background:var(--primary); color:white; }
+        .btn-primary:hover { background:var(--primary-light); transform:translateY(-1px); }
+        .btn-secondary { background:#edf2f7; color:var(--text); }
+        .btn-secondary:hover { background:#e2e8f0; }
+        .btn-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:6px; }
+
+        /* 摘要卡片 */
+        .summary-card {
+            background: linear-gradient(135deg, #f7fafc 0%, #ffffff 100%);
+            border-left: 5px solid var(--accent);
+            padding: 16px 18px;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 6px;
+        }
+        .summary-item {
+            text-align: center;
+            padding: 10px 6px;
+            border-radius: var(--radius-sm);
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+        .summary-item .label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .summary-item .value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            color: var(--primary);
+        }
+
+        /* 梯度颜色类 */
+        .good-strong { color: var(--good-strong) !important; }
+        .good-mid { color: var(--good-mid) !important; }
+        .good-light { color: var(--good-light) !important; }
+        .bad-strong { color: var(--bad-strong) !important; }
+        .bad-mid { color: var(--bad-mid) !important; }
+        .bad-light { color: var(--bad-light) !important; }
+        .neutral { color: var(--neutral) !important; }
+
+        /* 结果卡片 */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .result-card {
+            background: #f8fafc;
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+        .result-card:hover {
+            border-color: #cbd5e0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .result-card .label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 2px;
+        }
+        .result-card .value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            color: var(--primary);
+        }
+        .result-card .desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+        .result-card .value.highlight { color: var(--accent); }
+        .result-card .value.warn { color: var(--warn); }
+        .result-card .value.danger { color: var(--danger); }
+        .result-card.winner { border-left: 4px solid var(--accent); background: #f0fff4; }
+        .result-card.loser { border-left: 4px solid var(--danger); background: #fff5f5; }
+        .result-card.neutral { border-left: 4px solid var(--neutral); }
+
+        /* 折叠面板 */
+        details.card { padding:0; overflow:hidden; }
+        details.card > summary {
+            padding: 14px 18px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--primary);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fafbfc;
+            border-bottom: 1px solid var(--border);
+            transition: background var(--transition);
+        }
+        details.card > summary::-webkit-details-marker { display:none; }
+        details.card > summary::after {
+            content: "▾";
+            margin-left: auto;
+            font-size: 0.8rem;
+            transition: transform 0.2s;
+        }
+        details.card[open] > summary::after { transform: rotate(180deg); }
+        details.card > summary:hover { background: #f0f4f8; }
+        details.card .card-content { padding:16px 18px; }
+
+        .table-wrapper { overflow-x:auto; margin-top:12px; border-radius:var(--radius-sm); border:1px solid var(--border); }
+        table { width:100%; border-collapse:collapse; font-size:0.8rem; }
+        table th, table td { padding:8px 12px; text-align:left; border-bottom:1px solid var(--border); }
+        table th { background:#f7fafc; font-weight:600; color:var(--text-light); font-size:0.72rem; text-transform:uppercase; }
+        table tr:last-child td { border-bottom:none; }
+        .mono { font-family: var(--font-mono); }
+
+        .conclusion {
+            padding: 16px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            border-left: 4px solid var(--accent);
+            background: #f7fafc;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+        .conclusion strong { color: var(--primary); }
+        .winner-tag {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            margin: 0 3px;
+        }
+        .winner-tag.route-a-win { background:#bee3f8; color:#2b6cb0; }
+        .winner-tag.route-b-win { background:#c6f6d5; color:#2f855a; }
+
+        .chart-container { margin-top:12px; padding:10px; background:#fafbfc; border-radius:var(--radius-sm); border:1px solid var(--border); text-align:center; }
+        .chart-container canvas { max-width:100%; height:auto; }
+
+        @media (max-width: 600px) {
+            .summary-grid { grid-template-columns: repeat(2,1fr); }
+            .form-grid { grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); }
+            .btn { width:100%; }
+            .results-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
 <div class="container">
     <div class="header">
         <h1>🛣️ 路线对比计算器</h1>
-        <p>双层模型：经济成本+安全/舒适，输出临界距离与等效距离</p>
+        <p class="subtitle">双层模型：经济成本 + 安全/舒适 · 输出临界距离与等效距离</p>
     </div>
 
     <!-- 全局参数 -->
@@ -1150,21 +733,36 @@ table tr:last-child td {
         const winnerTagText = econWinner === 'B' ? '🅱️ 路线B' : econWinner === 'A' ? '🅰️ 路线A' : '⚖️ 持平';
         let html = '';
 
-        html += `<p>经济：`; if (econWinner === &#x27;B&#x27;) html += `${winnerTagText}占优，B成本 ${fmt(CB,2)} 元，A成本 ${fmt(CA,2)} 元。`; else if (econWinner === &#x27;A&#x27;) html += `${winnerTagText}占优，A成本 ${fmt(CA,2)} 元，B成本 ${fmt(CB,2)} 元。`; else html += `两路线经济成本持平。`; html += `</p>`;
+        html += `<p><strong>经济：</strong>`;
+        if (econWinner === 'B') html += `<span class="winner-tag ${winnerTagClass}">${winnerTagText}</span>占优，B成本 ${fmt(CB,2)} 元，A成本 ${fmt(CA,2)} 元。`;
+        else if (econWinner === 'A') html += `<span class="winner-tag ${winnerTagClass}">${winnerTagText}</span>占优，A成本 ${fmt(CA,2)} 元，B成本 ${fmt(CB,2)} 元。`;
+        else html += `两条路线经济成本持平。`;
+        html += `</p>`;
 
-        html += `<p>临界距离：B经济临界距离 ${fmt(dBCritical,2)} km。`; if (dB &lt;= dBCritical) html += `B实际 ${fmt(dB,2)} km，低于临界值，经济占优；`; else html += `B实际 ${fmt(dB,2)} km，已超临界值，A经济更优；`; html += `</p>`;
+        html += `<p><strong>临界距离：</strong>B经济临界距离 <strong>${fmt(dBCritical,2)} km</strong>。`;
+        if (dB <= dBCritical) html += `B实际 ${fmt(dB,2)} km 低于临界值，经济仍占优；`;
+        else html += `B实际 ${fmt(dB,2)} km 已超过临界值，A经济更优；`;
+        html += `</p>`;
 
-        html += `<p>等效距离：B走 ${fmt(dB,2)} km ≈ A走 ${fmt(dBeconEq,2)} km；A走 ${fmt(dA,2)} km ≈ B走 ${fmt(dAeconEq,2)} km。</p>`;
+        html += `<p><strong>等效距离：</strong>B走 ${fmt(dB,2)} km ≈ A走 <strong>${fmt(dBeconEq,2)} km</strong>；A走 ${fmt(dA,2)} km ≈ B走 <strong>${fmt(dAeconEq,2)} km</strong>。</p>`;
 
         if (!isNaN(RR) && isFinite(RR)) {
-            html += `<p>安全：安全暴露比 RR = ${fmt(RR,3)}。`; if (RR ${fmt(RR*100,1)}%。`; else html += `B风险高于A。`; html += `</p>`;
+            html += `<p><strong>安全：</strong>安全暴露比 RR = ${fmt(RR,3)}。`;
+            if (RR < 1) html += `B风险为A的 <strong>${fmt(RR*100,1)}%</strong>。`;
+            else html += `B风险高于A。`;
+            html += `</p>`;
         }
 
         if (!isNaN(Wcritical) && isFinite(Wcritical) && timeDiff > 0) {
-            html += `<p>时间价值临界点：W* ≈ ${fmt(Wcritical,2)} 元/h。当前W=${fmt(getVal(&#x27;globalTimeValue&#x27;),1)} 元/h，建议选 ${getVal(&#x27;globalTimeValue&#x27;)&gt;Wcritical?&#x27;A&#x27;:&#x27;B&#x27;}。</p>`;
+            html += `<p><strong>时间价值临界点：</strong>W* ≈ <strong>${fmt(Wcritical,2)} 元/h</strong>。当前W=${fmt(getVal('globalTimeValue'),1)} 元/h，建议选 ${getVal('globalTimeValue')>Wcritical?'A':'B'}。</p>`;
         }
 
-        html += `<p>建议：`; if (dB 推荐B为默认路线。`; else if (econWinner === &#x27;A&#x27; &amp;&amp; RR 需权衡安全溢价。`; else if (econWinner === &#x27;B&#x27;) html += `B经济占优，优先考虑。`; else html += `按个人安全与舒适偏好决策。`; html += `</p>`;
+        html += `<p style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);"><strong>建议：</strong>`;
+        if (dB <= dBCritical && RR < 1) html += `B经济不劣，且更安全舒适，<strong>推荐B作为默认路线</strong>。`;
+        else if (econWinner === 'A' && RR < 1) html += `A经济占优但B更安全，<strong>需权衡安全溢价</strong>。`;
+        else if (econWinner === 'B') html += `<strong>B经济占优</strong>，可优先考虑。`;
+        else html += `<strong>请根据个人安全与舒适偏好综合决策</strong>。`;
+        html += `</p>`;
 
         box.innerHTML = html;
     }
