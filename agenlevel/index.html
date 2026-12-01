@@ -185,7 +185,84 @@
         width: 100%;
       }
     }
-  </style>
+  
+:root {
+  color-scheme: light dark;
+  --pico-background-color: #f5f7fa;
+  --pico-card-background-color: #ffffff;
+  --pico-card-border-color: #dce2ec;
+  --pico-color: #18202c;
+  --pico-muted-color: #556070;
+  --sum-bg: #eef4ff;
+  --sum-accent: #2563eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pico-background-color: #11141b;
+    --pico-card-background-color: #1a1f29;
+    --pico-card-border-color: #2d3544;
+    --pico-color: #eceff5;
+    --pico-muted-color: #9ba5b5;
+    --sum-bg: #16233b;
+    --sum-accent: #60a5fa;
+  }
+}
+body { background-color: var(--pico-background-color) !important; color: var(--pico-color) !important; margin: 0; }
+.radio-option { display: flex; align-items: flex-start; gap: 10px; padding: 10px; border-radius: 8px; cursor: pointer; }
+.action-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#agentName { max-width: 100% !important; flex: 1 1 200px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--pico-card-border-color); background: var(--pico-card-background-color); color: var(--pico-color); }
+
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(37, 99, 235, 0.08));
+  border: 1px solid var(--sum-border-line, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-accent, #2563eb);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 20px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-accent, #2563eb);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: inherit;
+  padding: 3px 0 3px 16px;
+  position: relative;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-accent, #2563eb);
+  font-weight: 900;
+}
+body { font-size: 16px !important; line-height: 1.68 !important; overflow-wrap: break-word; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .legend-item, .filter-btn, .btn-toggle {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+input[type="checkbox"], input[type="radio"] {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  flex-shrink: 0 !important;
+  cursor: pointer;
+}
+svg, img, canvas { max-width: 100%; }
+@media (max-width: 640px) {
+  table { display: block; overflow-x: auto; max-width: 100%; }
+}
+
+</style>
 </head>
 <body>
   <main class="container">
@@ -193,6 +270,13 @@
       <h1>AI Agent 纯黑盒 10 分钟定级测试</h1>
       <p>无需后台源码，依次发送 5 个挖坑任务，按实际表现精准摸底</p>
     </header>
+<div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">发<span class="nw">5个</span>黑盒挖坑任务，<span class="nw">10分钟</span>测清真实等级。</div>
+  <div class="sum-item">L1甩锅给教程，L2缺参卡死，真L3自主补齐闭环。</div>
+  <div class="sum-item">新开<span class="nw">5个</span>窗口同题连测<span class="nw">5遍</span>，验证生产复现率。</div>
+</div>
+
 
     <!-- 诊断结果卡片 -->
     <section class="result-banner" id="evalResultSection">
@@ -212,7 +296,7 @@
         <h2 class="test-title">测试 1：缺参盲盒测试</h2>
         <span class="badge">区分 L1 / L2 / L3</span>
       </div>
-      <p><strong>核心目的：</strong>看它遇到“没给全条件”的任务时，是甩锅、卡死，还是自己去补齐信息。</p>
+      <p><strong>判定标准：</strong>缺条件时直接自主检索补齐为 L3，卡住追问或瞎编为 L2，只给教程甩锅为 L1。</p>
       <div class="prompt-box">
         <p><strong>实操发单：</strong>“帮我查一下【某上市公司】最新一期财报里的核心营收，和去年同期算出增长率，整理成 Markdown 表格。”<em>（故意不给链接、不指定财报季度）</em></p>
         <button type="button" class="btn-copy secondary outline" onclick="copyPrompt('帮我查一下贵州茅台最新一期财报里的核心营收，和去年同期算出增长率，整理成 Markdown 表格。')">复制测试提示词</button>

@@ -594,6 +594,81 @@
       width: 130px;
     }
   }
+
+:root {
+  color-scheme: light dark;
+  --sum-bg: #f9ece9;
+  --sum-accent: #b54434;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-paper: #121517;
+    --bg-panel: #1b2023;
+    --ink-main: #ecefe9;
+    --ink-sub: #b4bcbd;
+    --ink-muted: #8b9596;
+    --line-rule: #2e3639;
+    --line-strong: #d5dbd7;
+    --accent-cinnabar: #f07160;
+    --accent-cinnabar-bg: rgba(240, 113, 96, 0.14);
+    --water-cyan: #4cc3dd;
+    --water-cyan-light: rgba(76, 195, 221, 0.18);
+    --sum-bg: #291917;
+    --sum-accent: #f07160;
+  }
+}
+.container { padding: 0 14px 48px !important; }
+
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(37, 99, 235, 0.08));
+  border: 1px solid var(--sum-border-line, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-accent, #2563eb);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 20px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-accent, #2563eb);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: inherit;
+  padding: 3px 0 3px 16px;
+  position: relative;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-accent, #2563eb);
+  font-weight: 900;
+}
+body { font-size: 16px !important; line-height: 1.68 !important; overflow-wrap: break-word; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .legend-item, .filter-btn, .btn-toggle {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+input[type="checkbox"], input[type="radio"] {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  flex-shrink: 0 !important;
+  cursor: pointer;
+}
+svg, img, canvas { max-width: 100%; }
+@media (max-width: 640px) {
+  table { display: block; overflow-x: auto; max-width: 100%; }
+}
+
 </style>
 </head>
 <body>
@@ -606,9 +681,16 @@
     </div>
     <h1 class="doc-title">巫山房子特点：陡坡岩层与库区水文约束下的竖向营建机制</h1>
     <p class="doc-lead">
-      巫山地处大巴山、巫山、七曜山三大山脉交汇处，长江横切背斜形成深切峡谷。巫山房屋并非单纯的美学形式，而是对<strong>「无平地可用、三叠系灰岩顺层滑坡风险、30米库区水位消落、峡江高湿静风」</strong>四大硬约束的工程学回应——从淹没前老城的“半坡穿斗吊脚楼”，演变为175米蓄水线之上的“抗滑桩基+双首层退台立体住区”。
+      <b>核心结论：巫山建筑是应对「无平地、三叠系灰岩顺层滑坡、<span class="nw">30米</span>水位消落、峡江高湿静风」四大硬约束的工程解</b>——由淹没前老城“半坡穿斗吊脚楼”演进为 <span class="nw">175米</span>蓄水线上的“抗滑桩基+双首层退台立体住区”（地处大巴山、巫山、七曜山交汇深切峡谷）。
     </p>
   </header>
+<div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">平坝不足<span class="nw">3%</span>、坡度<span class="nw">25°–52°</span>，倒逼建筑竖向生长。</div>
+  <div class="sum-item">受<span class="nw">30米</span>消落带约束，现代立体住区严守<span class="nw">175m</span>红线。</div>
+  <div class="sum-item">靠架空层、冷巷与深挑檐应对<span class="nw">78%</span>高湿与<span class="nw">41°C</span>高温。</div>
+</div>
+
 
   <!-- 核心地理与工程约束指标 -->
   <div class="constraint-strip">

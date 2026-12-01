@@ -519,6 +519,65 @@
     color: var(--text-muted);
     margin-top: 8px;
   }
+
+:root { --sum-bg: #eff6ff; --sum-accent: #2563eb; }
+@media (prefers-color-scheme: dark) { :root { --sum-bg: #15233d; --sum-accent: #60a5fa; } }
+.legend-item, .filter-btn { display: inline-flex !important; align-items: center; justify-content: center; padding: 8px 12px !important; }
+@media (max-width: 640px) {
+  .map-container, .topology-wrap, .map-wrapper { overflow-x: auto; max-width: 100%; }
+  .dashboard-container, .container, .main-layout { max-width: 100%; padding-left: 12px !important; padding-right: 12px !important; }
+}
+
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(37, 99, 235, 0.08));
+  border: 1px solid var(--sum-border-line, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-accent, #2563eb);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 20px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-accent, #2563eb);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: inherit;
+  padding: 3px 0 3px 16px;
+  position: relative;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-accent, #2563eb);
+  font-weight: 900;
+}
+body { font-size: 16px !important; line-height: 1.68 !important; overflow-wrap: break-word; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .legend-item, .filter-btn, .btn-toggle {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+input[type="checkbox"], input[type="radio"] {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  flex-shrink: 0 !important;
+  cursor: pointer;
+}
+svg, img, canvas { max-width: 100%; }
+@media (max-width: 640px) {
+  table { display: block; overflow-x: auto; max-width: 100%; }
+}
+
 </style>
 </head>
 <body>
@@ -531,7 +590,7 @@
         中国省级经济体格总览图
         <span class="tag">交互图谱</span>
       </h1>
-      <p>探索各省、直辖市、自治区及特别行政区经济体量、主导支柱产业与发展梯队</p>
+      <p>一图速查全国各省级行政单元 GDP 梯队、排名与核心支柱产业。</p>
     </div>
     <div class="quick-stats">
       <div class="quick-stat-item">
@@ -548,6 +607,13 @@
       </div>
     </div>
   </header>
+<div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">全国<span class="nw">34个</span>统计单元GDP超<span class="nw">126万亿</span>，分五梯队。</div>
+  <div class="sum-item">仅<span class="nw">2个</span>省份达<span class="nw">10万亿</span>级体量，头部效应显著。</div>
+  <div class="sum-item">点击拓扑图或榜单可定位四大城市群与支柱产业。</div>
+</div>
+
 
   <!-- 筛选与图例栏 -->
   <div class="control-bar">

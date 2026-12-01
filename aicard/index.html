@@ -119,14 +119,96 @@
       font-weight: 600;
       color: var(--pico-primary);
     }
-  </style>
+  
+:root {
+  color-scheme: light dark;
+  --pico-background-color: #f5f7fa;
+  --pico-card-background-color: #ffffff;
+  --pico-color: #18202c;
+  --pico-muted-color: #556070;
+  --pico-muted-border-color: #dce2ec;
+  --sum-bg: #eaf4fb;
+  --sum-accent: #0f7096;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pico-background-color: #11141b;
+    --pico-card-background-color: #1a1f29;
+    --pico-color: #eceff5;
+    --pico-muted-color: #9ba5b5;
+    --pico-muted-border-color: #2d3544;
+    --sum-bg: #142634;
+    --sum-accent: #38bdf8;
+  }
+}
+body { background-color: var(--pico-background-color) !important; color: var(--pico-color) !important; margin: 0; }
+.container { max-width: 880px; margin: 0 auto; padding: 16px 14px 48px; }
+.checklist-item { display: flex; align-items: center; gap: 10px; }
+
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(37, 99, 235, 0.08));
+  border: 1px solid var(--sum-border-line, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-accent, #2563eb);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 20px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-accent, #2563eb);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: inherit;
+  padding: 3px 0 3px 16px;
+  position: relative;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-accent, #2563eb);
+  font-weight: 900;
+}
+body { font-size: 16px !important; line-height: 1.68 !important; overflow-wrap: break-word; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .legend-item, .filter-btn, .btn-toggle {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+input[type="checkbox"], input[type="radio"] {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  flex-shrink: 0 !important;
+  cursor: pointer;
+}
+svg, img, canvas { max-width: 100%; }
+@media (max-width: 640px) {
+  table { display: block; overflow-x: auto; max-width: 100%; }
+}
+
+</style>
 </head>
 <body>
   <div class="container">
     <header>
       <h3 style="margin-bottom: 0.25rem;">海外服务合规订阅与安全指引</h3>
       <p class="text-sm" style="margin-bottom: 0.75rem;">个人小额消费姿态 · 风控隔离 · 最佳实践手册</p>
-      <div class="nav-tabs" role="tablist">
+      <div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">小额纯消费风险最低，P2P只买不卖防冻卡。</div>
+  <div class="sum-item">一人一实名三要素一致，单次充<span class="nw">60~100USDT</span>。</div>
+  <div class="sum-item">首转<span class="nw">10USDT</span>探路选TRC20，拒付<span class="nw">2次</span>停<span class="nw">24小时</span>。</div>
+</div>
+<div class="nav-tabs" role="tablist">
         <button type="button" class="tab-btn" onclick="switchTab('risk')" id="btn-risk">1. 风险全景</button>
         <button type="button" class="tab-btn secondary" onclick="switchTab('sop')" id="btn-sop">2. 执行 SOP</button>
         <button type="button" class="tab-btn secondary" onclick="switchTab('network')" id="btn-network">3. 网络选型</button>
@@ -139,7 +221,7 @@
       <section id="tab-risk" class="tab-content active">
         <div class="card-box">
           <h4 style="margin-bottom: 0.5rem;">稳定性判断：两层风险拆解</h4>
-          <p>核心原则：<strong>“出事概率低 + 即使出事损失小”</strong>，而非绝对安全。合规收紧是大势，但主要防范对象不是小额刚需消费者。</p>
+          <p>核心结论：追求<strong>“出事概率低 + 即使出事损失小”</strong>而非绝对零风险；监管收紧重点打击机构与洗钱，个人小额刚需消费不在优先打击范围内。</p>
           
           <article style="padding: 0.85rem; margin-bottom: 0.75rem;">
             <strong>① 司法执法风险（优先级极低）</strong>
@@ -235,7 +317,7 @@
       <section id="tab-network" class="tab-content">
         <div class="card-box">
           <h4 style="margin-bottom: 0.5rem;">提币链路全景对比</h4>
-          <p class="text-sm">为什么力荐 TRC20？核心在于<strong>“防呆纠错性”</strong>，避免因选错链导致资金永久丢失。</p>
+          <p class="text-sm"><b>结论：首选 TRC20 链，核心优势是强防呆纠错、杜绝选错链永久丢币。</b></p>
           
           <div style="overflow-x:auto">
             <table>
@@ -378,7 +460,7 @@
         • <strong>TRC20 方案</strong>：单次手续费 ≈ ${trc20Fee} U（占充值金额 <strong>${trc20Ratio}%</strong>，平摊每月仅 <strong>${perMonthCostTrc} U</strong>）。特点：地址天然防呆（T开头），最不易丢失资金。<br>
         • <strong>Arbitrum One 方案</strong>：单次手续费 ≈ ${arbFee} U（占充值金额 <strong>${arbRatio}%</strong>，平摊每月约 <strong>${perMonthCostArb} U</strong>）。特点：费用极低，但务必核验转出转入均为 Arbitrum One。<br>
         <span style="color: var(--risk-low); display:inline-block; margin-top:0.4rem;">
-          💡 <strong>决策建议</strong>：一次性充值 60~100 U 时，二者实际月均差价不到 ¥0.3，优先选择 <strong>TRC20</strong> 买平安；熟练老手且仔细核对网络时可选 <strong>Arbitrum One</strong>。
+          💡 <strong>决策建议</strong>：一次性充值 60~100 U 时，二者实际月均差价不到 0.3 元，优先选择 <strong>TRC20</strong> 买平安；熟练老手且仔细核对网络时可选 <strong>Arbitrum One</strong>。
         </span>
       `;
     }

@@ -385,7 +385,92 @@
         padding: 1rem;
       }
     }
-  </style>
+  
+:root {
+  color-scheme: light dark;
+  --page-bg: #eef4f9;
+  --page-fg: #102030;
+  --card-surface: #ffffff;
+  --card-border: #cbd8e6;
+  --text-dim: #4c6278;
+  --sum-bg: #e0f2fe;
+  --sum-accent: #0284c7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg: #070d14;
+    --page-fg: #e6f6ff;
+    --card-surface: #0f1c29;
+    --card-border: rgba(0, 210, 255, 0.22);
+    --text-dim: #92abc0;
+    --sum-bg: #0c2233;
+    --sum-accent: #38bdf8;
+  }
+}
+@media (prefers-color-scheme: light) {
+  .space-background, .satellite-grid { display: none !important; }
+  .hud-header { background: #0f2537 !important; }
+  .satellite-viewport-card, .river-card, .data-panel-card, .chart-card, article {
+    background: var(--card-surface) !important;
+    color: var(--page-fg) !important;
+    border-color: var(--card-border) !important;
+  }
+  h3, h4, td, th, p { color: var(--page-fg) !important; }
+}
+body { background-color: var(--page-bg) !important; color: var(--page-fg) !important; }
+.container { max-width: 1080px; margin: 0 auto; padding: 16px 14px 48px !important; }
+
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(37, 99, 235, 0.08));
+  border: 1px solid var(--sum-border-line, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-accent, #2563eb);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 20px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-accent, #2563eb);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: inherit;
+  padding: 3px 0 3px 16px;
+  position: relative;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-accent, #2563eb);
+  font-weight: 900;
+}
+body { font-size: 16px !important; line-height: 1.68 !important; overflow-wrap: break-word; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .legend-item, .filter-btn, .btn-toggle {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+input[type="checkbox"], input[type="radio"] {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  flex-shrink: 0 !important;
+  cursor: pointer;
+}
+svg, img, canvas { max-width: 100%; }
+@media (max-width: 640px) {
+  table { display: block; overflow-x: auto; max-width: 100%; }
+}
+
+</style>
 </head>
 <body>
 
@@ -411,6 +496,13 @@
   </header>
 
   <main class="container">
+<div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">巫峡干流受回水顶托，常年保持<span class="nw">145~175米</span>平湖水位。</div>
+  <div class="sum-item">大宁河长约<span class="nw">162公里</span>、落差约<span class="nw">1025米</span>自北向南汇江。</div>
+  <div class="sum-item">各高山支流深切峡谷汇入长江，生态水质达I~II类。</div>
+</div>
+
 
     <!-- 卫星地图俯瞰视窗模拟器 -->
     <div class="satellite-viewport-card">
@@ -453,7 +545,7 @@
           </div>
           <div class="flow-tag">流向：自西向东 (流向宜昌/入海口)</div>
           <p>
-            巫山水网总汇。长江切穿巫山山脉，形成幽深壮丽的巫峡。受三峡大坝回水顶托，平时保持145~175米高峡平湖水位，水势由西向东平稳浩荡东去。
+            <b>结论：巫山水网总受水动脉，常年维持 <span class="nw">145~175米</span>高峡平湖自西向东流。</b>长江横切巫山山脉成巫峡，受三峡大坝回水顶托水势平缓。
           </p>
         </div>
         <div class="water-meta">
@@ -998,7 +1090,7 @@
     // 初始化海拔高度纵向对比图表 (Chart.js)
     (function initElevationChart() {
       const ctx = document.getElementById('elevationChart');
-      if (!ctx) return;
+      if (!ctx || typeof Chart === 'undefined') return;
 
       new Chart(ctx, {
         type: 'bar',
