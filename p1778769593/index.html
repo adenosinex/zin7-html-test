@@ -321,16 +321,112 @@
             border-left: 3px solid #e53e3e;
             background: #fff5f5;
         }
-    </style>
+    
+:root {
+  color-scheme: light dark;
+  --primary-color: #1c2836;
+  --accent-color: #d46b12;
+  --hover-color: #2c3e50;
+  --bg-color: #f4f6f9;
+  --panel-bg: #ffffff;
+  --text-dark: #1c2836;
+  --text-light: #546273;
+  --muscle-default: #cbd5e1;
+  --border-line: #dce2ec;
+  --sum-bg: #fef3e8;
+  --sum-acc: #d46b12;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary-color: #ecf0f5;
+    --accent-color: #f59338;
+    --hover-color: #cbd5e1;
+    --bg-color: #10141a;
+    --panel-bg: #19202a;
+    --text-dark: #ecf0f5;
+    --text-light: #9aa8ba;
+    --muscle-default: #334155;
+    --border-line: #2d3848;
+    --sum-bg: #2b1d10;
+    --sum-acc: #f59338;
+  }
+  .visual-panel, .data-panel, .modal-content { background: var(--panel-bg) !important; color: var(--text-dark) !important; border: 1px solid var(--border-line) !important; }
+  .data-item, .modal-section { background: #131922 !important; color: var(--text-dark) !important; border-color: var(--border-line) !important; }
+}
+@media (max-width: 768px) {
+  body { padding: 14px !important; }
+  .container { display: flex !important; flex-direction: column !important; gap: 16px !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+.hero, section { overflow-x: clip; }
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
+  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-acc, #b45309);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 16px auto 22px;
+  max-width: 1000px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-acc, #b45309);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: var(--text, var(--text-primary, var(--text-dark, inherit)));
+  padding: 3px 0 3px 16px;
+  position: relative;
+  text-align: left;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-acc, #b45309);
+  font-weight: 900;
+}
+html, body { max-width: 100%; overflow-x: hidden; overflow-wrap: break-word; }
+body { font-size: 16px !important; line-height: 1.68 !important; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .tag[onclick] {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+a[href] { display: inline-flex; align-items: center; }
+svg, img, canvas, pre { max-width: 100%; }
+.rv, .reveal, .fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+@media (max-width: 640px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .metric-card, .visual-panel, .data-panel { min-width: 0 !important; max-width: 100% !important; }
+  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
+  nav { overflow-x: auto; max-width: 100%; }
+}
+
+</style>
 </head>
 <body>
 
     <div class="dashboard-header">
         <h1>🚴‍♂️ 专属体能与训练肌群图鉴</h1>
-        <p>街健静力、重装徒步、骑行耐久与后链强化的精细化运动解剖分析</p>
+        <p>核心导向：摒弃孤立健美动作，围绕街健静力、重装徒步、骑行耐久与后链强化做闭链复合解剖训练。</p>
     </div>
 
-    <div class="container">
+    <div style="max-width:1200px;margin:0 auto;padding:0 8px;"><div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">聚焦街健静力、重装徒步、骑行与后链四大实战场景。</div>
+  <div class="sum-item">摒弃传统孤立动作，以复合闭链张力与神经募集为核心。</div>
+  <div class="sum-item">点击人体肌群色块可直查专项动作、组数配比与防伤要点。</div>
+</div>
+</div>
+<div class="container">
         <!-- 左侧 SVG 交互区 -->
         <div class="visual-panel">
             <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">

@@ -677,6 +677,81 @@
     .comparison-table thead th,
     .comparison-table tbody td { padding: 0.7rem 0.8rem; }
   }
+
+:root {
+  color-scheme: light dark;
+  --bg: #f8f6f4; --bg-warm: #f0ece8; --surface: #ffffff; --surface-raised: #f4f1ed;
+  --accent-red: #c92a2a; --accent-red-dim: #991b1b;
+  --accent-amber: #b45309; --accent-amber-dim: #78350f;
+  --accent-teal: #0f766e;
+  --text-primary: #1a1816; --text-secondary: #4a4540; --text-muted: #6e6760;
+  --border: #e0dad2; --border-warm: #e6d5bc;
+  --sum-bg: #fdf0ef; --sum-acc: #c92a2a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0a09; --bg-warm: #141110; --surface: #1c1917; --surface-raised: #292524;
+    --accent-red: #f87171; --accent-red-dim: #dc2626;
+    --accent-amber: #fbbf24; --accent-amber-dim: #b45309;
+    --accent-teal: #2dd4bf;
+    --text-primary: #fafaf9; --text-secondary: #d6d3d1; --text-muted: #9c958e;
+    --border: rgba(255,255,255,0.1); --border-warm: rgba(245,158,11,0.2);
+    --sum-bg: #2b1515; --sum-acc: #f87171;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+.hero, section { overflow-x: clip; }
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
+  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-acc, #b45309);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 16px auto 22px;
+  max-width: 1000px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-acc, #b45309);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: var(--text, var(--text-primary, var(--text-dark, inherit)));
+  padding: 3px 0 3px 16px;
+  position: relative;
+  text-align: left;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-acc, #b45309);
+  font-weight: 900;
+}
+html, body { max-width: 100%; overflow-x: hidden; overflow-wrap: break-word; }
+body { font-size: 16px !important; line-height: 1.68 !important; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .tag[onclick] {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+a[href] { display: inline-flex; align-items: center; }
+svg, img, canvas, pre { max-width: 100%; }
+.rv, .reveal, .fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+@media (max-width: 640px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .metric-card, .visual-panel, .data-panel { min-width: 0 !important; max-width: 100% !important; }
+  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
+  nav { overflow-x: auto; max-width: 100%; }
+}
+
 </style>
 </head>
 <body>
@@ -693,6 +768,13 @@
   <div class="hero-divider"></div>
   <div class="hero-scroll">scroll</div>
 </section>
+<div style="max-width:920px;margin:0 auto;padding:0 16px;"><div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">用中性词“张力”替代道德判断，本质是对权力的配合。</div>
+  <div class="sum-item">掩盖不对等、消解道德、技术化与难命名四判据全中。</div>
+  <div class="sum-item">应直呼结构性虚伪与制度性欺骗，拒绝中性化遮蔽。</div>
+</div>
+</div>
 
 <!-- ============================== CASCADE VISUAL ============================== -->
 <section>
