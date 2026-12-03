@@ -6,308 +6,108 @@
 <title>社保负担率 vs 工资水平</title>
 
 <style>
-:root {
-  --bg-page: #f8fafc;
-  --bg-card: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --bg-hover: #e2e8f0;
-  --border-color: #e2e8f0;
-  --border-light: #cbd5e1;
-  --text-main: #0f172a;
-  --text-muted: #475569;
-  --text-sub: #64748b;
-  --c-red: #dc2626;
-  --c-red-bg: rgba(220, 38, 38, 0.08);
-  --c-blue: #2563eb;
-  --c-blue-bg: rgba(37, 99, 235, 0.08);
-  --c-green: #16a34a;
-  --c-green-bg: rgba(22, 163, 74, 0.08);
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+body{
+  margin:0;
+  padding:12px;
+  background:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color:#1a1a2e
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-page: #0b0f19;
-    --bg-card: #151d2f;
-    --bg-subtle: #1e293b;
-    --bg-hover: #2d3c54;
-    --border-color: #26334a;
-    --border-light: #334155;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --text-sub: #64748b;
-    --c-red: #f87171;
-    --c-red-bg: rgba(248, 113, 113, 0.12);
-    --c-blue: #60a5fa;
-    --c-blue-bg: rgba(96, 165, 250, 0.12);
-    --c-green: #4ade80;
-    --c-green-bg: rgba(74, 222, 128, 0.12);
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.4);
-  }
+h2{
+  font-size:15px;
+  margin:0 0 2px;
+  text-align:center
 }
-
-*, *::before, *::after {
-  box-sizing: border-box;
+.sub{
+  font-size:10.5px;
+  color:#666;
+  text-align:center;
+  margin-bottom:8px
 }
-
-body {
-  margin: 0;
-  padding: 16px;
-  min-height: 100vh;
-  background-color: var(--bg-page);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  color: var(--text-main);
-  font-size: 15px;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  -webkit-text-size-adjust: 100%;
-  overflow-x: hidden;
-  max-width: 768px;
-  margin-left: auto;
-  margin-right: auto;
+svg{
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:100%
 }
-
-h2 {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.35;
-  margin: 8px 0 6px;
-  text-align: center;
-  color: var(--text-main);
-  letter-spacing: -0.01em;
+.note{
+  font-size:10px;
+  color:#666;
+  line-height:1.55;
+  margin-top:8px;
+  padding:8px;
+  background:#fafafa;
+  border-radius:6px
 }
-
-.sub {
-  font-size: 15px;
-  color: var(--text-muted);
-  text-align: center;
-  margin: 0 0 16px;
-  line-height: 1.6;
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:10.5px;
+  margin-top:8px
 }
-
-/* 顶部摘要卡 */
-.sum-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 18px 16px;
-  margin: 12px 0 20px;
-  box-shadow: var(--shadow-md);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+th,td{
+  border:1px solid #e5e5e5;
+  padding:4px 3px;
+  text-align:center
 }
-
-.sum-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text-main);
-  margin: 0;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border-color);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+th{
+  background:#f5f5f5;
+  font-weight:600
 }
+.red{color:#c0392b;font-weight:600}
+.blue{color:#2471a3;font-weight:600}
+.green{color:#1e8449;font-weight:600}
 
-.sum-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  padding: 6px 12px;
-  background: var(--bg-subtle);
-  border-radius: var(--radius-sm);
-  font-size: 15px;
-  color: var(--text-muted);
-  white-space: nowrap;
+/* 新增地区图表样式 */
+.area-section{
+  margin-top:26px;
+  padding-top:16px;
+  border-top:1px solid #e5e5e5;
 }
-
-.sum-item strong,
-.sum-item span:last-child {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-main);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+.area-case{
+  max-width:620px;
+  margin:22px auto 30px;
 }
-
-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: 100%;
-  margin: 12px 0;
+.area-case h3{
+  text-align:center;
+  font-size:14px;
+  margin:0 0 5px;
 }
-
-.note {
-  font-size: 15px;
-  color: var(--text-muted);
-  line-height: 1.65;
-  margin-top: 14px;
-  padding: 14px 16px;
-  background: var(--bg-subtle);
-  border-left: 4px solid var(--c-blue);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+.area-desc{
+  text-align:center;
+  font-size:10px;
+  color:#666;
+  line-height:1.7;
+  margin-bottom:6px;
 }
-
-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  margin-top: 16px;
-  background: var(--bg-card);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
-  display: block;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+.area-info{
+  font-size:10px;
+  line-height:1.7;
+  color:#555;
+  padding:9px;
+  margin-top:6px;
+  background:#fafafa;
+  border-radius:6px;
 }
-
-th, td {
-  border-bottom: 1px solid var(--border-color);
-  border-right: 1px solid var(--border-color);
-  padding: 12px 10px;
-  text-align: center;
-  min-height: 44px;
+.area-tip{
+  font-size:10px;
+  line-height:1.65;
+  color:#777;
+  margin:10px 0;
 }
-
-th:last-child,
-td:last-child {
-  border-right: none;
+.area-source{
+  font-size:10px;
+  line-height:1.7;
+  color:#666;
+  background:#fafafa;
+  padding:9px;
+  overflow-wrap:anywhere;
 }
-
-tr:last-child td {
-  border-bottom: none;
-}
-
-th {
-  background: var(--bg-subtle);
-  font-weight: 600;
-  color: var(--text-main);
-  white-space: nowrap;
-}
-
-td {
-  color: var(--text-muted);
-}
-
-.red, .blue, .green {
-  font-weight: 600;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.red {
-  color: var(--c-red);
-  background-color: var(--c-red-bg);
-}
-
-.blue {
-  color: var(--c-blue);
-  background-color: var(--c-blue-bg);
-}
-
-.green {
-  color: var(--c-green);
-  background-color: var(--c-green-bg);
-}
-
-/* 地区图表与模块 */
-.area-section {
-  margin-top: 36px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border-color);
-}
-
-.area-case {
-  max-width: 100%;
-  margin: 20px auto 32px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 18px 16px;
-  box-shadow: var(--shadow-sm);
-}
-
-.area-case h3 {
-  text-align: center;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text-main);
-  margin: 0 0 8px;
-  line-height: 1.4;
-}
-
-.area-desc {
-  text-align: center;
-  font-size: 15px;
-  color: var(--text-muted);
-  line-height: 1.6;
-  margin-bottom: 14px;
-}
-
-.area-info {
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--text-muted);
-  padding: 14px 16px;
-  margin-top: 14px;
-  background: var(--bg-subtle);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
-}
-
-.area-tip {
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--text-muted);
-  margin: 14px 0;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-page);
-  border: 1px dashed var(--border-light);
-}
-
-.area-source {
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--text-sub);
-  background: var(--bg-subtle);
-  padding: 14px 16px;
-  border-radius: var(--radius-sm);
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.area-source a {
-  color: var(--c-blue);
-  text-decoration: none;
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 2px 4px;
-  margin: -2px 0;
-}
-
-.area-source a:hover,
-.area-source a:focus-visible {
-  text-decoration: underline;
-  outline: none;
+.area-source a{
+  color:#2471a3;
 }
 </style>
-<style>nav a{color:inherit;text-decoration:none}.sum-card{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 20px}.sum-title{grid-column:1/-1}@media (max-width:640px){.sum-card{grid-template-columns:1fr}}h2[id],section[id],div[id],table{scroll-margin-top:64px}td,th{white-space:nowrap}</style></head>
+</head>
 
 <body>
 
