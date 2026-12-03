@@ -539,6 +539,79 @@ body {
   .stick-scene { gap: 24px; }
   .time-chart { flex-direction: column; }
 }
+
+:root { color-scheme: light dark; --sum-bg: #fef4eb; --sum-acc: #c4611e; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121110; --surface: #1b1917; --surface-warm: #23201c;
+    --accent: #f0823d; --accent-light: #3b2214; --accent-bg: #291810;
+    --green: #4ec496; --green-light: #132b22; --green-bg: #11241d;
+    --blue: #64a8e8; --blue-light: #152536;
+    --red: #eb6e5e; --red-light: #331916; --red-bg: #281412;
+    --yellow: #eab83e; --yellow-light: #2e2510;
+    --gray: #9ca3af; --gray-light: #26272b;
+    --text: #f0ece8; --text-muted: #b5ada5; --text-light: #8c847c;
+    --border: #332f2c; --border-light: #292623;
+    --sum-bg: #291810; --sum-acc: #f0823d;
+  }
+}
+@media (max-width: 640px) {
+  .container { padding-left: 14px !important; padding-right: 14px !important; }
+  .meta-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+.hero, section { overflow-x: clip; }
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
+  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-acc, #b45309);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 16px auto 22px;
+  max-width: 1000px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-acc, #b45309);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: var(--text, var(--text-primary, var(--text-dark, inherit)));
+  padding: 3px 0 3px 16px;
+  position: relative;
+  text-align: left;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-acc, #b45309);
+  font-weight: 900;
+}
+html, body { max-width: 100%; overflow-x: hidden; overflow-wrap: break-word; }
+body { font-size: 16px !important; line-height: 1.68 !important; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .tag[onclick] {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+a[href] { display: inline-flex; align-items: center; }
+svg, img, canvas, pre { max-width: 100%; }
+.rv, .reveal, .fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+@media (max-width: 640px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .metric-card, .visual-panel, .data-panel { min-width: 0 !important; max-width: 100% !important; }
+  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
+  nav { overflow-x: auto; max-width: 100%; }
+}
+
 </style>
 </head>
 <body>
@@ -548,7 +621,7 @@ body {
 <div class="container">
   <div class="hero-pill">&#9878; Training Blueprint</div>
   <h1>健身房是<em>修补厂</em>，不是主战场</h1>
-  <p class="hero-sub">骑行是引擎，体操是技能，徒步是享受。健身房的唯一使命：修复肌肉不均衡，防止未来出问题。</p>
+  <p class="hero-sub">核心结论：健身房唯一使命是花最少时间修补骑行、体操与徒步覆盖不到的肌群短板，预防远期伤病。</p>
 
   <div class="meta-row">
     <div class="meta-card"><div class="mc-icon">🚴</div><div class="mc-val">26</div><div class="mc-label">km/h 骑行均速</div></div>
@@ -559,6 +632,13 @@ body {
   </div>
 </div>
 </header>
+<div style="max-width:1020px;margin:0 auto;padding:0 16px;"><div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">健身房定位为<span class="nw">20-30分钟</span>修补厂，只补专项运动盲区。</div>
+  <div class="sum-item">每周约<span class="nw">7h</span>训练中，骑行徒步占<span class="nw">50%</span>、修补占<span class="nw">20%</span>。</div>
+  <div class="sum-item">重点补强腘绳肌、中背、腰椎抗压与髋铰链模式。</div>
+</div>
+</div>
 
 <main class="container">
 
