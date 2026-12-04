@@ -469,79 +469,7 @@
             nav ul { display: none; }
             section { padding: 4rem 1.2rem; }
         }
-    
-:root {
-  color-scheme: light dark;
-  --bg: #f5f6fa; --bg-alt: #eceef5; --surface: #ffffff; --surface-2: #f2f4f9;
-  --accent: #9c7218; --accent-bright: #b8871c; --accent-dim: #755612;
-  --text: #181a24; --text-2: #4b5062; --text-muted: #6c7285;
-  --danger: #c92a2a; --info: #1d62bd; --success: #1f8244;
-  --sum-bg: #fbf5e6; --sum-acc: #9c7218;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #090910; --bg-alt: #10101a; --surface: #161624; --surface-2: #1f1f32;
-    --accent: #deb658; --accent-bright: #f2cf68; --accent-dim: #9c803c;
-    --text: #ede8de; --text-2: #b8b0a0; --text-muted: #8a8496;
-    --danger: #ef5858; --info: #5a9bf0; --success: #4ec274;
-    --sum-bg: #262012; --sum-acc: #deb658;
-  }
-}
-nav ul li a { padding: 8px 12px !important; white-space: nowrap; }
-
-*, *::before, *::after { box-sizing: border-box; }
-.hero, section { overflow-x: clip; }
-.nw { white-space: nowrap; }
-.sum-card {
-  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
-  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
-  border-left: 4px solid var(--sum-acc, #b45309);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 16px auto 22px;
-  max-width: 1000px;
-}
-.sum-title {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--sum-acc, #b45309);
-  margin-bottom: 8px;
-  letter-spacing: 0.02em;
-}
-.sum-item {
-  font-size: 15.5px !important;
-  line-height: 1.65 !important;
-  font-weight: 600;
-  color: var(--text, var(--text-primary, var(--text-dark, inherit)));
-  padding: 3px 0 3px 16px;
-  position: relative;
-  text-align: left;
-}
-.sum-item::before {
-  content: "•";
-  position: absolute;
-  left: 2px;
-  color: var(--sum-acc, #b45309);
-  font-weight: 900;
-}
-html, body { max-width: 100%; overflow-x: hidden; overflow-wrap: break-word; }
-body { font-size: 16px !important; line-height: 1.68 !important; }
-p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
-button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .tag[onclick] {
-  min-height: 44px !important;
-  min-width: 44px !important;
-}
-a[href] { display: inline-flex; align-items: center; }
-svg, img, canvas, pre { max-width: 100%; }
-.rv, .reveal, .fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
-@media (max-width: 640px) {
-  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .metric-card, .visual-panel, .data-panel { min-width: 0 !important; max-width: 100% !important; }
-  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
-  nav { overflow-x: auto; max-width: 100%; }
-}
-
-</style>
+    </style>
 </head>
 <body>
 
@@ -564,7 +492,7 @@ svg, img, canvas, pre { max-width: 100%; }
     <div class="hero-model">HJ150T-28</div>
     <div class="hero-sub">液冷 · 四冲程 · CVT无级变速 · 149ml</div>
     <div class="hero-line"></div>
-    <p class="hero-tagline">核心定位：主打高可靠通勤与中短途休旅的 <span class="nw">149ml</span> 单缸液冷 CVT 踏板车。</p>
+    <p class="hero-tagline">精密工程与日常驾驭的交汇点——一部为可靠出行而生的液冷踏板车。</p>
     <div class="hero-moto">
         <svg viewBox="0 0 700 280" fill="none" xmlns="http://www.w3.org/2000/svg">
             <!-- Simplified scooter silhouette -->
@@ -610,13 +538,6 @@ svg, img, canvas, pre { max-width: 100%; }
     <div class="hero-scroll">向下滚动 探索更多</div>
 </div>
 
-<div style="max-width:1060px;margin:0 auto;padding:0 16px;"><div class="sum-card">
-  <div class="sum-title">先看要点</div>
-  <div class="sum-item"><span class="nw">149ml</span>单缸液冷配CVT与ABS，最大功率<span class="nw">10.6kW</span>。</div>
-  <div class="sum-item">等速油耗<span class="nw">1.68L/100km</span>，配<span class="nw">8.0L</span>油箱续航稳。</div>
-  <div class="sum-item">用<span class="nw">89</span>号以上汽油与10W-40机油，冷却液<span class="nw">620ml</span>。</div>
-</div>
-</div>
 <!-- OVERVIEW -->
 <section id="overview">
     <div class="section-label reveal">Overview</div>

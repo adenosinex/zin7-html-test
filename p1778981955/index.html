@@ -775,77 +775,6 @@ body::before {
 
 .adv-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.3rem; }
 .adv-desc { font-size: 0.82rem; color: var(--text-3); line-height: 1.6; }
-
-:root {
-  color-scheme: light dark;
-  --bg: #f6f5f2; --surface: #ffffff; --card: #ffffff; --card-hover: #f2f0eb;
-  --accent: #9e6f14; --accent-dim: rgba(158,111,20,0.1); --accent-glow: rgba(158,111,20,0.06);
-  --red: #c93434; --green: #1e8754; --blue: #1d6ec4; --cyan: #0e7c9c; --orange: #bd6a19;
-  --text: #1a1815; --text-2: #4f4a42; --text-3: #756e64; --border: #dfd9cf;
-  --sum-bg: #fbf5e6; --sum-acc: #9e6f14;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0a0b0e; --surface: #13161b; --card: #181c22; --card-hover: #20262e;
-    --accent: #e0b45c; --accent-dim: rgba(224,180,92,0.14); --accent-glow: rgba(224,180,92,0.08);
-    --red: #f06262; --green: #54cf92; --blue: #5ca8f0; --cyan: #58d0ed; --orange: #f0ab58;
-    --text: #f0ece4; --text-2: #b8b0a4; --text-3: #8a8378; --border: #2a303a;
-    --sum-bg: #262012; --sum-acc: #e0b45c;
-  }
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-.hero, section { overflow-x: clip; }
-.nw { white-space: nowrap; }
-.sum-card {
-  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
-  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
-  border-left: 4px solid var(--sum-acc, #b45309);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 16px auto 22px;
-  max-width: 1000px;
-}
-.sum-title {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--sum-acc, #b45309);
-  margin-bottom: 8px;
-  letter-spacing: 0.02em;
-}
-.sum-item {
-  font-size: 15.5px !important;
-  line-height: 1.65 !important;
-  font-weight: 600;
-  color: var(--text, var(--text-primary, var(--text-dark, inherit)));
-  padding: 3px 0 3px 16px;
-  position: relative;
-  text-align: left;
-}
-.sum-item::before {
-  content: "•";
-  position: absolute;
-  left: 2px;
-  color: var(--sum-acc, #b45309);
-  font-weight: 900;
-}
-html, body { max-width: 100%; overflow-x: hidden; overflow-wrap: break-word; }
-body { font-size: 16px !important; line-height: 1.68 !important; }
-p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
-button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .tag[onclick] {
-  min-height: 44px !important;
-  min-width: 44px !important;
-}
-a[href] { display: inline-flex; align-items: center; }
-svg, img, canvas, pre { max-width: 100%; }
-.rv, .reveal, .fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
-@media (max-width: 640px) {
-  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .metric-card, .visual-panel, .data-panel { min-width: 0 !important; max-width: 100% !important; }
-  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
-  nav { overflow-x: auto; max-width: 100%; }
-}
-
 </style>
 </head>
 <body>
@@ -862,7 +791,7 @@ svg, img, canvas, pre { max-width: 100%; }
   <div class="hero-content">
     <div class="hero-label">China Road Atlas · 2025</div>
     <h1 class="hero-title">中国路面<br>常见车型<em>全景图</em></h1>
-    <p class="hero-sub">核心结论：六大阵营共 <span class="nw">18</span> 款代表车型覆盖中国 <span class="nw">80%</span> 常见车流，折射从 <span class="nw">8 万</span>省心代步到 <span class="nw">40 万</span>豪华入门的真实消费分野。</p>
+    <p class="hero-sub">从 8 万国民家轿到 40 万豪华入门，用数据和体验拆解中国道路上最常见的每一台车。</p>
     <div class="hero-stats">
       <div class="hero-stat">
         <div class="hero-stat-num">6</div>
@@ -882,13 +811,6 @@ svg, img, canvas, pre { max-width: 100%; }
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
   </div>
 </section>
-<div style="max-width:1080px;margin:0 auto;padding:0 16px;"><div class="sum-card">
-  <div class="sum-title">先看要点</div>
-  <div class="sum-item"><span class="nw">6</span>大阵营<span class="nw">18</span>款核心车覆盖中国<span class="nw">80%</span>常见车流。</div>
-  <div class="sum-item">横跨<span class="nw">5-40万</span>价格带，映射代步刚需到面子偏好。</div>
-  <div class="sum-item"><span class="nw">8-15万</span>家轿与国产新能源正面博弈油耗与空间。</div>
-</div>
-</div>
 
 <!-- ═══════════════ OVERVIEW CAMPS ═══════════════ -->
 <section class="section" id="overview">
