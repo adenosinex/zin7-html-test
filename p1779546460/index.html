@@ -346,82 +346,6 @@ body {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
-:root { color-scheme: light dark; --sum-bg: #fef4eb; --sum-acc: #b44a1e; }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121110; --surface: #1b1917; --surface-warm: #221f1c;
-    --accent: #f07b4c; --accent-light: #3b2217; --accent-bg: #291912;
-    --green: #4ec496; --green-light: #132b22; --green-bg: #11241d;
-    --blue: #64a8e8; --blue-light: #152536; --blue-bg: #121f2e;
-    --red: #eb6e5e; --red-light: #331916; --red-bg: #281412;
-    --yellow: #eab83e; --yellow-light: #2e2510;
-    --gray: #9ca3af; --gray-light: #26272b;
-    --text: #f0ece8; --text-muted: #b5ada5; --text-light: #8c847c;
-    --border: #332f2c;
-    --sum-bg: #291912; --sum-acc: #f07b4c;
-  }
-}
-@media (max-width: 640px) {
-  .container { padding-left: 14px !important; padding-right: 14px !important; }
-  .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; min-width: 0 !important; width: 100% !important; }
-}
-
-.nw { white-space: nowrap; }
-.sum-card {
-  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
-  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
-  border-left: 4px solid var(--sum-acc, #b45309);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 16px 0 22px;
-}
-.sum-title {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--sum-acc, #b45309);
-  margin-bottom: 8px;
-  letter-spacing: 0.02em;
-}
-.sum-item {
-  font-size: 15.5px !important;
-  line-height: 1.65 !important;
-  font-weight: 600;
-  padding: 3px 0 3px 16px;
-  position: relative;
-}
-.sum-item::before {
-  content: "•";
-  position: absolute;
-  left: 2px;
-  color: var(--sum-acc, #b45309);
-  font-weight: 900;
-}
-html, body { max-width: 100%; overflow-wrap: break-word; }
-body { font-size: 16px !important; line-height: 1.68 !important; }
-p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
-button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab {
-  min-height: 44px !important;
-  min-width: 44px !important;
-}
-a[href] { display: inline-flex; align-items: center; }
-input[type="checkbox"], input[type="radio"] {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  flex-shrink: 0 !important;
-}
-svg, img, canvas, pre { max-width: 100%; }
-@media (max-width: 640px) {
-  table { display: block; overflow-x: auto; max-width: 100%; }
-}
-
-.hero { overflow: hidden !important; }
-html, body { overflow-x: hidden !important; }
-.hero { overflow: hidden !important; }
-html, body { overflow-x: hidden !important; }
 </style>
 </head>
 <body>
@@ -430,18 +354,11 @@ html, body { overflow-x: hidden !important; }
 <div class="container">
   <div class="hero-pill">运动员退役命运</div>
   <h1>同样的天赋，不同的<em>安全网</em></h1>
-  <p class="hero-sub">核心结论：竞技天赋决定上限，而家庭认知、退路兜底与中美培养体制差异决定了运动员退役后的生存下限。</p>
+  <p class="hero-sub">孙杨与竞争者的命运对比 · 中美退役体系结构性差异 · 家庭资源对运动员生命周期的影响</p>
 </div>
 </header>
 
 <main class="container">
-<div class="sum-card">
-  <div class="sum-title">先看要点</div>
-  <div class="sum-item">孙杨<span class="nw">13岁</span>弃学押注游泳，靠父母高校体育资源作保底。</div>
-  <div class="sum-item">中美退役分化源于举国体制安置与高校联赛市场化差异。</div>
-  <div class="sum-item">家庭专业规划与退路兜底直接决定运动员转型风险下限。</div>
-</div>
-
 
 <!-- ==================== SECTION 1 ==================== -->
 <section class="section">
