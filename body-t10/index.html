@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>心血管弹性与血压</title><style>
+:root{--bg:#f7f2e9;--ink:#2b2620;--mut:#7a7264;--acc:#b4552d;--card:#fffdf8;--line:#e3dac8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif SC",serif;line-height:1.75}
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+.kicker{color:var(--acc);letter-spacing:.2em;font-size:12px}
+h1{font-size:30px;margin:6px 0 4px}.sub{color:var(--mut);margin:0 0 6px}
+.modelnote{color:var(--mut);font-size:13px;border-bottom:1px solid var(--line);padding-bottom:14px}
+h2{font-size:20px;margin:34px 0 10px;border-left:4px solid var(--acc);padding-left:10px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.age{color:var(--acc);font-weight:700;font-size:14px}.stage h3{margin:2px 0 6px;font-size:17px}
+.normal{color:#3d6b35;font-size:14px}.warn{color:#9a3b1e;font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px}
+td,th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f1e9d8}
+.insight{background:#f3ead9;border-radius:10px;padding:16px}
+.node{cursor:pointer}.node circle{fill:var(--acc)}.node text{fill:#fff;font-size:13px;font-weight:700}
+#mechdesc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-height:56px}
+details{margin-top:18px}summary{cursor:pointer;color:var(--acc)}
+svg{max-width:100%;height:auto}
+</style></head>
+<body><div class="wrap">
+<div class="kicker">人体全生命周期图谱 · T10</div>
+<h1>心血管弹性与血压</h1>
+<p class="sub">血管与血压：弹性流失的账</p>
+<p class="modelnote">内容稿件：用户提供的第 3 批两版 MD 稿件合并（证据版数值 + 读者版结构）；数值经来源核查锁定；结构化：Vertex Gemini 3.8 Flash；本页由确定性模板渲染。</p>
+<div id="chartwrap"></div>
+<h2>看得见的变化</h2><div id="stages"></div>
+<h2>正常还是该就医</h2><table><tr><th>信号</th><th>怎么做</th></tr><tbody id="redflags"></tbody></table>
+<h2>能改变的杠杆</h2><table><tr><th>杠杆</th><th>作用</th><th>说明</th></tr><tbody id="levers"></tbody></table>
+<h2>一句话记住</h2><div class="insight" id="insight"></div>
+<h2>背后的机制（点编号看解释）</h2><div id="mechsvg"></div><div id="mechdesc"></div><p id="mechnote"></p>
+<details><summary>证据清单（数值来源）</summary><table><tr><th>编号</th><th>结论</th><th>核查</th><th>来源</th></tr><tbody id="claims"></tbody></table></details>
+</div>
+<script id="dimension-data" type="application/json">{"dim": "T10", "title": "心血管弹性与血压", "subtitle": "血管与血压：弹性流失的账", "model_note": "内容稿件：用户提供的第 3 批两版 MD 稿件合并（证据版数值 + 读者版结构）；数值经来源核查锁定；结构化：Vertex Gemini 3.8 Flash；本页由确定性模板渲染。", "stages": [{"age": "20–39 岁", "title": "青年弹性期", "what": "男性血压基线与高血压早期检出率高于同龄女性，cfPWV 约 6.5–7.2 m/s；女性受雌激素介导内皮一氧化氮（NO）高水平分泌保护，血管顺应性佳，血压普遍低于同龄男性。收缩压与舒张压均处于低稳态，脉压差窄（约 35–45 mmHg）。", "normal": "诊室血压 < 120/< 80 mmHg（2024 ESC 非升高血压为 < 120/< 70 mmHg）；< 30 岁健康血压正常人群 cfPWV 均值约 6.6 ± 0.8 m/s；baPWV < 1400 cm/s", "warn": "血压进入 120–129/< 80 mmHg（ACC/AHA 升高）或 120–139/70–89 mmHg（ESC 升高血压预警带）"}, {"age": "40–50 岁", "title": "中年外周阻力期", "what": "男性代谢负担与交感张力上升，外周小动脉阻力增加；女性绝经前仍保有显著心血管红利，但晚围绝经期开始出现血管内皮舒张功能波动。此阶段以收缩压与舒张压同步上升、或舒张压升高为主，脉压差开始扩大。", "normal": "cfPWV 年均增幅 < 1%（约 80–100 mm/s/年）；cfPWV < 10 m/s", "warn": "诊室血压达到 130–139/80–89 mmHg（ACC/AHA 1 级高血压门槛）"}, {"age": "50–65 岁", "title": "绝经追平与分化拐点", "what": "男性大动脉硬化提速，舒张压触顶进入平台期；女性在自然绝经后雌激素保护撤退，叠加内脏脂肪堆积与 RAAS 活性增强，动脉僵硬度与收缩压增速陡然追平甚至反超同龄男性。约 55–60 岁起出现经典分化：收缩压继续线性爬升，舒张压停止上升甚至转头下降。", "normal": "50–59 岁欧洲健康成人 cfPWV 中位数为 8.1 m/s（P10–P90：6.3–10.0 m/s）", "warn": "cfPWV ≥ 10 m/s；诊室血压 ≥ 140/≥ 90 mmHg；舒张压达峰后转头下行而脉压差显著拉宽"}, {"age": "65–80+ 岁", "title": "老年单纯收缩期高血压期", "what": "脉压差大幅拉宽（> 60 mmHg），大动脉硬化导致反射波提前叠加推高收缩压，同时舒张期失去弹性回缩托底使舒张压下降。单纯收缩期高血压（ISH）成为主导形态（≥ 60 岁人群约 15% 符合 ≥ 140/< 90 mmHg）；65–70 岁后女性高血压患病率正式追平并反超男性，更易出现射血分数保留型心衰（HFpEF）。", "normal": "收缩压达标同时维持 DBP ≥ 70 mmHg（不建议过度压低至 < 120/70 mmHg，避免低于 60 mmHg）", "warn": "cfPWV > 12 m/s；脉压差 > 60 mmHg；过度降压诱发头晕、乏力或起立 3 分钟内出现体位性低血压"}], "redflags": [{"signal": "颈-股脉搏波传导速度 cfPWV ≥ 10 m/s（或体检 baPWV ≥ 2100 cm/s，或 cfPWV > 12 m/s 提示心血管事件风险升高约 50%）", "action": "提示明确亚临床靶器官血管硬化损害，需进行心血管整体风险评估与临床干预"}, {"signal": "诊室血压 ≥ 140/≥ 90 mmHg（或 ACC/AHA 标准 ≥ 130/≥ 80 mmHg）", "action": "确诊高血压，需明确启动降压药物联合生活方式干预"}, {"signal": "家庭自测血压（早晚静坐测量平均值）≥ 135/85 mmHg", "action": "对应诊室高血压标准，排查白大衣高血压或隐蔽性高血压，就医评估启动降压治疗"}, {"signal": "老年人收缩压偏高但舒张压过低（如 DBP < 70 mmHg，甚至低于 60 mmHg）伴起立后头晕、乏力", "action": "防范过度降压损害冠脉灌注，评估体位性低血压（起立后 3 分钟内测量），排查利尿剂等降压药多重用药风险，调整用药方案"}], "levers": [{"name": "规律中等强度有氧运动", "effect": "通过血流剪切力刺激内皮上调 eNOS 释放 NO；高血压人群收缩压常见下降约 5–8 mmHg，舒张压下降约 3–5 mmHg", "note": "建议每周 150 分钟中等强度，不能直接替代已确诊高血压的规范药物治疗"}, {"name": "静态等长抗阻训练", "effect": "靠墙静蹲、握力器静力训练等可有效降低收缩压与舒张压，降压性价比极高", "note": "高血压未控制人群需先进行运动安全性评估"}, {"name": "限钠增钾膳食（DASH 模式）", "effect": "减轻水钠潴留，改善血管平滑肌纤维化与内皮损伤，延缓 cfPWV 攀升斜率", "note": "每日食盐控制在 < 5 g，增加富含钾的天然蔬果摄入"}], "insight": "血管变硬比血压升高发生得更早；老年人高压高、低压低绝非一半正常，而是大动脉严重硬化的物理警讯；女性绝经则是血管硬化斜率陡增的关键转折点。", "mechanism": {"nodes": [{"t": "血管弹性", "d": "cfPWV 随年龄呈非线性加速攀升：< 30 岁健康血压正常人群均值约 6.6 ± 0.8 m/s，50–59 岁中位数升至 8.1 m/s，≥ 70 岁达 11.7 ± 2.9 m/s；60 岁后年均增幅 > 150 mm/s，临床 cfPWV > 10 m/s 提示明确靶器官血管硬化风险"}, {"t": "动脉硬化", "d": "2024 ESC 指南界定非升高血压为 < 120/< 70 mmHg，升高血压预警带为 120–139/70–89 mmHg，高血压诊断门槛统一为 ≥ 140/≥ 90 mmHg"}, {"t": "血压上移", "d": "60 岁以上人群约 15% 符合单纯收缩期高血压（≥ 140/< 90 mmHg）；老年降压治疗在控制收缩压的同时建议维持 DBP ≥ 70 mmHg 以保证冠脉灌注"}, {"t": "事件风险", "d": "60 岁以上人群约 15% 符合单纯收缩期高血压（≥ 140/< 90 mmHg）；老年降压治疗在控制收缩压的同时建议维持 DBP ≥ 70 mmHg 以保证冠脉灌注"}], "note": "弹性纤维机械疲劳断裂与反射波提前叠加形成正反馈闭环，驱动大动脉硬化、收缩压攀升与脉压差进行性扩大。"}, "chart": null, "claims": [{"id": "T10-C01", "claim": "cfPWV 随年龄呈非线性加速攀升：< 30 岁健康血压正常人群均值约 6.6 ± 0.8 m/s，50–59 岁中位数升至 8.1 m/s，≥ 70 岁达 11.7 ± 2.9 m/s；60 岁后年均增幅 > 150 mm/s，临床 cfPWV > 10 m/s 提示明确靶器官血管硬化风险", "verdict": "VERIFIED", "source": "PMC4609308"}, {"id": "T10-C02", "claim": "2024 ESC 指南界定非升高血压为 < 120/< 70 mmHg，升高血压预警带为 120–139/70–89 mmHg，高血压诊断门槛统一为 ≥ 140/≥ 90 mmHg", "verdict": "VERIFIED", "source": "PMC12011322"}, {"id": "T10-C03", "claim": "60 岁以上人群约 15% 符合单纯收缩期高血压（≥ 140/< 90 mmHg）；老年降压治疗在控制收缩压的同时建议维持 DBP ≥ 70 mmHg 以保证冠脉灌注", "verdict": "VERIFIED", "source": "NBK482472"}]}</script>
+<script>
+const D=JSON.parse(document.getElementById('dimension-data').textContent);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('stages').innerHTML=D.stages.map(s=>`<div class="stage"><div class="age">${esc(s.age)}</div>${s.title&&s.title!==s.age?`<h3>${esc(s.title)}</h3>`:''}<p>${esc(s.what)}</p>${s.normal?`<p class="normal">正常范围：${esc(s.normal)}</p>`:''}${s.warn?`<p class="warn">留意：${esc(s.warn)}</p>`:''}</div>`).join('');
+document.getElementById('redflags').innerHTML=D.redflags.map(r=>`<tr><td>${esc(r.signal)}</td><td>${esc(r.action)}</td></tr>`).join('');
+document.getElementById('levers').innerHTML=D.levers.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.effect)}</td><td>${esc(l.note||'')}</td></tr>`).join('');
+document.getElementById('insight').textContent=D.insight;
+document.getElementById('claims').innerHTML=D.claims.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.claim)}</td><td>${esc(c.verdict)}</td><td>${esc(c.source)}</td></tr>`).join('');
+// mechanism nodes
+const nodes=D.mechanism.nodes||[];const W=820,H=120;
+let svg=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+nodes.forEach((n,i)=>{const x=nodes.length>1?100+i*(W-200)/(nodes.length-1):W/2;
+ if(i>0){const px=100+(i-1)*(W-200)/(nodes.length-1);svg+=`<line x1="${px+18}" y1="60" x2="${x-18}" y2="60" stroke="#b4552d" stroke-width="2"/>`;}
+ svg+=`<g class="node" data-i="${i}"><circle cx="${x}" cy="60" r="18"/><text x="${x}" y="65" text-anchor="middle">${i+1}</text></g><text x="${x}" y="100" text-anchor="middle" font-size="12" fill="#2b2620">${esc(n.t)}</text>`;});
+svg+='</svg>';
+document.getElementById('mechsvg').innerHTML=svg;
+const md=document.getElementById('mechdesc');
+function show(i){md.innerHTML=`<b>${i+1}. ${esc(nodes[i].t)}</b>：${esc(nodes[i].d)}`;}
+document.querySelectorAll('.node').forEach(g=>g.addEventListener('click',()=>show(+g.dataset.i)));
+if(nodes.length)show(0);
+document.getElementById('mechnote').textContent=D.mechanism.note||'';
+// charts
+function linePath(pts,x0,x1,y0,y1,vmin,vmax){return pts.map((p,i)=>{const x=x0+(x1-x0)*p[0]/100;const y=y1-(y1-y0)*(p[1]-vmin)/(vmax-vmin);return (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}).join(' ');}
+function renderChart(ch){const W=820,H=300,x0=50,x1=790,y0=30,y1=260;
+ let all=[];ch.series.forEach(s=>{(s.points||[]).forEach(p=>all.push(p[1]));(s.upper||[]).forEach(p=>all.push(p[1]));(s.lower||[]).forEach(p=>all.push(p[1]));});
+ const vmin=Math.min(...all),vmax=Math.max(...all);const colors=['#b4552d','#3d6b8a','#7a9a3d','#8a5aa0'];
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ s+=`<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#7a7264"/><text x="${x0}" y="${y1+20}" font-size="12" fill="#7a7264">0岁</text><text x="${x1-30}" y="${y1+20}" font-size="12" fill="#7a7264">100岁</text>`;
+ if(ch.type==='range_band'){ch.series.forEach((se,i)=>{const up=linePath(se.upper,x0,x1,y0,y1,vmin,vmax);const lo=linePath([...se.lower].reverse(),x0,x1,y0,y1,vmin,vmax);s+=`<path d="${up} ${lo.replace(/^M/,'L')} Z" fill="${colors[i%4]}" opacity="0.25"/><path d="${up}" fill="none" stroke="${colors[i%4]}" stroke-width="2"/>`;});}
+ else if(ch.type==='stacked_area'){let base=ch.series[0].points.map(p=>[p[0],vmin]);ch.series.forEach((se,i)=>{const top=se.points.map((p,j)=>[p[0],base[j][1]+p[1]]);const tp=linePath(top,x0,x1,y0,y1,vmin,vmax);const bp=linePath([...base].reverse(),x0,x1,y0,y1,vmin,vmax);s+=`<path d="${tp} ${bp.replace(/^M/,'L')} Z" fill="${colors[i%4]}" opacity="0.5"/>`;base=top;});}
+ else{ch.series.forEach((se,i)=>{s+=`<path d="${linePath(se.points,x0,x1,y0,y1,vmin,vmax)}" fill="none" stroke="${colors[i%4]}" stroke-width="2.5"/>`;});}
+ ch.series.forEach((se,i)=>{s+=`<text x="${x0+i*160}" y="18" font-size="13" fill="${colors[i%4]}">${esc(se.name)}</text>`;});
+ return s+'</svg>';}
+if(D.chart){document.getElementById('chartwrap').innerHTML='<h2>一生曲线</h2>'+renderChart(D.chart);}
+</script>
+</body></html>
