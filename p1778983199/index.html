@@ -4,146 +4,406 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>户外装备选购全景指南</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #070b08;
-  --surface: #0d1210;
-  --card: #131a16;
-  --card-h: #182119;
-  --accent: #c8956c;
-  --accent2: #a8c48a;
-  --gold: #d4a853;
-  --green: #6aad5e;
-  --teal: #5eaaad;
-  --red: #c45e5e;
-  --text: #e8e4dc;
-  --t2: #9a9588;
-  --t3: #5a564e;
-  --border: rgba(255,255,255,0.05);
-  --fd: 'DM Serif Display', serif;
-  --fb: 'Lora', serif;
-  --fm: 'JetBrains Mono', monospace;
+  color-scheme: light dark;
+  --bg: #f6f5f1;
+  --surface: #eeece6;
+  --card: #ffffff;
+  --card-h: #f9f8f5;
+  --sum-bg: #f3ede4;
+  --sum-border: #9c6234;
+  --accent: #9c6234;
+  --accent2: #3d6b2c;
+  --gold: #8f6514;
+  --green: #2f7a24;
+  --teal: #1d6f73;
+  --red: #b83b3b;
+  --text: #1c1b18;
+  --t2: #4a4740;
+  --t3: #6b665d;
+  --border: #dfdbd2;
+  --icon-bg: #23201c;
+  --fd: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --fb: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --fm: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
 }
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth;font-size:16px}
-body{background:var(--bg);color:var(--text);font-family:var(--fb);font-weight:400;line-height:1.85;overflow-x:hidden}
-body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");opacity:.02;pointer-events:none;z-index:9999}
-::-webkit-scrollbar{width:5px}
-::-webkit-scrollbar-track{background:var(--bg)}
-::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e120f;
+    --surface: #151b17;
+    --card: #19211c;
+    --card-h: #202a24;
+    --sum-bg: #211d17;
+    --sum-border: #d8a477;
+    --accent: #d8a477;
+    --accent2: #a8c98a;
+    --gold: #e0b660;
+    --green: #7bc06f;
+    --teal: #6cc0c4;
+    --red: #dc6e6e;
+    --text: #ece9e2;
+    --t2: #b5b0a4;
+    --t3: #8e897d;
+    --border: #2a332d;
+    --icon-bg: #141b17;
+  }
+}
 
-@keyframes fadeUp{from{opacity:0;transform:translateY(35px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
-@keyframes barGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--fb);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.68;
+  overflow-x: hidden;
+  overflow-wrap: break-word;
+}
+svg, img, canvas, pre { max-width: 100%; }
+.nw { white-space: nowrap; }
 
-.rv{opacity:0;transform:translateY(35px);transition:opacity .7s ease,transform .7s ease}
-.rv.vis{opacity:1;transform:translateY(0)}
-.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}.d5{transition-delay:.5s}
+.rv { opacity: 1; transform: none; }
+.rv.vis { opacity: 1; transform: none; }
 
 /* Hero */
-.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#070b08,#0a0f0c,#080c09)}
-.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 70%,rgba(200,149,108,.05),transparent 50%),radial-gradient(ellipse at 70% 25%,rgba(168,196,138,.04),transparent 50%)}
-.hero-c{position:relative;z-index:2;text-align:center;padding:2rem;max-width:860px;animation:fadeIn 1.2s ease}
-.hero-l{font-family:var(--fm);font-size:.68rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;opacity:.7}
-.hero-t{font-family:var(--fd);font-weight:400;font-size:clamp(2.2rem,5.5vw,4rem);line-height:1.15;margin-bottom:1.5rem}
-.hero-t em{font-style:italic;color:var(--accent)}
-.hero-s{font-size:clamp(.92rem,1.6vw,1.1rem);color:var(--t2);max-width:600px;margin:0 auto 2.5rem;line-height:1.9}
-.hero-packs{display:flex;justify-content:center;gap:3rem;flex-wrap:wrap}
-.hero-p{text-align:center}
-.hero-pn{font-family:var(--fd);font-size:2.2rem;color:var(--accent);line-height:1}
-.hero-pl{font-family:var(--fm);font-size:.65rem;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-top:.3rem}
-.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);z-index:2;opacity:.3;animation:pulse 2.5s ease-in-out infinite}
+.hero {
+  position: relative;
+  padding: 2.5rem 1rem 2rem;
+  overflow: hidden;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.hero-mountains {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 140px;
+  overflow: hidden;
+  z-index: 1;
+  pointer-events: none;
+}
+.hero-c {
+  position: relative;
+  z-index: 2;
+  max-width: 960px;
+  margin: 0 auto;
+  text-align: left;
+}
+.hero-l {
+  font-family: var(--fm);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+.hero-t {
+  font-family: var(--fd);
+  font-weight: 800;
+  font-size: clamp(1.65rem, 5vw, 2.5rem);
+  line-height: 1.25;
+  margin-bottom: 0.75rem;
+}
+.hero-t em { font-style: normal; color: var(--accent); }
+.hero-s {
+  font-size: 16px;
+  color: var(--t2);
+  max-width: 720px;
+  margin: 0 0 1.25rem;
+  line-height: 1.68;
+}
+.hero-packs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  max-width: 520px;
+  margin-bottom: 1.25rem;
+}
+.hero-p {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  text-align: center;
+}
+.hero-pn {
+  font-family: var(--fd);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.hero-pl {
+  font-size: 0.82rem;
+  color: var(--t2);
+  margin-top: 0.2rem;
+}
+.hero-scroll { display: none; }
 
-/* Mountain silhouette in hero */
-.hero-mountains{position:absolute;bottom:0;left:0;right:0;height:200px;overflow:hidden;z-index:1}
+/* Summary Card */
+.sum-card {
+  background: var(--sum-bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--sum-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 4px;
+  text-align: left;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+}
+.sum-item {
+  font-size: 15.5px;
+  line-height: 1.65;
+  font-weight: 600;
+  color: var(--text);
+  padding: 3px 0 3px 16px;
+  position: relative;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--accent);
+  font-weight: 900;
+}
 
 /* Section */
-.sec{padding:5rem 1.5rem;position:relative}
-.si{max-width:1100px;margin:0 auto}
-.sh{margin-bottom:3rem}
-.sl{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--fm);font-size:.68rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);padding:.35rem 1rem;border:1px solid rgba(200,149,108,.2);border-radius:100px;background:rgba(200,149,108,.08);margin-bottom:1.2rem}
-.st{font-family:var(--fd);font-size:clamp(1.5rem,3.2vw,2.3rem);line-height:1.25;margin-bottom:.8rem}
-.sd{color:var(--t2);font-size:.95rem;max-width:600px;line-height:1.9}
-.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);max-width:1100px;margin:0 auto}
+.sec { padding: 2.25rem 1rem; position: relative; }
+.si { max-width: 960px; margin: 0 auto; }
+.sh { margin-bottom: 1.5rem; }
+.sl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--fm);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  margin-bottom: 0.75rem;
+}
+.st {
+  font-family: var(--fd);
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.3;
+  margin-bottom: 0.5rem;
+}
+.sd {
+  color: var(--t2);
+  font-size: 15.5px;
+  max-width: 680px;
+  line-height: 1.68;
+}
+.divider {
+  height: 1px;
+  background: var(--border);
+  max-width: 960px;
+  margin: 0 auto;
+}
 
 /* Gear category header */
-.gear-head{display:flex;align-items:flex-start;gap:2rem;margin-bottom:2.5rem;flex-wrap:wrap}
-.gear-icon{flex-shrink:0;width:180px;height:130px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(200,149,108,.04),transparent);border:1px solid rgba(200,149,108,.06);border-radius:16px}
-.gear-icon svg{width:100%;height:100%}
-.gear-info{flex:1;min-width:280px}
-.gear-cat{font-family:var(--fm);font-size:.62rem;font-weight:700;color:var(--accent);letter-spacing:.12em;margin-bottom:.5rem}
-.gear-name{font-family:var(--fd);font-size:clamp(1.3rem,2.5vw,1.8rem);margin-bottom:.5rem}
-.gear-sub{color:var(--t2);font-size:.9rem}
+.gear-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+.gear-icon {
+  flex-shrink: 0;
+  width: 132px;
+  height: 98px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--icon-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.gear-icon svg { width: 100%; height: 100%; }
+.gear-info { flex: 1; min-width: 0; }
+.gear-cat {
+  font-family: var(--fm);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  margin-bottom: 0.25rem;
+}
+.gear-name {
+  font-family: var(--fd);
+  font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.3;
+  margin-bottom: 0.4rem;
+}
+.gear-sub {
+  color: var(--t2);
+  font-size: 15.5px;
+  line-height: 1.68;
+}
 
 /* Tier badge */
-.tier-row{display:flex;gap:.6rem;margin:1.5rem 0;flex-wrap:wrap}
-.tier-badge{display:flex;align-items:center;gap:.4rem;font-family:var(--fm);font-size:.65rem;font-weight:700;letter-spacing:.06em;padding:.3rem .8rem;border-radius:6px;border:1px solid}
-.tier-badge.intl{color:var(--gold);border-color:rgba(212,168,83,.25);background:rgba(212,168,83,.06)}
-.tier-badge.mid{color:var(--accent2);border-color:rgba(168,196,138,.25);background:rgba(168,196,138,.06)}
-.tier-badge.budget{color:var(--teal);border-color:rgba(94,170,173,.25);background:rgba(94,170,173,.06)}
+.tier-row { display: flex; gap: 0.5rem; margin: 0.85rem 0 0; flex-wrap: wrap; }
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--fm);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  white-space: nowrap;
+}
+.tier-badge.intl { color: var(--gold); }
+.tier-badge.mid { color: var(--accent2); }
+.tier-badge.budget { color: var(--teal); }
 
 /* Table */
-.tw{overflow-x:auto;margin:1.5rem 0;border-radius:14px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.85rem}
-th{font-family:var(--fm);font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:rgba(200,149,108,.05);padding:.8rem 1rem;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
-td{padding:.7rem 1rem;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top}
-tr:last-child td{border-bottom:none}
-tr:hover td{background:rgba(255,255,255,.015)}
-.hl{color:var(--accent);font-weight:600}
-
-/* Brand cards grid */
-.brand-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;margin:1.5rem 0}
-.brand-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;transition:transform .3s,border-color .3s}
-.brand-card:hover{transform:translateY(-3px);border-color:rgba(200,149,108,.2)}
-.brand-top{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem}
-.brand-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.brand-dot.gold{background:var(--gold)}.brand-dot.green{background:var(--accent2)}.brand-dot.teal{background:var(--teal)}.brand-dot.accent{background:var(--accent)}
-.brand-nm{font-family:var(--fd);font-size:1rem;font-weight:400}
-.brand-tier{font-family:var(--fm);font-size:.58rem;font-weight:700;letter-spacing:.06em;color:var(--t3);margin-left:auto}
-.brand-desc{font-size:.82rem;color:var(--t3);line-height:1.7}
-.brand-price{display:inline-block;font-family:var(--fm);font-size:.7rem;font-weight:700;color:var(--accent);background:rgba(200,149,108,.08);padding:.15rem .5rem;border-radius:4px;margin-top:.5rem}
+.tw {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1rem 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+th {
+  font-family: var(--fm);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--surface);
+  padding: 0.7rem 0.85rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--t2);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+.hl { color: var(--text); font-weight: 700; }
 
 /* Verdict */
-.verdict{background:linear-gradient(135deg,rgba(200,149,108,.05),rgba(200,149,108,.015));border:1px solid rgba(200,149,108,.1);border-radius:14px;padding:1.4rem 1.8rem;margin:2rem 0;position:relative;overflow:hidden}
-.verdict::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent)}
-.verdict-l{font-family:var(--fm);font-size:.62rem;font-weight:700;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem}
-.verdict-t{font-family:var(--fd);font-size:1.05rem;line-height:1.7}
+.verdict {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  margin: 1rem 0 0;
+}
+.verdict-l {
+  font-family: var(--fm);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  margin-bottom: 0.3rem;
+}
+.verdict-t {
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: var(--text);
+}
 
-/* Strategy table */
-.strat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin:2rem 0}
-.strat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;transition:transform .3s,border-color .3s}
-.strat-card:hover{transform:translateY(-3px);border-color:rgba(200,149,108,.2)}
-.strat-type{font-family:var(--fd);font-size:1rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
-.strat-body{font-size:.85rem;color:var(--t2);line-height:1.7}
-.strat-body strong{color:var(--text)}
-
-/* One-liner tip cards */
-.tip-row{display:flex;gap:.6rem;margin:.6rem 0;align-items:flex-start}
-.tip-bullet{width:5px;height:5px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:.6rem}
-.tip-text{font-size:.88rem;color:var(--t2);line-height:1.7}
-.tip-text strong{color:var(--text)}
-
-/* Price bar */
-.pbar{display:flex;align-items:center;gap:.6rem;margin:.4rem 0}
-.pbar-label{font-family:var(--fm);font-size:.68rem;color:var(--t3);min-width:80px;text-align:right}
-.pbar-track{flex:1;height:18px;background:rgba(255,255,255,.02);border-radius:5px;overflow:hidden}
-.pbar-fill{height:100%;border-radius:5px;transform-origin:left;transform:scaleX(0);transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
-.pbar-fill.gold{background:linear-gradient(90deg,rgba(212,168,83,.5),rgba(212,168,83,.2))}
-.pbar-fill.green{background:linear-gradient(90deg,rgba(168,196,138,.5),rgba(168,196,138,.2))}
-.pbar-fill.teal{background:linear-gradient(90deg,rgba(94,170,173,.4),rgba(94,170,173,.15))}
-.pbar-val{font-family:var(--fm);font-size:.72rem;font-weight:700;color:var(--t2);min-width:70px}
+/* Strategy grid */
+.strat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem;
+  margin: 1.25rem 0;
+}
+.strat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem;
+}
+.strat-type {
+  font-family: var(--fd);
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.strat-body {
+  font-size: 15.5px;
+  color: var(--t2);
+  line-height: 1.68;
+}
+.strat-body strong { color: var(--text); }
 
 /* Footer */
-.footer{text-align:center;padding:4rem 1.5rem;border-top:1px solid var(--border)}
-.footer-q{font-family:var(--fd);font-size:1.2rem;color:var(--t2);margin-bottom:.6rem;line-height:1.7}
-.footer-s{font-size:.78rem;color:var(--t3)}
+.footer {
+  text-align: center;
+  padding: 2.25rem 1rem 3rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.footer-q {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.35rem;
+  line-height: 1.65;
+}
+.footer-s {
+  font-size: 15px;
+  color: var(--t3);
+  line-height: 1.65;
+}
 
-@media(max-width:768px){
-  .gear-head{flex-direction:column}.gear-icon{width:100%}.sec{padding:3.5rem 1rem}
-  .hero-packs{gap:1.5rem}.brand-grid{grid-template-columns:1fr}
+/* Touch targets */
+button, a[href], select, summary, input:not([type="hidden"]), [role="button"], .tab {
+  min-height: 44px;
+  min-width: 44px;
+}
+a[href] {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .gear-head { flex-direction: column; gap: 0.85rem; }
+  .gear-icon { width: 108px; height: 80px; }
+  .strat-grid { grid-template-columns: minmax(0, 1fr); }
+  .sec { padding: 1.75rem 0.9rem; }
 }
 </style>
 </head>
@@ -153,23 +413,28 @@ tr:hover td{background:rgba(255,255,255,.015)}
 <section class="hero">
   <div class="hero-mountains">
     <svg viewBox="0 0 1200 200" fill="none" preserveAspectRatio="none" style="width:100%;height:100%">
-      <path d="M0 200 L0 140 Q100 80,200 110 Q300 140,400 90 Q500 40,600 80 Q700 120,800 60 Q900 20,1000 70 Q1100 120,1200 50 L1200 200Z" fill="rgba(168,196,138,.04)" stroke="rgba(168,196,138,.08)" stroke-width="1"/>
-      <path d="M0 200 L0 160 Q150 120,300 145 Q450 170,600 130 Q750 90,900 140 Q1050 190,1200 120 L1200 200Z" fill="rgba(200,149,108,.03)" stroke="rgba(200,149,108,.06)" stroke-width="1"/>
-      <!-- Trees -->
-      <path d="M100 140 L105 110 L110 140" fill="rgba(168,196,138,.08)" stroke="rgba(168,196,138,.12)" stroke-width=".5"/>
-      <path d="M180 125 L186 95 L192 125" fill="rgba(168,196,138,.07)" stroke="rgba(168,196,138,.1)" stroke-width=".5"/>
-      <path d="M950 90 L956 60 L962 90" fill="rgba(168,196,138,.06)" stroke="rgba(168,196,138,.1)" stroke-width=".5"/>
-      <path d="M1050 110 L1056 80 L1062 110" fill="rgba(168,196,138,.07)" stroke="rgba(168,196,138,.11)" stroke-width=".5"/>
+      <path d="M0 200 L0 140 Q100 80,200 110 Q300 140,400 90 Q500 40,600 80 Q700 120,800 60 Q900 20,1000 70 Q1100 120,1200 50 L1200 200Z" fill="rgba(168,196,138,.08)" stroke="rgba(168,196,138,.16)" stroke-width="1"/>
+      <path d="M0 200 L0 160 Q150 120,300 145 Q450 170,600 130 Q750 90,900 140 Q1050 190,1200 120 L1200 200Z" fill="rgba(200,149,108,.06)" stroke="rgba(200,149,108,.14)" stroke-width="1"/>
+      <path d="M100 140 L105 110 L110 140" fill="rgba(168,196,138,.12)" stroke="rgba(168,196,138,.18)" stroke-width=".5"/>
+      <path d="M180 125 L186 95 L192 125" fill="rgba(168,196,138,.1)" stroke="rgba(168,196,138,.15)" stroke-width=".5"/>
+      <path d="M950 90 L956 60 L962 90" fill="rgba(168,196,138,.1)" stroke="rgba(168,196,138,.15)" stroke-width=".5"/>
+      <path d="M1050 110 L1056 80 L1062 110" fill="rgba(168,196,138,.1)" stroke="rgba(168,196,138,.16)" stroke-width=".5"/>
     </svg>
   </div>
   <div class="hero-c">
     <div class="hero-l">Outdoor Gear Guide · 2025</div>
-    <h1 class="hero-t">户外装备<br><em>选购全景指南</em></h1>
-    <p class="hero-s">8 大品类、3 档价位、从 2000 元入门到万元进阶——帮你把每一分钱花在刀刃上。</p>
+    <h1 class="hero-t">户外装备<em>选购全景指南</em></h1>
+    <p class="hero-s">核心判断：预算优先投向徒步鞋与背包，其余从国产或平价款起步。覆盖 <span class="nw">8 大品类</span>、<span class="nw">3 档价位</span>，从 <span class="nw">2000 元</span>入门到万元进阶。</p>
     <div class="hero-packs">
       <div class="hero-p"><div class="hero-pn">8</div><div class="hero-pl">装备品类</div></div>
       <div class="hero-p"><div class="hero-pn">3</div><div class="hero-pl">价格档位</div></div>
       <div class="hero-p"><div class="hero-pn">60+</div><div class="hero-pl">品牌覆盖</div></div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-title">先看要点</div>
+      <div class="sum-item">新手选迪卡侬配冷山帐，<span class="nw">2000元</span>内配齐试水。</div>
+      <div class="sum-item">鞋和包最别省：走<span class="nw">3公里</span>看鞋，走<span class="nw">8小时</span>看背负。</div>
+      <div class="sum-item">穿衣守内速干中保暖外防风，睡袋认准舒适温标。</div>
     </div>
   </div>
   <div class="hero-scroll">
@@ -183,36 +448,28 @@ tr:hover td{background:rgba(255,255,255,.015)}
     <div class="gear-head rv">
       <div class="gear-icon">
         <svg viewBox="0 0 180 130" fill="none">
-          <!-- Backpack shape -->
-          <rect x="50" y="20" width="80" height="90" rx="14" fill="rgba(200,149,108,.08)" stroke="rgba(200,149,108,.35)" stroke-width="1.5"/>
-          <!-- Top lid -->
-          <path d="M45 35 Q45 15,90 12 Q135 15,135 35 L135 40 L45 40Z" fill="rgba(200,149,108,.06)" stroke="rgba(200,149,108,.3)" stroke-width="1.2"/>
-          <!-- Front pocket -->
-          <rect x="62" y="55" width="56" height="30" rx="6" fill="rgba(200,149,108,.04)" stroke="rgba(200,149,108,.2)" stroke-width="1"/>
-          <!-- Straps -->
-          <path d="M60 40 Q55 50,50 80 Q48 95,55 110" stroke="rgba(200,149,108,.25)" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <path d="M120 40 Q125 50,130 80 Q132 95,125 110" stroke="rgba(200,149,108,.25)" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <!-- Buckles -->
-          <rect x="54" y="88" width="10" height="5" rx="2" fill="rgba(200,149,108,.2)"/>
-          <rect x="116" y="88" width="10" height="5" rx="2" fill="rgba(200,149,108,.2)"/>
-          <!-- Compression straps -->
-          <line x1="45" y1="65" x2="50" y2="65" stroke="rgba(200,149,108,.15)" stroke-width="1.5"/>
-          <line x1="130" y1="65" x2="135" y2="65" stroke="rgba(200,149,108,.15)" stroke-width="1.5"/>
-          <!-- Hip belt -->
-          <path d="M50 90 Q35 95,30 110" stroke="rgba(200,149,108,.2)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M130 90 Q145 95,150 110" stroke="rgba(200,149,108,.2)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <!-- Capacity text -->
-          <text x="90" y="76" text-anchor="middle" fill="rgba(200,149,108,.25)" font-family="JetBrains Mono" font-size="12" font-weight="700">65L</text>
+          <rect x="50" y="20" width="80" height="90" rx="14" fill="rgba(200,149,108,.12)" stroke="rgba(200,149,108,.55)" stroke-width="1.5"/>
+          <path d="M45 35 Q45 15,90 12 Q135 15,135 35 L135 40 L45 40Z" fill="rgba(200,149,108,.1)" stroke="rgba(200,149,108,.45)" stroke-width="1.2"/>
+          <rect x="62" y="55" width="56" height="30" rx="6" fill="rgba(200,149,108,.08)" stroke="rgba(200,149,108,.35)" stroke-width="1"/>
+          <path d="M60 40 Q55 50,50 80 Q48 95,55 110" stroke="rgba(200,149,108,.4)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M120 40 Q125 50,130 80 Q132 95,125 110" stroke="rgba(200,149,108,.4)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="54" y="88" width="10" height="5" rx="2" fill="rgba(200,149,108,.35)"/>
+          <rect x="116" y="88" width="10" height="5" rx="2" fill="rgba(200,149,108,.35)"/>
+          <line x1="45" y1="65" x2="50" y2="65" stroke="rgba(200,149,108,.3)" stroke-width="1.5"/>
+          <line x1="130" y1="65" x2="135" y2="65" stroke="rgba(200,149,108,.3)" stroke-width="1.5"/>
+          <path d="M50 90 Q35 95,30 110" stroke="rgba(200,149,108,.35)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M130 90 Q145 95,150 110" stroke="rgba(200,149,108,.35)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <text x="90" y="76" text-anchor="middle" fill="rgba(216,164,119,.7)" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">65L</text>
         </svg>
       </div>
       <div class="gear-info">
         <div class="gear-cat">品类 01</div>
         <h2 class="gear-name">背包</h2>
-        <p class="gear-sub">你的脊椎——背负系统决定了你走 8 小时后的状态。钱花在这里，每一步都值。</p>
+        <p class="gear-sub">核心买背负系统：它相当于户外脊椎，直接决定连续走 <span class="nw">8 小时</span>后的体能状态，预算花在这里最值。</p>
         <div class="tier-row">
-          <span class="tier-badge intl">国际大牌 · 1000-4000</span>
-          <span class="tier-badge mid">国产性价比 · 150-800</span>
-          <span class="tier-badge budget">入门平替 · 150-600</span>
+          <span class="tier-badge intl">国际大牌 · <span class="nw">1000-4000 元</span></span>
+          <span class="tier-badge mid">国产性价比 · <span class="nw">150-800 元</span></span>
+          <span class="tier-badge budget">入门平替 · <span class="nw">150-600 元</span></span>
         </div>
       </div>
     </div>
@@ -221,22 +478,22 @@ tr:hover td{background:rgba(255,255,255,.015)}
       <table>
         <thead><tr><th>品牌</th><th>档次</th><th>代表款</th><th>容量</th><th>价格</th><th>特点</th></tr></thead>
         <tbody>
-          <tr><td class="hl">Osprey</td><td>国际一线</td><td>Atmos AG 65</td><td>48-65L</td><td>1500-2800</td><td>背负系统标杆，AG反重力悬挂，终身保修</td></tr>
-          <tr><td class="hl">Gregory</td><td>国际一线</td><td>Baltoro 65</td><td>40-65L</td><td>1200-2500</td><td>贴合感强，北美口碑极好</td></tr>
-          <tr><td class="hl">Deuter</td><td>国际一线</td><td>Aircontact 60+10</td><td>55-70L</td><td>1000-2000</td><td>德国老牌，背负硬朗耐用</td></tr>
-          <tr><td>Mystery Ranch</td><td>国际专业</td><td>Scree 32</td><td>32-50L</td><td>1200-2500</td><td>三拉链设计，军品基因</td></tr>
-          <tr><td>Arc'teryx</td><td>国际高端</td><td>Bora 65</td><td>30-65L</td><td>1500-4000</td><td>面料顶级，轻量防水，溢价高</td></tr>
-          <tr><td class="hl">凯乐石</td><td>国产中端</td><td>越野跑/徒步系列</td><td>15-45L</td><td>200-800</td><td>国产头部，越野跑包口碑好</td></tr>
-          <tr><td>探路者</td><td>国产中端</td><td>多款 40-60L</td><td>40-60L</td><td>300-800</td><td>性价比高，背负够用</td></tr>
-          <tr><td>挪客</td><td>国产平价</td><td>徒步系列</td><td>30-50L</td><td>150-500</td><td>轻量入门，短途够用</td></tr>
-          <tr><td class="hl">迪卡侬</td><td>入门平价</td><td>MH500 / Forclaz</td><td>30-70L</td><td>150-600</td><td>价格杀手，品控稳定</td></tr>
+          <tr><td class="hl">Osprey</td><td>国际一线</td><td>Atmos AG 65</td><td><span class="nw">48-65L</span></td><td><span class="nw">1500-2800 元</span></td><td>背负标杆，AG 反重力悬挂，终身保修</td></tr>
+          <tr><td class="hl">Gregory</td><td>国际一线</td><td>Baltoro 65</td><td><span class="nw">40-65L</span></td><td><span class="nw">1200-2500 元</span></td><td>腰背贴合感强，北美重装口碑佳</td></tr>
+          <tr><td class="hl">Deuter</td><td>国际一线</td><td>Aircontact 60+10</td><td><span class="nw">55-70L</span></td><td><span class="nw">1000-2000 元</span></td><td>德国老牌，背负硬朗耐造</td></tr>
+          <tr><td>Mystery Ranch</td><td>国际专业</td><td>Scree 32</td><td><span class="nw">32-50L</span></td><td><span class="nw">1200-2500 元</span></td><td>经典三拉链快取，军品耐用基因</td></tr>
+          <tr><td>Arc'teryx</td><td>国际高端</td><td>Bora 65</td><td><span class="nw">30-65L</span></td><td><span class="nw">1500-4000 元</span></td><td>面料轻量防水顶级，品牌溢价高</td></tr>
+          <tr><td class="hl">凯乐石</td><td>国产中端</td><td>越野跑/徒步系列</td><td><span class="nw">15-45L</span></td><td><span class="nw">200-800 元</span></td><td>国产头部，越野跑包口碑突出</td></tr>
+          <tr><td>探路者</td><td>国产中端</td><td>多款 <span class="nw">40-60L</span></td><td><span class="nw">40-60L</span></td><td><span class="nw">300-800 元</span></td><td>性价比高，基础背负够用</td></tr>
+          <tr><td>挪客</td><td>国产平价</td><td>徒步系列</td><td><span class="nw">30-50L</span></td><td><span class="nw">150-500 元</span></td><td>自重轻便，适合短途入门</td></tr>
+          <tr><td class="hl">迪卡侬</td><td>入门平价</td><td>MH500 / Forclaz</td><td><span class="nw">30-70L</span></td><td><span class="nw">150-600 元</span></td><td>价格杀手，品控与售后稳定</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="verdict rv">
       <div class="verdict-l">选购结论</div>
-      <div class="verdict-t">重装多日 → Osprey / Gregory，钱花在背负上不亏。<br>轻装周末 → 凯乐石 / 迪卡侬够用。<br>一日游 → 随便一个 25L 包都行。</div>
+      <div class="verdict-t"><strong>重装多日直上 Osprey 或 Gregory</strong>，背负投入不亏；轻装周末选凯乐石或迪卡侬即可；单日往返任意 <span class="nw">25L</span> 包均够用。</div>
     </div>
   </div>
 </section>
@@ -249,34 +506,28 @@ tr:hover td{background:rgba(255,255,255,.015)}
     <div class="gear-head rv">
       <div class="gear-icon">
         <svg viewBox="0 0 180 130" fill="none">
-          <!-- Boot shape -->
-          <path d="M30 85 L30 55 Q30 35,50 30 L85 25 Q100 23,110 30 L120 40 Q130 50,140 55 L155 60 Q165 62,165 72 L165 85 Q165 100,150 100 L45 100 Q30 100,30 85Z" fill="rgba(200,149,108,.08)" stroke="rgba(200,149,108,.35)" stroke-width="1.5"/>
-          <!-- Sole -->
-          <path d="M35 100 L155 100 Q165 100,165 108 L165 115 Q165 118,155 118 L35 118 Q25 118,25 115 L25 108 Q25 100,35 100Z" fill="rgba(200,149,108,.12)" stroke="rgba(200,149,108,.3)" stroke-width="1.2"/>
-          <!-- Sole treads -->
-          <line x1="45" y1="112" x2="55" y2="112" stroke="rgba(200,149,108,.2)" stroke-width="2" stroke-linecap="round"/>
-          <line x1="65" y1="112" x2="75" y2="112" stroke="rgba(200,149,108,.2)" stroke-width="2" stroke-linecap="round"/>
-          <line x1="85" y1="112" x2="95" y2="112" stroke="rgba(200,149,108,.2)" stroke-width="2" stroke-linecap="round"/>
-          <line x1="105" y1="112" x2="115" y2="112" stroke="rgba(200,149,108,.2)" stroke-width="2" stroke-linecap="round"/>
-          <line x1="125" y1="112" x2="140" y2="112" stroke="rgba(200,149,108,.2)" stroke-width="2" stroke-linecap="round"/>
-          <!-- Laces -->
-          <line x1="70" y1="35" x2="95" y2="32" stroke="rgba(200,149,108,.2)" stroke-width="1"/>
-          <line x1="65" y1="43" x2="100" y2="39" stroke="rgba(200,149,108,.2)" stroke-width="1"/>
-          <line x1="60" y1="51" x2="105" y2="46" stroke="rgba(200,149,108,.2)" stroke-width="1"/>
-          <!-- Ankle collar -->
-          <path d="M30 55 Q28 45,35 38 Q42 30,50 30" stroke="rgba(200,149,108,.2)" stroke-width="1.5" fill="none"/>
-          <!-- GTX label -->
-          <text x="90" y="80" text-anchor="middle" fill="rgba(200,149,108,.2)" font-family="JetBrains Mono" font-size="8" font-weight="700">GTX</text>
+          <path d="M30 85 L30 55 Q30 35,50 30 L85 25 Q100 23,110 30 L120 40 Q130 50,140 55 L155 60 Q165 62,165 72 L165 85 Q165 100,150 100 L45 100 Q30 100,30 85Z" fill="rgba(200,149,108,.12)" stroke="rgba(200,149,108,.55)" stroke-width="1.5"/>
+          <path d="M35 100 L155 100 Q165 100,165 108 L165 115 Q165 118,155 118 L35 118 Q25 118,25 115 L25 108 Q25 100,35 100Z" fill="rgba(200,149,108,.18)" stroke="rgba(200,149,108,.45)" stroke-width="1.2"/>
+          <line x1="45" y1="112" x2="55" y2="112" stroke="rgba(200,149,108,.35)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="65" y1="112" x2="75" y2="112" stroke="rgba(200,149,108,.35)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="85" y1="112" x2="95" y2="112" stroke="rgba(200,149,108,.35)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="105" y1="112" x2="115" y2="112" stroke="rgba(200,149,108,.35)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="125" y1="112" x2="140" y2="112" stroke="rgba(200,149,108,.35)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="70" y1="35" x2="95" y2="32" stroke="rgba(200,149,108,.35)" stroke-width="1"/>
+          <line x1="65" y1="43" x2="100" y2="39" stroke="rgba(200,149,108,.35)" stroke-width="1"/>
+          <line x1="60" y1="51" x2="105" y2="46" stroke="rgba(200,149,108,.35)" stroke-width="1"/>
+          <path d="M30 55 Q28 45,35 38 Q42 30,50 30" stroke="rgba(200,149,108,.35)" stroke-width="1.5" fill="none"/>
+          <text x="90" y="80" text-anchor="middle" fill="rgba(216,164,119,.7)" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">GTX</text>
         </svg>
       </div>
       <div class="gear-info">
         <div class="gear-cat">品类 02</div>
         <h2 class="gear-name">徒步鞋</h2>
-        <p class="gear-sub">你的腿——鞋子选错，3 公里就废。一双好鞋的优先级高于一切装备。</p>
+        <p class="gear-sub">优先级高于一切装备：鞋子选错走 <span class="nw">3 公里</span>就磨脚报废，抓地与支撑直接关乎双腿安全。</p>
         <div class="tier-row">
-          <span class="tier-badge intl">国际大牌 · 500-2200</span>
-          <span class="tier-badge mid">国产中端 · 200-1000</span>
-          <span class="tier-badge budget">入门平替 · 200-500</span>
+          <span class="tier-badge intl">国际大牌 · <span class="nw">500-2200 元</span></span>
+          <span class="tier-badge mid">国产中端 · <span class="nw">200-1000 元</span></span>
+          <span class="tier-badge budget">入门平替 · <span class="nw">200-500 元</span></span>
         </div>
       </div>
     </div>
@@ -285,22 +536,22 @@ tr:hover td{background:rgba(255,255,255,.015)}
       <table>
         <thead><tr><th>品牌</th><th>档次</th><th>代表款</th><th>价格</th><th>特点</th></tr></thead>
         <tbody>
-          <tr><td class="hl">Salomon</td><td>国际一线</td><td>X Ultra 4 Mid GTX</td><td>800-1500</td><td>轻量、抓地力强、越野基因</td></tr>
-          <tr><td class="hl">LOWA</td><td>国际一线</td><td>Renegade GTX Mid</td><td>1200-2000</td><td>德国百年老牌，重装首选</td></tr>
-          <tr><td>SCARPA</td><td>国际专业</td><td>Zodiac Plus GTX</td><td>1200-2200</td><td>意大利制鞋，技术路段强</td></tr>
-          <tr><td>La Sportiva</td><td>国际专业</td><td>TX4 / Nucleo High II</td><td>1000-2000</td><td>攀岩基因，脚感贴合，偏窄</td></tr>
-          <tr><td>Columbia</td><td>国际大众</td><td>Redmond III Mid</td><td>500-900</td><td>防水还行，性价比不错</td></tr>
-          <tr><td>Merrell</td><td>国际大众</td><td>Moab 3 Mid GTX</td><td>500-900</td><td>"户外鞋里的丰田"</td></tr>
-          <tr><td class="hl">凯乐石</td><td>国产中端</td><td>Fuga 系列</td><td>400-1000</td><td>国产登山鞋天花板</td></tr>
-          <tr><td>骆驼</td><td>国产平价</td><td>多款中帮</td><td>200-500</td><td>便宜耐造，脚感差一档</td></tr>
-          <tr><td class="hl">迪卡侬</td><td>入门平价</td><td>MH500 Mid</td><td>300-500</td><td>极致性价比，适合入门试水</td></tr>
+          <tr><td class="hl">Salomon</td><td>国际一线</td><td>X Ultra 4 Mid GTX</td><td><span class="nw">800-1500 元</span></td><td>轻量灵巧、抓地力强，越野跑基因</td></tr>
+          <tr><td class="hl">LOWA</td><td>国际一线</td><td>Renegade GTX Mid</td><td><span class="nw">1200-2000 元</span></td><td>德国百年制鞋，重装长线首选</td></tr>
+          <tr><td>SCARPA</td><td>国际专业</td><td>Zodiac Plus GTX</td><td><span class="nw">1200-2200 元</span></td><td>意大利专业制鞋，碎石技术路段强</td></tr>
+          <tr><td>La Sportiva</td><td>国际专业</td><td>TX4 / Nucleo High II</td><td><span class="nw">1000-2000 元</span></td><td>攀岩基因包裹贴合，鞋楦偏窄</td></tr>
+          <tr><td>Columbia</td><td>国际大众</td><td>Redmond III Mid</td><td><span class="nw">500-900 元</span></td><td>基础防水可靠，日常轻徒步高性价比</td></tr>
+          <tr><td>Merrell</td><td>国际大众</td><td>Moab 3 Mid GTX</td><td><span class="nw">500-900 元</span></td><td>宽楦舒适皮实，号称户外鞋里的丰田</td></tr>
+          <tr><td class="hl">凯乐石</td><td>国产中端</td><td>Fuga 系列</td><td><span class="nw">400-1000 元</span></td><td>Vibram 大底抓地稳，国产登山鞋天花板</td></tr>
+          <tr><td>骆驼</td><td>国产平价</td><td>多款中帮</td><td><span class="nw">200-500 元</span></td><td>便宜耐造，包裹与中底脚感差一档</td></tr>
+          <tr><td class="hl">迪卡侬</td><td>入门平价</td><td>MH500 Mid</td><td><span class="nw">300-500 元</span></td><td>入门极致性价比，试水首选</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="verdict rv">
       <div class="verdict-l">选购结论</div>
-      <div class="verdict-t">第一双鞋 → 迪卡侬 MH500 或 Salomon X Ultra，不会错。<br>预算充足 → LOWA Renegade，口碑封神。<br>国产 → 凯乐石 Fuga 值得支持。<br><strong>避坑</strong>：别买不知名淘宝"战术靴"，防水虚标、鞋底脱胶是常事。</div>
+      <div class="verdict-t"><strong>首双鞋稳选迪卡侬 MH500 或 Salomon X Ultra</strong>；预算充足上 LOWA Renegade；国产优选凯乐石 Fuga。<strong>避坑</strong>：拒买杂牌“战术靴”，普遍防水虚标、鞋底易脱胶。</div>
     </div>
   </div>
 </section>
@@ -313,36 +564,28 @@ tr:hover td{background:rgba(255,255,255,.015)}
     <div class="gear-head rv">
       <div class="gear-icon">
         <svg viewBox="0 0 180 130" fill="none">
-          <!-- Tent body -->
-          <path d="M90 15 L25 110 L155 110Z" fill="rgba(168,196,138,.06)" stroke="rgba(168,196,138,.35)" stroke-width="1.5"/>
-          <!-- Door -->
-          <path d="M90 45 L70 110 L110 110Z" fill="rgba(168,196,138,.04)" stroke="rgba(168,196,138,.2)" stroke-width="1"/>
-          <!-- Vestibule line -->
-          <line x1="90" y1="45" x2="90" y2="110" stroke="rgba(168,196,138,.15)" stroke-width="1"/>
-          <!-- Pole lines -->
-          <line x1="90" y1="15" x2="90" y2="12" stroke="rgba(168,196,138,.3)" stroke-width="2"/>
-          <line x1="90" y1="12" x2="85" y2="12" stroke="rgba(168,196,138,.2)" stroke-width="1.5"/>
-          <line x1="90" y1="12" x2="95" y2="12" stroke="rgba(168,196,138,.2)" stroke-width="1.5"/>
-          <!-- Guylines -->
-          <line x1="25" y1="110" x2="15" y2="118" stroke="rgba(168,196,138,.15)" stroke-width="1" stroke-dasharray="3 3"/>
-          <line x1="155" y1="110" x2="165" y2="118" stroke="rgba(168,196,138,.15)" stroke-width="1" stroke-dasharray="3 3"/>
-          <!-- Stakes -->
-          <circle cx="15" cy="118" r="2" fill="rgba(168,196,138,.2)"/>
-          <circle cx="165" cy="118" r="2" fill="rgba(168,196,138,.2)"/>
-          <!-- Ground -->
-          <line x1="20" y1="110" x2="160" y2="110" stroke="rgba(168,196,138,.1)" stroke-width="1"/>
-          <!-- Weight label -->
-          <text x="90" y="85" text-anchor="middle" fill="rgba(168,196,138,.2)" font-family="JetBrains Mono" font-size="9" font-weight="700">1.5kg</text>
+          <path d="M90 15 L25 110 L155 110Z" fill="rgba(168,196,138,.12)" stroke="rgba(168,196,138,.55)" stroke-width="1.5"/>
+          <path d="M90 45 L70 110 L110 110Z" fill="rgba(168,196,138,.08)" stroke="rgba(168,196,138,.35)" stroke-width="1"/>
+          <line x1="90" y1="45" x2="90" y2="110" stroke="rgba(168,196,138,.3)" stroke-width="1"/>
+          <line x1="90" y1="15" x2="90" y2="12" stroke="rgba(168,196,138,.45)" stroke-width="2"/>
+          <line x1="90" y1="12" x2="85" y2="12" stroke="rgba(168,196,138,.35)" stroke-width="1.5"/>
+          <line x1="90" y1="12" x2="95" y2="12" stroke="rgba(168,196,138,.35)" stroke-width="1.5"/>
+          <line x1="25" y1="110" x2="15" y2="118" stroke="rgba(168,196,138,.3)" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="155" y1="110" x2="165" y2="118" stroke="rgba(168,196,138,.3)" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle cx="15" cy="118" r="2" fill="rgba(168,196,138,.4)"/>
+          <circle cx="165" cy="118" r="2" fill="rgba(168,196,138,.4)"/>
+          <line x1="20" y1="110" x2="160" y2="110" stroke="rgba(168,196,138,.25)" stroke-width="1"/>
+          <text x="90" y="85" text-anchor="middle" fill="rgba(168,201,138,.75)" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">1.5kg</text>
         </svg>
       </div>
       <div class="gear-info">
         <div class="gear-cat">品类 03</div>
         <h2 class="gear-name">帐篷</h2>
-        <p class="gear-sub">你的庇护所——在山上，帐篷就是你的命。抗风、防水、重量，三者要平衡。</p>
+        <p class="gear-sub">山上过夜的保命庇护所：核心在抗风、防水与自重三者间取平衡。</p>
         <div class="tier-row">
-          <span class="tier-badge intl">国际顶级 · 2000-7000</span>
-          <span class="tier-badge mid">国产专业 · 300-2000</span>
-          <span class="tier-badge budget">入门平替 · 200-500</span>
+          <span class="tier-badge intl">国际顶级 · <span class="nw">2000-7000 元</span></span>
+          <span class="tier-badge mid">国产专业 · <span class="nw">300-2000 元</span></span>
+          <span class="tier-badge budget">入门平替 · <span class="nw">200-500 元</span></span>
         </div>
       </div>
     </div>
@@ -351,22 +594,22 @@ tr:hover td{background:rgba(255,255,255,.015)}
       <table>
         <thead><tr><th>品牌</th><th>档次</th><th>代表款</th><th>价格</th><th>重量</th><th>特点</th></tr></thead>
         <tbody>
-          <tr><td class="hl">MSR</td><td>国际顶级</td><td>Hubba Hubba NX 2P</td><td>2500-4000</td><td>1.5kg</td><td>轻量标杆，抗风出色</td></tr>
-          <tr><td>Hilleberg</td><td>国际顶级</td><td>Anjan 2</td><td>4000-7000</td><td>2kg</td><td>"帐篷界的爱马仕"</td></tr>
-          <tr><td>Big Agnes</td><td>国际一线</td><td>Copper Spur HV UL2</td><td>2000-3500</td><td>1.2kg</td><td>超轻双人，空间大</td></tr>
-          <tr><td class="hl">三峰</td><td>国产专业</td><td>晴空 / Skylight</td><td>500-1200</td><td>1.3-1.8kg</td><td>国产良心，做工扎实</td></tr>
-          <tr><td>自由之魂</td><td>国产专业</td><td>金字塔帐系列</td><td>800-2000</td><td>1-3kg</td><td>颜值高，设计感强</td></tr>
-          <tr><td class="hl">牧高笛</td><td>国产大众</td><td>冷山 2 / 冷山 UL</td><td>350-800</td><td>1.8-2.5kg</td><td>入门之王，卖了十几年</td></tr>
-          <tr><td>挪客</td><td>国产大众</td><td>云尚 / Cloud Up</td><td>300-700</td><td>1-2kg</td><td>轻量选择多，颜值在线</td></tr>
-          <tr><td>黑鹿</td><td>国产大众</td><td>车露营大帐</td><td>500-2000</td><td>3-10kg</td><td>车露营 / 搬家式营地</td></tr>
-          <tr><td>迪卡侬</td><td>入门平价</td><td>MH100 系列</td><td>200-500</td><td>2-3kg</td><td>能用，舒适度一般</td></tr>
+          <tr><td class="hl">MSR</td><td>国际顶级</td><td>Hubba Hubba NX 2P</td><td><span class="nw">2500-4000 元</span></td><td><span class="nw">1.5kg</span></td><td>轻量徒步标杆，抗风与空间均衡</td></tr>
+          <tr><td>Hilleberg</td><td>国际顶级</td><td>Anjan 2</td><td><span class="nw">4000-7000 元</span></td><td><span class="nw">2kg</span></td><td>极端气候可靠性拉满，帐篷界爱马仕</td></tr>
+          <tr><td>Big Agnes</td><td>国际一线</td><td>Copper Spur HV UL2</td><td><span class="nw">2000-3500 元</span></td><td><span class="nw">1.2kg</span></td><td>超轻双人自立帐，内部空间宽敞</td></tr>
+          <tr><td class="hl">三峰</td><td>国产专业</td><td>晴空 / Skylight</td><td><span class="nw">500-1200 元</span></td><td><span class="nw">1.3-1.8kg</span></td><td>国产轻量化良心，走线压胶扎实</td></tr>
+          <tr><td>自由之魂</td><td>国产专业</td><td>金字塔帐系列</td><td><span class="nw">800-2000 元</span></td><td><span class="nw">1-3kg</span></td><td>面料考究，结构设计与颜值出众</td></tr>
+          <tr><td class="hl">牧高笛</td><td>国产大众</td><td>冷山 2 / 冷山 UL</td><td><span class="nw">350-800 元</span></td><td><span class="nw">1.8-2.5kg</span></td><td>畅销十余年的入门神帐，皮实抗造</td></tr>
+          <tr><td>挪客</td><td>国产大众</td><td>云尚 / Cloud Up</td><td><span class="nw">300-700 元</span></td><td><span class="nw">1-2kg</span></td><td>平价轻量款式全，上手门槛低</td></tr>
+          <tr><td>黑鹿</td><td>国产大众</td><td>车露营大帐</td><td><span class="nw">500-2000 元</span></td><td><span class="nw">3-10kg</span></td><td>空间宽大，专供自驾搬家式露营</td></tr>
+          <tr><td>迪卡侬</td><td>入门平价</td><td>MH100 系列</td><td><span class="nw">200-500 元</span></td><td><span class="nw">2-3kg</span></td><td>低海拔营地够用，便携与透气一般</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="verdict rv">
       <div class="verdict-l">选购结论</div>
-      <div class="verdict-t">重装徒步 → 三峰 / 自由之魂性价比高，预算够上 MSR。<br>车露营 → 黑鹿 / 牧高笛大帐。<br>第一顶帐篷 → 牧高笛冷山系列，被验证了无数次。</div>
+      <div class="verdict-t"><strong>首顶入门帐闭眼入牧高笛冷山系列</strong>；重装徒步选三峰或自由之魂，预算充裕上 MSR；自驾车露营选黑鹿或牧高笛大帐。</div>
     </div>
   </div>
 </section>
@@ -379,28 +622,23 @@ tr:hover td{background:rgba(255,255,255,.015)}
     <div class="gear-head rv">
       <div class="gear-icon">
         <svg viewBox="0 0 180 130" fill="none">
-          <!-- Sleeping bag shape -->
-          <path d="M35 90 Q30 60,45 40 Q55 28,75 25 Q95 22,110 30 Q125 38,135 50 Q145 65,148 90 Q150 105,135 110 Q110 115,60 115 Q35 115,35 100Z" fill="rgba(200,149,108,.07)" stroke="rgba(200,149,108,.3)" stroke-width="1.5"/>
-          <!-- Hood -->
-          <ellipse cx="55" cy="35" rx="18" ry="14" fill="rgba(200,149,108,.05)" stroke="rgba(200,149,108,.2)" stroke-width="1"/>
-          <!-- Zipper -->
-          <path d="M70 30 Q68 50,72 70 Q76 90,80 110" stroke="rgba(200,149,108,.2)" stroke-width="1.5" stroke-dasharray="4 3"/>
-          <!-- Fill lines -->
-          <path d="M50 50 Q70 45,100 50 Q120 55,130 60" stroke="rgba(200,149,108,.1)" stroke-width="1"/>
-          <path d="M45 65 Q65 60,100 65 Q125 70,138 75" stroke="rgba(200,149,108,.1)" stroke-width="1"/>
-          <path d="M40 80 Q65 75,105 80 Q130 85,143 88" stroke="rgba(200,149,108,.1)" stroke-width="1"/>
-          <!-- Temp icon -->
-          <text x="95" y="72" text-anchor="middle" fill="rgba(200,149,108,.2)" font-family="JetBrains Mono" font-size="10" font-weight="700">-5°C</text>
+          <path d="M35 90 Q30 60,45 40 Q55 28,75 25 Q95 22,110 30 Q125 38,135 50 Q145 65,148 90 Q150 105,135 110 Q110 115,60 115 Q35 115,35 100Z" fill="rgba(200,149,108,.12)" stroke="rgba(200,149,108,.5)" stroke-width="1.5"/>
+          <ellipse cx="55" cy="35" rx="18" ry="14" fill="rgba(200,149,108,.08)" stroke="rgba(200,149,108,.35)" stroke-width="1"/>
+          <path d="M70 30 Q68 50,72 70 Q76 90,80 110" stroke="rgba(200,149,108,.35)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M50 50 Q70 45,100 50 Q120 55,130 60" stroke="rgba(200,149,108,.25)" stroke-width="1"/>
+          <path d="M45 65 Q65 60,100 65 Q125 70,138 75" stroke="rgba(200,149,108,.25)" stroke-width="1"/>
+          <path d="M40 80 Q65 75,105 80 Q130 85,143 88" stroke="rgba(200,149,108,.25)" stroke-width="1"/>
+          <text x="95" y="72" text-anchor="middle" fill="rgba(216,164,119,.7)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">-5°C</text>
         </svg>
       </div>
       <div class="gear-info">
         <div class="gear-cat">品类 04</div>
         <h2 class="gear-name">睡袋</h2>
-        <p class="gear-sub">山上睡觉的命根子——温标虚标是行业通病，看"舒适温标"不看"极限温标"。</p>
+        <p class="gear-sub">营地睡眠失温防线：行业普遍虚标极限温标，选购必须只看“舒适温标”。</p>
         <div class="tier-row">
-          <span class="tier-badge intl">国际顶级 · 1000-4000</span>
-          <span class="tier-badge mid">国产专业 · 400-1500</span>
-          <span class="tier-badge budget">入门平替 · 200-600</span>
+          <span class="tier-badge intl">国际顶级 · <span class="nw">1000-4000 元</span></span>
+          <span class="tier-badge mid">国产专业 · <span class="nw">400-1500 元</span></span>
+          <span class="tier-badge budget">入门平替 · <span class="nw">200-600 元</span></span>
         </div>
       </div>
     </div>
@@ -409,20 +647,20 @@ tr:hover td{background:rgba(255,255,255,.015)}
       <table>
         <thead><tr><th>品牌</th><th>档次</th><th>代表款</th><th>价格</th><th>重量</th><th>特点</th></tr></thead>
         <tbody>
-          <tr><td>Western Mountaineering</td><td>国际顶级</td><td>UltraLite</td><td>2500-4000</td><td>500-800g</td><td>羽绒睡袋天花板</td></tr>
-          <tr><td>Marmot</td><td>国际一线</td><td>Helium / Never Summer</td><td>1200-3000</td><td>600-1200g</td><td>美国老牌，品控好</td></tr>
-          <tr><td>Sea to Summit</td><td>国际一线</td><td>Spark 系列</td><td>1000-2500</td><td>350-700g</td><td>极轻，压缩体积小</td></tr>
-          <tr><td class="hl">黑冰</td><td>国产专业</td><td>B400/B700/B1000</td><td>400-1200</td><td>500-1200g</td><td>国产首选，充绒量实在</td></tr>
-          <tr><td>天石</td><td>国产专业</td><td>羽绒系列</td><td>500-1500</td><td>600-1500g</td><td>做工扎实，出口品质</td></tr>
-          <tr><td>挪客</td><td>国产大众</td><td>鹅绒系列</td><td>300-800</td><td>600-1200g</td><td>入门可选</td></tr>
-          <tr><td>迪卡侬</td><td>入门平价</td><td>MT500 系列</td><td>200-600</td><td>800-1500g</td><td>棉睡袋便宜够用</td></tr>
+          <tr><td>Western Mountaineering</td><td>国际顶级</td><td>UltraLite</td><td><span class="nw">2500-4000 元</span></td><td><span class="nw">500-800g</span></td><td>蓬松度与保暖重量比达羽绒睡袋天花板</td></tr>
+          <tr><td>Marmot</td><td>国际一线</td><td>Helium / Never Summer</td><td><span class="nw">1200-3000 元</span></td><td><span class="nw">600-1200g</span></td><td>美国老牌羽绒大厂，温标实在品控稳</td></tr>
+          <tr><td>Sea to Summit</td><td>国际一线</td><td>Spark 系列</td><td><span class="nw">1000-2500 元</span></td><td><span class="nw">350-700g</span></td><td>极致轻量，收纳压缩体积超小</td></tr>
+          <tr><td class="hl">黑冰</td><td>国产专业</td><td>B400/B700/B1000</td><td><span class="nw">400-1200 元</span></td><td><span class="nw">500-1200g</span></td><td>国产羽绒首选，充绒量足性价比极高</td></tr>
+          <tr><td>天石</td><td>国产专业</td><td>羽绒系列</td><td><span class="nw">500-1500 元</span></td><td><span class="nw">600-1500g</span></td><td>老牌代工大厂，做工扎实出口品质</td></tr>
+          <tr><td>挪客</td><td>国产大众</td><td>鹅绒系列</td><td><span class="nw">300-800 元</span></td><td><span class="nw">600-1200g</span></td><td>平价鹅绒入门可选</td></tr>
+          <tr><td>迪卡侬</td><td>入门平价</td><td>MT500 系列</td><td><span class="nw">200-600 元</span></td><td><span class="nw">800-1500g</span></td><td>化纤棉睡袋便宜耐潮，低海拔够用</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="verdict rv">
       <div class="verdict-l">选购结论</div>
-      <div class="verdict-t">高海拔/冬季 → 黑冰 B700/B1000 是国产性价比之王。<br>三季 → 黑冰 B400 足够。<br>极致轻量 → Sea to Summit Spark。<br><strong>注意</strong>：别看"极限温标"，按"舒适温标"选购。</div>
+      <div class="verdict-t"><strong>高海拔及冬季首选黑冰 B700/B1000，三季选黑冰 B400</strong>；追求极致轻量选 Sea to Summit Spark。切记按“舒适温标”对照营地夜间最低温选购。</div>
     </div>
   </div>
 </section>
@@ -435,36 +673,29 @@ tr:hover td{background:rgba(255,255,255,.015)}
     <div class="gear-head rv">
       <div class="gear-icon">
         <svg viewBox="0 0 180 130" fill="none">
-          <!-- Pole 1 -->
-          <line x1="70" y1="15" x2="70" y2="115" stroke="rgba(200,149,108,.3)" stroke-width="3" stroke-linecap="round"/>
-          <!-- Pole 1 segments -->
-          <line x1="66" y1="50" x2="74" y2="50" stroke="rgba(200,149,108,.25)" stroke-width="1.5"/>
-          <line x1="66" y1="80" x2="74" y2="80" stroke="rgba(200,149,108,.25)" stroke-width="1.5"/>
-          <!-- Pole 1 grip -->
-          <rect x="64" y="15" width="12" height="25" rx="4" fill="rgba(200,149,108,.12)" stroke="rgba(200,149,108,.3)" stroke-width="1"/>
-          <!-- Pole 1 basket -->
-          <circle cx="70" cy="108" r="7" fill="none" stroke="rgba(200,149,108,.2)" stroke-width="1"/>
-          <!-- Pole 1 tip -->
-          <line x1="70" y1="115" x2="70" y2="122" stroke="rgba(200,149,108,.35)" stroke-width="2"/>
-          <!-- Pole 2 -->
-          <line x1="110" y1="18" x2="110" y2="115" stroke="rgba(200,149,108,.3)" stroke-width="3" stroke-linecap="round"/>
-          <line x1="106" y1="55" x2="114" y2="55" stroke="rgba(200,149,108,.25)" stroke-width="1.5"/>
-          <line x1="106" y1="85" x2="114" y2="85" stroke="rgba(200,149,108,.25)" stroke-width="1.5"/>
-          <rect x="104" y="18" width="12" height="25" rx="4" fill="rgba(200,149,108,.12)" stroke="rgba(200,149,108,.3)" stroke-width="1"/>
-          <circle cx="110" cy="108" r="7" fill="none" stroke="rgba(200,149,108,.2)" stroke-width="1"/>
-          <line x1="110" y1="115" x2="110" y2="122" stroke="rgba(200,149,108,.35)" stroke-width="2"/>
-          <!-- Strap detail -->
-          <path d="M67 18 Q60 25,62 32" stroke="rgba(200,149,108,.15)" stroke-width="1" fill="none"/>
+          <line x1="70" y1="15" x2="70" y2="115" stroke="rgba(200,149,108,.5)" stroke-width="3" stroke-linecap="round"/>
+          <line x1="66" y1="50" x2="74" y2="50" stroke="rgba(200,149,108,.4)" stroke-width="1.5"/>
+          <line x1="66" y1="80" x2="74" y2="80" stroke="rgba(200,149,108,.4)" stroke-width="1.5"/>
+          <rect x="64" y="15" width="12" height="25" rx="4" fill="rgba(200,149,108,.2)" stroke="rgba(200,149,108,.5)" stroke-width="1"/>
+          <circle cx="70" cy="108" r="7" fill="none" stroke="rgba(200,149,108,.35)" stroke-width="1"/>
+          <line x1="70" y1="115" x2="70" y2="122" stroke="rgba(200,149,108,.55)" stroke-width="2"/>
+          <line x1="110" y1="18" x2="110" y2="115" stroke="rgba(200,149,108,.5)" stroke-width="3" stroke-linecap="round"/>
+          <line x1="106" y1="55" x2="114" y2="55" stroke="rgba(200,149,108,.4)" stroke-width="1.5"/>
+          <line x1="106" y1="85" x2="114" y2="85" stroke="rgba(200,149,108,.4)" stroke-width="1.5"/>
+          <rect x="104" y="18" width="12" height="25" rx="4" fill="rgba(200,149,108,.2)" stroke="rgba(200,149,108,.5)" stroke-width="1"/>
+          <circle cx="110" cy="108" r="7" fill="none" stroke="rgba(200,149,108,.35)" stroke-width="1"/>
+          <line x1="110" y1="115" x2="110" y2="122" stroke="rgba(200,149,108,.55)" stroke-width="2"/>
+          <path d="M67 18 Q60 25,62 32" stroke="rgba(200,149,108,.3)" stroke-width="1" fill="none"/>
         </svg>
       </div>
       <div class="gear-info">
         <div class="gear-cat">品类 05</div>
         <h2 class="gear-name">登山杖</h2>
-        <p class="gear-sub">你的第三条腿——下坡时分担膝盖 30% 的压力，上下坡都用得上。</p>
+        <p class="gear-sub">保护膝盖的“第三条腿”：下坡可分担膝关节约 <span class="nw">30%</span> 冲击压力，上坡借力省体能。</p>
         <div class="tier-row">
-          <span class="tier-badge intl">国际一线 · 400-1200/根</span>
-          <span class="tier-badge mid">国产中端 · 50-250/根</span>
-          <span class="tier-badge budget">入门平替 · 50-120/根</span>
+          <span class="tier-badge intl">国际一线 · <span class="nw">400-1200 元/根</span></span>
+          <span class="tier-badge mid">国产中端 · <span class="nw">50-250 元/根</span></span>
+          <span class="tier-badge budget">入门平替 · <span class="nw">50-120 元/根</span></span>
         </div>
       </div>
     </div>
@@ -473,19 +704,19 @@ tr:hover td{background:rgba(255,255,255,.015)}
       <table>
         <thead><tr><th>品牌</th><th>档次</th><th>代表款</th><th>价格/根</th><th>单根重量</th><th>特点</th></tr></thead>
         <tbody>
-          <tr><td class="hl">Black Diamond</td><td>国际一线</td><td>Distance Carbon Z</td><td>600-1200</td><td>120-160g</td><td>折叠杖标杆，碳素超轻</td></tr>
-          <tr><td class="hl">Leki</td><td>国际一线</td><td>Makalu FX Carbon</td><td>500-1000</td><td>160-200g</td><td>德国老牌，锁扣系统好</td></tr>
-          <tr><td>Komperdell</td><td>国际一线</td><td>碳素系列</td><td>400-800</td><td>150-200g</td><td>奥地利，做杖专家</td></tr>
-          <tr><td class="hl">鲁滨逊</td><td>国产中端</td><td>碳素系列</td><td>100-250</td><td>150-220g</td><td>国产碳素杖首选</td></tr>
-          <tr><td>探路者/牧高笛</td><td>国产大众</td><td>铝合金系列</td><td>50-150</td><td>250-300g</td><td>便宜耐用，重一点</td></tr>
-          <tr><td>迪卡侬</td><td>入门平价</td><td>MT500 铝合金</td><td>80-120</td><td>280g</td><td>不会坏</td></tr>
+          <tr><td class="hl">Black Diamond</td><td>国际一线</td><td>Distance Carbon Z</td><td><span class="nw">600-1200 元</span></td><td><span class="nw">120-160g</span></td><td>Z 杖折叠标杆，碳素超轻便携</td></tr>
+          <tr><td class="hl">Leki</td><td>国际一线</td><td>Makalu FX Carbon</td><td><span class="nw">500-1000 元</span></td><td><span class="nw">160-200g</span></td><td>德国制杖老牌，外锁扣稳固耐用</td></tr>
+          <tr><td>Komperdell</td><td>国际一线</td><td>碳素系列</td><td><span class="nw">400-800 元</span></td><td><span class="nw">150-200g</span></td><td>奥地利专业杖厂，抗弯折强度高</td></tr>
+          <tr><td class="hl">鲁滨逊</td><td>国产中端</td><td>碳素系列</td><td><span class="nw">100-250 元</span></td><td><span class="nw">150-220g</span></td><td>国产碳素杖首选，配件易换</td></tr>
+          <tr><td>探路者/牧高笛</td><td>国产大众</td><td>铝合金系列</td><td><span class="nw">50-150 元</span></td><td><span class="nw">250-300g</span></td><td>铝合金耐磕碰，自重偏沉</td></tr>
+          <tr><td>迪卡侬</td><td>入门平价</td><td>MT500 铝合金</td><td><span class="nw">80-120 元</span></td><td><span class="nw">280g</span></td><td>结构简单皮实，很难用坏</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="verdict rv">
       <div class="verdict-l">选购结论</div>
-      <div class="verdict-t">认真玩 → Black Diamond 或 Leki。<br>性价比 → 鲁滨逊碳素杖。<br>入门 → 迪卡侬铝合金，先用着。</div>
+      <div class="verdict-t"><strong>高频长线选 Black Diamond 或 Leki</strong>；追求性价比买鲁滨逊碳素杖；新手试水直接入迪卡侬铝合金款。</div>
     </div>
   </div>
 </section>
@@ -498,31 +729,24 @@ tr:hover td{background:rgba(255,255,255,.015)}
     <div class="gear-head rv">
       <div class="gear-icon">
         <svg viewBox="0 0 180 130" fill="none">
-          <!-- Jacket outline -->
-          <path d="M60 20 Q70 15,90 15 Q110 15,120 20 L135 35 Q145 45,140 55 L135 60 L130 55 L130 100 Q130 110,120 110 L60 110 Q50 110,50 100 L50 55 L45 60 L40 55 Q35 45,45 35Z" fill="rgba(200,149,108,.06)" stroke="rgba(200,149,108,.3)" stroke-width="1.5"/>
-          <!-- Collar -->
-          <path d="M70 20 Q75 10,90 8 Q105 10,110 20" fill="rgba(200,149,108,.04)" stroke="rgba(200,149,108,.2)" stroke-width="1"/>
-          <!-- Zipper -->
-          <line x1="90" y1="20" x2="90" y2="105" stroke="rgba(200,149,108,.15)" stroke-width="1.5" stroke-dasharray="3 3"/>
-          <!-- Chest pocket -->
-          <rect x="95" y="45" width="20" height="15" rx="3" fill="none" stroke="rgba(200,149,108,.15)" stroke-width="1"/>
-          <!-- Hood -->
-          <path d="M70 20 Q65 5,90 3 Q115 5,110 20" fill="rgba(200,149,108,.03)" stroke="rgba(200,149,108,.15)" stroke-width="1" stroke-dasharray="4 3"/>
-          <!-- Sleeves -->
-          <path d="M45 35 Q30 50,28 70 Q27 80,32 85" stroke="rgba(200,149,108,.2)" stroke-width="1.5" fill="none"/>
-          <path d="M135 35 Q150 50,152 70 Q153 80,148 85" stroke="rgba(200,149,108,.2)" stroke-width="1.5" fill="none"/>
-          <!-- Layer text -->
-          <text x="90" y="80" text-anchor="middle" fill="rgba(200,149,108,.2)" font-family="JetBrains Mono" font-size="8" font-weight="700">3-LAYER</text>
+          <path d="M60 20 Q70 15,90 15 Q110 15,120 20 L135 35 Q145 45,140 55 L135 60 L130 55 L130 100 Q130 110,120 110 L60 110 Q50 110,50 100 L50 55 L45 60 L40 55 Q35 45,45 35Z" fill="rgba(200,149,108,.12)" stroke="rgba(200,149,108,.5)" stroke-width="1.5"/>
+          <path d="M70 20 Q75 10,90 8 Q105 10,110 20" fill="rgba(200,149,108,.08)" stroke="rgba(200,149,108,.35)" stroke-width="1"/>
+          <line x1="90" y1="20" x2="90" y2="105" stroke="rgba(200,149,108,.3)" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <rect x="95" y="45" width="20" height="15" rx="3" fill="none" stroke="rgba(200,149,108,.3)" stroke-width="1"/>
+          <path d="M70 20 Q65 5,90 3 Q115 5,110 20" fill="rgba(200,149,108,.06)" stroke="rgba(200,149,108,.3)" stroke-width="1" stroke-dasharray="4 3"/>
+          <path d="M45 35 Q30 50,28 70 Q27 80,32 85" stroke="rgba(200,149,108,.35)" stroke-width="1.5" fill="none"/>
+          <path d="M135 35 Q150 50,152 70 Q153 80,148 85" stroke="rgba(200,149,108,.35)" stroke-width="1.5" fill="none"/>
+          <text x="90" y="80" text-anchor="middle" fill="rgba(216,164,119,.7)" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">3-LAYER</text>
         </svg>
       </div>
       <div class="gear-info">
         <div class="gear-cat">品类 06</div>
         <h2 class="gear-name">服装</h2>
-        <p class="gear-sub">穿衣法则：内层速干，中层保暖，外层防风防水。三层系统比任何一件"万能外套"都靠谱。</p>
+        <p class="gear-sub">三层穿衣法远胜单件厚外套：内层排汗速干、中层锁温保暖、外层防风防雨，随行进冷热灵活增减。</p>
         <div class="tier-row">
-          <span class="tier-badge intl">国际大牌 · 400-6000+</span>
-          <span class="tier-badge mid">国产中端 · 200-1000</span>
-          <span class="tier-badge budget">入门平替 · 30-200</span>
+          <span class="tier-badge intl">国际大牌 · <span class="nw">400-6000+ 元</span></span>
+          <span class="tier-badge mid">国产中端 · <span class="nw">200-1000 元</span></span>
+          <span class="tier-badge budget">入门平替 · <span class="nw">30-200 元</span></span>
         </div>
       </div>
     </div>
@@ -531,21 +755,21 @@ tr:hover td{background:rgba(255,255,255,.015)}
       <table>
         <thead><tr><th>品牌</th><th>档次</th><th>强项</th><th>价格</th><th>特点</th></tr></thead>
         <tbody>
-          <tr><td class="hl">Arc'teryx</td><td>国际顶级</td><td>冲锋衣/硬壳</td><td>2000-6000+</td><td>面料做工天花板，但溢价严重</td></tr>
-          <tr><td class="hl">Patagonia</td><td>国际顶级</td><td>抓绒/羽绒/环保</td><td>800-3000</td><td>户外圈精神图腾</td></tr>
-          <tr><td>Marmot</td><td>国际一线</td><td>软壳/冲锋衣</td><td>600-2000</td><td>性能均衡</td></tr>
-          <tr><td>Montbell</td><td>国际专业</td><td>轻量羽绒</td><td>500-1500</td><td>日本品牌，轻量之王</td></tr>
-          <tr><td>北面</td><td>国际大众</td><td>综合</td><td>400-2000</td><td>潮流+户外两边走</td></tr>
-          <tr><td class="hl">凯乐石</td><td>国产中端</td><td>冲锋衣/抓绒</td><td>300-1000</td><td>国产户外服天花板</td></tr>
-          <tr><td>探路者</td><td>国产大众</td><td>综合</td><td>200-600</td><td>够用</td></tr>
-          <tr><td class="hl">迪卡侬</td><td>入门平价</td><td>速干/基础层</td><td>30-200</td><td>速干衣性价比无敌</td></tr>
+          <tr><td class="hl">Arc'teryx</td><td>国际顶级</td><td>冲锋衣/硬壳</td><td><span class="nw">2000-6000+ 元</span></td><td>剪裁与压胶做工天花板，溢价极高</td></tr>
+          <tr><td class="hl">Patagonia</td><td>国际顶级</td><td>抓绒/羽绒/环保</td><td><span class="nw">800-3000 元</span></td><td>抓绒与保暖层经典，户外环保标杆</td></tr>
+          <tr><td>Marmot</td><td>国际一线</td><td>软壳/冲锋衣</td><td><span class="nw">600-2000 元</span></td><td>防风透气性能均衡，神衣口碑佳</td></tr>
+          <tr><td>Montbell</td><td>国际专业</td><td>轻量羽绒</td><td><span class="nw">500-1500 元</span></td><td>日本轻量化代表，贴合亚洲版型</td></tr>
+          <tr><td>北面</td><td>国际大众</td><td>综合</td><td><span class="nw">400-2000 元</span></td><td>兼顾日常潮流穿搭与基础户外防护</td></tr>
+          <tr><td class="hl">凯乐石</td><td>国产中端</td><td>冲锋衣/抓绒</td><td><span class="nw">300-1000 元</span></td><td>高海拔版型成熟，国产户外服头部</td></tr>
+          <tr><td>探路者</td><td>国产大众</td><td>综合</td><td><span class="nw">200-600 元</span></td><td>基础防风保暖够用，折扣力度大</td></tr>
+          <tr><td class="hl">迪卡侬</td><td>入门平价</td><td>速干/基础层</td><td><span class="nw">30-200 元</span></td><td>贴身速干衣与抓绒性价比无敌</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="verdict rv">
       <div class="verdict-l">穿衣原则</div>
-      <div class="verdict-t">内层速干 → 迪卡侬。<br>中层抓绒 → 凯乐石 / 北面。<br>外层看预算——冲锋衣是最值得投资的一件单品。</div>
+      <div class="verdict-t"><strong>最值得重金投资的单品是外层硬壳冲锋衣</strong>；内层速干衣直接买迪卡侬，中层抓绒选凯乐石或北面即可。</div>
     </div>
   </div>
 </section>
@@ -558,44 +782,37 @@ tr:hover td{background:rgba(255,255,255,.015)}
     <div class="gear-head rv">
       <div class="gear-icon">
         <svg viewBox="0 0 180 130" fill="none">
-          <!-- Stove base -->
-          <circle cx="90" cy="95" r="25" fill="rgba(200,149,108,.06)" stroke="rgba(200,149,108,.25)" stroke-width="1.5"/>
-          <!-- Burner head -->
-          <circle cx="90" cy="95" r="10" fill="rgba(200,149,108,.1)" stroke="rgba(200,149,108,.3)" stroke-width="1"/>
-          <!-- Flame -->
-          <path d="M85 88 Q87 78,90 72 Q93 78,95 88" fill="rgba(232,162,78,.15)" stroke="rgba(232,162,78,.4)" stroke-width="1">
+          <circle cx="90" cy="95" r="25" fill="rgba(200,149,108,.12)" stroke="rgba(200,149,108,.4)" stroke-width="1.5"/>
+          <circle cx="90" cy="95" r="10" fill="rgba(200,149,108,.18)" stroke="rgba(200,149,108,.45)" stroke-width="1"/>
+          <path d="M85 88 Q87 78,90 72 Q93 78,95 88" fill="rgba(232,162,78,.28)" stroke="rgba(232,162,78,.6)" stroke-width="1">
             <animate attributeName="d" values="M85 88 Q87 78,90 72 Q93 78,95 88;M84 88 Q87 75,90 68 Q93 75,96 88;M85 88 Q87 78,90 72 Q93 78,95 88" dur="1.5s" repeatCount="indefinite"/>
           </path>
-          <path d="M87 88 Q89 82,90 78 Q91 82,93 88" fill="rgba(255,200,80,.1)" stroke="rgba(255,200,80,.3)" stroke-width=".8">
+          <path d="M87 88 Q89 82,90 78 Q91 82,93 88" fill="rgba(255,200,80,.2)" stroke="rgba(255,200,80,.5)" stroke-width=".8">
             <animate attributeName="d" values="M87 88 Q89 82,90 78 Q91 82,93 88;M86 88 Q89 80,90 74 Q91 80,94 88;M87 88 Q89 82,90 78 Q91 82,93 88" dur="1.2s" repeatCount="indefinite"/>
           </path>
-          <!-- Pot -->
-          <rect x="60" y="38" width="60" height="35" rx="4" fill="rgba(200,149,108,.06)" stroke="rgba(200,149,108,.25)" stroke-width="1.5"/>
-          <!-- Pot handle -->
-          <line x1="120" y1="48" x2="140" y2="48" stroke="rgba(200,149,108,.2)" stroke-width="2.5" stroke-linecap="round"/>
-          <!-- Pot lid -->
-          <path d="M60 40 Q90 32,120 40" stroke="rgba(200,149,108,.2)" stroke-width="1.5" fill="rgba(200,149,108,.03)"/>
-          <circle cx="90" cy="35" r="3" fill="rgba(200,149,108,.15)" stroke="rgba(200,149,108,.25)" stroke-width="1"/>
-          <!-- Steam -->
-          <path d="M78 30 Q76 22,80 15" stroke="rgba(200,149,108,.1)" stroke-width="1" fill="none">
-            <animate attributeName="opacity" values=".3;.05;.3" dur="2s" repeatCount="indefinite"/>
+          <rect x="60" y="38" width="60" height="35" rx="4" fill="rgba(200,149,108,.12)" stroke="rgba(200,149,108,.45)" stroke-width="1.5"/>
+          <line x1="120" y1="48" x2="140" y2="48" stroke="rgba(200,149,108,.35)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M60 40 Q90 32,120 40" stroke="rgba(200,149,108,.35)" stroke-width="1.5" fill="rgba(200,149,108,.06)"/>
+          <circle cx="90" cy="35" r="3" fill="rgba(200,149,108,.25)" stroke="rgba(200,149,108,.45)" stroke-width="1"/>
+          <path d="M78 30 Q76 22,80 15" stroke="rgba(200,149,108,.25)" stroke-width="1" fill="none">
+            <animate attributeName="opacity" values=".4;.1;.4" dur="2s" repeatCount="indefinite"/>
           </path>
-          <path d="M90 28 Q92 18,88 10" stroke="rgba(200,149,108,.1)" stroke-width="1" fill="none">
-            <animate attributeName="opacity" values=".2;.05;.2" dur="2.5s" repeatCount="indefinite"/>
+          <path d="M90 28 Q92 18,88 10" stroke="rgba(200,149,108,.25)" stroke-width="1" fill="none">
+            <animate attributeName="opacity" values=".3;.1;.3" dur="2.5s" repeatCount="indefinite"/>
           </path>
-          <path d="M102 30 Q104 20,100 13" stroke="rgba(200,149,108,.1)" stroke-width="1" fill="none">
-            <animate attributeName="opacity" values=".3;.05;.3" dur="1.8s" repeatCount="indefinite"/>
+          <path d="M102 30 Q104 20,100 13" stroke="rgba(200,149,108,.25)" stroke-width="1" fill="none">
+            <animate attributeName="opacity" values=".4;.1;.4" dur="1.8s" repeatCount="indefinite"/>
           </path>
         </svg>
       </div>
       <div class="gear-info">
         <div class="gear-cat">品类 07</div>
         <h2 class="gear-name">炊具</h2>
-        <p class="gear-sub">山上一碗热泡面的幸福感超过山下任何一顿大餐。炉头 + 钛杯是最轻的热食方案。</p>
+        <p class="gear-sub">轻量热食最优解是“气炉头 + 钛杯”：花极小重量即可在营地快速烧水泡面、补充热量。</p>
         <div class="tier-row">
-          <span class="tier-badge intl">国际一线 · 200-1200</span>
-          <span class="tier-badge mid">国产专业 · 30-200</span>
-          <span class="tier-badge budget">入门平替 · 30-150</span>
+          <span class="tier-badge intl">国际一线 · <span class="nw">200-1200 元</span></span>
+          <span class="tier-badge mid">国产专业 · <span class="nw">30-200 元</span></span>
+          <span class="tier-badge budget">入门平替 · <span class="nw">30-150 元</span></span>
         </div>
       </div>
     </div>
@@ -604,20 +821,20 @@ tr:hover td{background:rgba(255,255,255,.015)}
       <table>
         <thead><tr><th>品牌</th><th>档次</th><th>代表产品</th><th>价格</th><th>特点</th></tr></thead>
         <tbody>
-          <tr><td class="hl">Jetboil</td><td>国际一线</td><td>Flash / MiniMo</td><td>600-1200</td><td>一体式系统，烧水极快</td></tr>
-          <tr><td class="hl">MSR</td><td>国际一线</td><td>PocketRocket</td><td>200-800</td><td>可靠性极强</td></tr>
-          <tr><td>Snow Peak</td><td>国际高端</td><td>钛杯/钛锅</td><td>200-800</td><td>颜值天花板，钛制品专家</td></tr>
-          <tr><td class="hl">火枫</td><td>国产专业</td><td>FMS-300T / 青峰</td><td>30-200</td><td>国产气炉首选，品控好</td></tr>
-          <tr><td class="hl">BRS</td><td>国产平价</td><td>BRS-3000T</td><td>30-50</td><td>史上最轻气炉头(25g)</td></tr>
-          <tr><td>Keith 钛</td><td>国产平价</td><td>钛杯/钛锅</td><td>50-200</td><td>Snow Peak 平替</td></tr>
-          <tr><td>迪卡侬</td><td>入门平价</td><td>MH500 气炉</td><td>80-150</td><td>简单好用</td></tr>
+          <tr><td class="hl">Jetboil</td><td>国际一线</td><td>Flash / MiniMo</td><td><span class="nw">600-1200 元</span></td><td>集热环一体炉，抗风省气烧水极快</td></tr>
+          <tr><td class="hl">MSR</td><td>国际一线</td><td>PocketRocket</td><td><span class="nw">200-800 元</span></td><td>高寒高海拔点火与出气可靠性强</td></tr>
+          <tr><td>Snow Peak</td><td>国际高端</td><td>钛杯/钛锅</td><td><span class="nw">200-800 元</span></td><td>日本钛具工艺与颜值天花板</td></tr>
+          <tr><td class="hl">火枫</td><td>国产专业</td><td>FMS-300T / 青峰</td><td><span class="nw">30-200 元</span></td><td>国产气炉首选，火力稳品控成熟</td></tr>
+          <tr><td class="hl">BRS</td><td>国产平价</td><td>BRS-3000T</td><td><span class="nw">30-50 元</span></td><td>仅 <span class="nw">25g</span> 的超轻钛炉头，性价比惊人</td></tr>
+          <tr><td>Keith 钛</td><td>国产平价</td><td>钛杯/钛锅</td><td><span class="nw">50-200 元</span></td><td>纯钛耐用无异味，Snow Peak 实用平替</td></tr>
+          <tr><td>迪卡侬</td><td>入门平价</td><td>MH500 气炉</td><td><span class="nw">80-150 元</span></td><td>带压电打火，操作简单稳固</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="verdict rv">
       <div class="verdict-l">选购结论</div>
-      <div class="verdict-t">烧水为主 → BRS-3000T + 钛杯，总重不到 100g，100 块搞定。<br>认真做饭 → 火枫分体炉 + 套锅。<br>追求品质 → Snow Peak 钛具，好看耐用。</div>
+      <div class="verdict-t"><strong>单人烧水选 BRS-3000T 配钛杯</strong>，总重不足 <span class="nw">100g</span>、<span class="nw">100 元</span>搞定；多人做饭选火枫分体炉配套锅；重质感选 Snow Peak 钛具。</div>
     </div>
   </div>
 </section>
@@ -630,32 +847,25 @@ tr:hover td{background:rgba(255,255,255,.015)}
     <div class="gear-head rv">
       <div class="gear-icon">
         <svg viewBox="0 0 180 130" fill="none">
-          <!-- Headlamp band -->
-          <ellipse cx="90" cy="70" rx="55" ry="40" fill="none" stroke="rgba(200,149,108,.2)" stroke-width="3"/>
-          <!-- Lamp housing -->
-          <rect x="72" y="30" width="36" height="24" rx="8" fill="rgba(200,149,108,.1)" stroke="rgba(200,149,108,.35)" stroke-width="1.5"/>
-          <!-- Lens -->
-          <rect x="80" y="34" width="20" height="12" rx="4" fill="rgba(255,240,180,.06)" stroke="rgba(255,240,180,.2)" stroke-width="1"/>
-          <!-- Light beam -->
-          <path d="M82 54 L60 110 L120 110 L98 54" fill="rgba(255,240,180,.03)" stroke="rgba(255,240,180,.08)" stroke-width="1"/>
-          <!-- Beam rays -->
-          <line x1="90" y1="54" x2="90" y2="110" stroke="rgba(255,240,180,.06)" stroke-width="1"/>
-          <line x1="85" y1="54" x2="70" y2="110" stroke="rgba(255,240,180,.04)" stroke-width="1"/>
-          <line x1="95" y1="54" x2="110" y2="110" stroke="rgba(255,240,180,.04)" stroke-width="1"/>
-          <!-- Button -->
-          <circle cx="90" cy="28" r="3" fill="rgba(200,149,108,.15)" stroke="rgba(200,149,108,.3)" stroke-width="1"/>
-          <!-- Lumens -->
-          <text x="90" y="95" text-anchor="middle" fill="rgba(255,240,180,.12)" font-family="JetBrains Mono" font-size="11" font-weight="700">350lm</text>
+          <ellipse cx="90" cy="70" rx="55" ry="40" fill="none" stroke="rgba(200,149,108,.35)" stroke-width="3"/>
+          <rect x="72" y="30" width="36" height="24" rx="8" fill="rgba(200,149,108,.18)" stroke="rgba(200,149,108,.55)" stroke-width="1.5"/>
+          <rect x="80" y="34" width="20" height="12" rx="4" fill="rgba(255,240,180,.15)" stroke="rgba(255,240,180,.4)" stroke-width="1"/>
+          <path d="M82 54 L60 110 L120 110 L98 54" fill="rgba(255,240,180,.08)" stroke="rgba(255,240,180,.2)" stroke-width="1"/>
+          <line x1="90" y1="54" x2="90" y2="110" stroke="rgba(255,240,180,.15)" stroke-width="1"/>
+          <line x1="85" y1="54" x2="70" y2="110" stroke="rgba(255,240,180,.12)" stroke-width="1"/>
+          <line x1="95" y1="54" x2="110" y2="110" stroke="rgba(255,240,180,.12)" stroke-width="1"/>
+          <circle cx="90" cy="28" r="3" fill="rgba(200,149,108,.25)" stroke="rgba(200,149,108,.45)" stroke-width="1"/>
+          <text x="90" y="95" text-anchor="middle" fill="rgba(255,240,180,.65)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">350lm</text>
         </svg>
       </div>
       <div class="gear-info">
         <div class="gear-cat">品类 08</div>
         <h2 class="gear-name">照明</h2>
-        <p class="gear-sub">头灯 > 手电——解放双手是核心。夜路、扎营、应急，都靠它。</p>
+        <p class="gear-sub">必选头灯而非手电：彻底解放双手持杖、搭帐与做饭，是夜路与应急的刚需装备。</p>
         <div class="tier-row">
-          <span class="tier-badge intl">国际一线 · 150-600</span>
-          <span class="tier-badge mid">国产专业 · 30-400</span>
-          <span class="tier-badge budget">入门平替 · 30-80</span>
+          <span class="tier-badge intl">国际一线 · <span class="nw">150-600 元</span></span>
+          <span class="tier-badge mid">国产专业 · <span class="nw">30-400 元</span></span>
+          <span class="tier-badge budget">入门平替 · <span class="nw">30-80 元</span></span>
         </div>
       </div>
     </div>
@@ -664,11 +874,11 @@ tr:hover td{background:rgba(255,255,255,.015)}
       <table>
         <thead><tr><th>品牌</th><th>档次</th><th>价格</th><th>特点</th></tr></thead>
         <tbody>
-          <tr><td class="hl">Petzl</td><td>国际一线</td><td>200-600</td><td>头灯标杆，Nao / Actik 系列</td></tr>
-          <tr><td class="hl">Black Diamond</td><td>国际一线</td><td>150-500</td><td>Storm 系列口碑好</td></tr>
-          <tr><td class="hl">Nitecore</td><td>国产专业</td><td>100-400</td><td>参数狂魔，亮度高</td></tr>
-          <tr><td>山力士</td><td>国产大众</td><td>30-100</td><td>够用</td></tr>
-          <tr><td>迪卡侬</td><td>入门平价</td><td>30-80</td><td>能亮就行</td></tr>
+          <tr><td class="hl">Petzl</td><td>国际一线</td><td><span class="nw">200-600 元</span></td><td>户外头灯标杆，Nao / Actik 系列光斑舒适</td></tr>
+          <tr><td class="hl">Black Diamond</td><td>国际一线</td><td><span class="nw">150-500 元</span></td><td>Storm 系列三防耐造，低温续航稳</td></tr>
+          <tr><td class="hl">Nitecore</td><td>国产专业</td><td><span class="nw">100-400 元</span></td><td>轻量高流明参数强，NU 系列越野徒步热门</td></tr>
+          <tr><td>山力士</td><td>国产大众</td><td><span class="nw">30-100 元</span></td><td>皮实便宜，普通露营夜行够用</td></tr>
+          <tr><td>迪卡侬</td><td>入门平价</td><td><span class="nw">30-80 元</span></td><td>营地短途照明够用</td></tr>
         </tbody>
       </table>
     </div>
@@ -683,7 +893,7 @@ tr:hover td{background:rgba(255,255,255,.015)}
     <div class="sh rv">
       <div class="sl">总策略 · Strategy</div>
       <h2 class="st">按你的人设，选你的装备</h2>
-      <p class="sd">装备没有"最好的"，只有"最适合你的阶段的"。先跑起来，再升级。</p>
+      <p class="sd">核心原则：没有一步到位的完美清单，只有匹配当前阶段的合理投入，先走出去再按痛点升级。</p>
     </div>
 
     <div class="strat-grid">
@@ -692,41 +902,41 @@ tr:hover td{background:rgba(255,255,255,.015)}
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5l3 3"/></svg>
           纯新手试水
         </div>
-        <div class="strat-body">全套<strong>迪卡侬 + 牧高笛冷山</strong>，2000 块以内搞定所有。先用入门装备走一次，再决定要不要认真投入。</div>
+        <div class="strat-body"><strong><span class="nw">2000 元</span>内全套迪卡侬 + 牧高笛冷山</strong>。低成本实测一次完整路线，确认喜欢再追加预算。</div>
       </div>
       <div class="strat-card rv d1">
         <div class="strat-type">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           认真入坑
         </div>
-        <div class="strat-body">鞋买好（<strong>Salomon/LOWA</strong>），包买好（<strong>Osprey/Gregory</strong>），其他凯乐石 + 国产品牌。鞋和包是你的腿和脊椎。</div>
+        <div class="strat-body"><strong>重金买好鞋（Salomon/LOWA）与好包（Osprey/Gregory）</strong>，护住双腿和脊椎；其余选凯乐石等国产成熟款。</div>
       </div>
       <div class="strat-card rv d2">
         <div class="strat-type">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
           老玩家升级
         </div>
-        <div class="strat-body">逐个换：<strong>睡袋→黑冰/WM</strong>，<strong>帐篷→MSR/三峰</strong>，衣服按需。别一次全换，挑最痛的点先解决。</div>
+        <div class="strat-body"><strong>按痛点逐件替换，切忌一次全换</strong>：保暖升级<strong>黑冰/WM 睡袋</strong>，减重抗风换 <strong>MSR/三峰帐篷</strong>，服装按需添置。</div>
       </div>
       <div class="strat-card rv d3">
         <div class="strat-type">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/><path d="M8 12l4-4 4 4"/></svg>
           轻量化玩家
         </div>
-        <div class="strat-body">核心看重量参数。品牌选 <strong>Big Agnes / Sea to Summit / Black Diamond / Montbell</strong>。每克都是体能，值得花钱。</div>
+        <div class="strat-body"><strong>以克重为核心指标</strong>，锁定 <strong>Big Agnes / Sea to Summit / Black Diamond / Montbell</strong>，花钱买体能余量。</div>
       </div>
     </div>
 
-    <div class="verdict rv" style="margin-top:2.5rem;">
+    <div class="verdict rv" style="margin-top:1.5rem;">
       <div class="verdict-l">一句话总结</div>
-      <div class="verdict-t"><strong>鞋和包是你的腿和脊椎，这俩别省。</strong>其他都可以从国产/迪卡侬开始，用坏了再升级。装备永远是为体验服务的——先走出去，再谈装备。</div>
+      <div class="verdict-t"><strong>鞋和包关乎腿和脊椎绝不能省</strong>；其余先用国产或迪卡侬起步，用旧遇到瓶颈再升级。</div>
     </div>
   </div>
 </section>
 
 <!-- ══════════ FOOTER ══════════ -->
 <footer class="footer">
-  <p class="footer-q">装备是为人服务的，不是人为装备服务的。</p>
+  <p class="footer-q">装备是为人服务的，先走出去再谈升级。</p>
   <p class="footer-s">户外装备选购全景指南 · 2025</p>
 </footer>
 

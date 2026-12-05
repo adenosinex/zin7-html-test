@@ -2,326 +2,613 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>跨学科核心模型与分析方法</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  color-scheme: light dark;
+  --bg: #f6f4ef;
+  --bg-warm: #ede9e0;
+  --surface: #ffffff;
+  --surface-alt: #f9f7f2;
+  --sum-bg: #fcf6e8;
+  --sum-border: #9e6c00;
+  --border: #dfd9ce;
+  --border-strong: #cbc3b5;
+  --accent: #9e6c00;
+  --accent-light: #b8860b;
+  --accent-bg: rgba(158, 108, 0, 0.08);
+  --accent-border: rgba(158, 108, 0, 0.25);
+  --text: #1c1a17;
+  --text-secondary: #4a453e;
+  --text-muted: #6e675d;
+  --red: #b83232;
+  --green: #276749;
+  --blue: #2b6cb0;
+  --purple: #6b46c1;
+  --cyan: #1d7272;
+  --orange: #9c5618;
+  --rose: #97266d;
+  --lime: #4c7722;
+  --sky: #256584;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
   :root {
-    --bg: #f6f2eb;
-    --bg-warm: #efe9df;
-    --surface: #ffffff;
-    --surface-alt: #faf8f4;
-    --border: #e2ddd4;
-    --border-strong: #d0c9bc;
-    --accent: #b8860b;
-    --accent-light: #d4a853;
-    --accent-bg: rgba(184,134,11,0.06);
-    --accent-border: rgba(184,134,11,0.15);
-    --text: #2c2824;
-    --text-secondary: #6b6358;
-    --text-muted: #9e9588;
-    --red: #b44040;
-    --red-bg: rgba(180,64,64,0.06);
-    --green: #3e7a50;
-    --green-bg: rgba(62,122,80,0.06);
-    --blue: #3a6b9e;
-    --blue-bg: rgba(58,107,158,0.06);
-    --purple: #7050a0;
-    --purple-bg: rgba(112,80,160,0.06);
-    --cyan: #2e8080;
-    --cyan-bg: rgba(46,128,128,0.06);
-    --orange: #a06830;
-    --orange-bg: rgba(160,104,48,0.06);
-    --rose: #a04060;
-    --rose-bg: rgba(160,64,96,0.06);
-    --lime: #5a8030;
-    --lime-bg: rgba(90,128,48,0.06);
-    --sky: #3a7090;
-    --sky-bg: rgba(58,112,144,0.06);
+    --bg: #111318;
+    --bg-warm: #171a21;
+    --surface: #191d26;
+    --surface-alt: #202531;
+    --sum-bg: #241f13;
+    --sum-border: #eab308;
+    --border: #2c3240;
+    --border-strong: #3b4356;
+    --accent: #f0be49;
+    --accent-light: #facc15;
+    --accent-bg: rgba(240, 190, 73, 0.1);
+    --accent-border: rgba(240, 190, 73, 0.3);
+    --text: #eceff4;
+    --text-secondary: #b8c0cc;
+    --text-muted: #8c96a6;
+    --red: #f87171;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --purple: #c084fc;
+    --cyan: #2dd4bf;
+    --orange: #fb923c;
+    --rose: #f472b6;
+    --lime: #a3e635;
+    --sky: #38bdf8;
   }
+}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.68;
+  overflow-wrap: break-word;
+}
+.nw { white-space: nowrap; }
 
-  body {
-    font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.8;
-    font-size: 15.5px;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
+/* ─── NAV ─── */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav-brand {
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 0.98rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding-right: 10px;
+  border-right: 1px solid var(--border);
+}
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.nav a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
 
-  ::selection {
-    background: rgba(184,134,11,0.18);
-    color: var(--text);
-  }
+/* ─── LAYOUT ─── */
+.wrapper {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 14px 48px;
+}
 
-  /* ─── NAV ─── */
-  .nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    background: rgba(246,242,235,0.88);
-    backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--border);
-    padding: 0 2rem;
-    display: flex; align-items: center;
-    height: 52px; font-size: 12.5px; gap: 1.2rem;
-    overflow-x: auto; scrollbar-width: none;
-  }
-  .nav::-webkit-scrollbar { display: none; }
-  .nav a {
-    color: var(--text-muted); text-decoration: none; white-space: nowrap;
-    transition: color 0.2s; font-weight: 500; letter-spacing: 0.03em; flex-shrink: 0;
-  }
-  .nav a:hover { color: var(--accent); }
-  .nav-brand {
-    color: var(--accent); font-family: 'Noto Serif SC', serif;
-    font-weight: 700; font-size: 14px; margin-right: 0.8rem; letter-spacing: 0.06em;
-  }
+/* ─── HERO ─── */
+.hero {
+  padding: 24px 0 16px;
+  text-align: center;
+}
+.hero-label {
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.65;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.hero h1 {
+  font-size: clamp(1.55rem, 5vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.3;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+.hero .lead {
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  max-width: 640px;
+  margin: 0 auto;
+}
+.hero .lead em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 700;
+}
 
-  /* ─── LAYOUT ─── */
-  .wrapper {
-    position: relative; z-index: 1;
-    max-width: 900px; margin: 0 auto; padding: 0 2rem 6rem;
-  }
+/* ─── SUM CARD ─── */
+.sum-card {
+  background: var(--sum-bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--sum-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 8px 0 20px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+.sum-item {
+  font-size: 15.5px;
+  line-height: 1.65;
+  font-weight: 600;
+  color: var(--text);
+  padding: 3px 0 3px 16px;
+  position: relative;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--accent);
+  font-weight: 900;
+}
 
-  /* ─── HERO ─── */
-  .hero { padding-top: 120px; padding-bottom: 60px; text-align: center; }
-  .hero-label {
-    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
-    text-transform: uppercase; letter-spacing: 0.22em;
-    color: var(--accent); margin-bottom: 1.2rem;
-    opacity: 0; animation: fadeUp 0.5s 0.1s ease forwards;
-  }
-  .hero h1 {
-    font-family: 'Noto Serif SC', serif;
-    font-size: clamp(2rem, 4.5vw, 2.8rem);
-    font-weight: 900; line-height: 1.35; margin-bottom: 1.2rem;
-    color: var(--text);
-    opacity: 0; animation: fadeUp 0.5s 0.2s ease forwards;
-  }
-  .hero .lead {
-    font-size: 1rem; color: var(--text-secondary);
-    max-width: 600px; margin: 0 auto; line-height: 2;
-    opacity: 0; animation: fadeUp 0.5s 0.3s ease forwards;
-  }
-  .hero .lead em { color: var(--accent); font-style: normal; font-weight: 600; }
+/* ─── FRAMEWORK BOX ─── */
+.framework-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 16px;
+  margin-bottom: 24px;
+}
+.framework-box h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.three-acts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (min-width: 640px) {
+  .three-acts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.act-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+.act-num {
+  font-family: var(--mono);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.2;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+.act-title {
+  font-weight: 800;
+  font-size: 1rem;
+  margin-bottom: 2px;
+}
+.act-desc {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.diff-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px 18px;
+  padding-left: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .diff-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.diff-list li {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  padding-left: 16px;
+  position: relative;
+}
+.diff-list li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
 
-  /* ─── FRAMEWORK BOX ─── */
-  .framework-box {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 2rem 2.5rem;
-    margin: 0 auto 3rem; max-width: 700px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    opacity: 0; animation: fadeUp 0.5s 0.45s ease forwards;
-  }
-  .framework-box h2 {
-    font-family: 'Noto Serif SC', serif; font-size: 1.15rem;
-    font-weight: 700; color: var(--accent); margin-bottom: 1rem;
-  }
-  .three-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-bottom: 1.4rem; }
-  .act-card {
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 1rem; text-align: center;
-  }
-  .act-num {
-    font-family: 'JetBrains Mono', monospace; font-size: 26px;
-    font-weight: 500; color: var(--accent); line-height: 1; margin-bottom: 0.4rem;
-  }
-  .act-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.2rem; }
-  .act-desc { font-size: 0.78rem; color: var(--text-muted); }
-  .diff-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1.5rem; padding-left: 0; list-style: none; }
-  .diff-list li { font-size: 0.85rem; color: var(--text-secondary); padding-left: 1rem; position: relative; }
-  .diff-list li::before { content: '—'; position: absolute; left: 0; color: var(--text-muted); }
+/* ─── DIVIDER ─── */
+.divider {
+  height: 1px;
+  margin: 26px 0;
+  background: var(--border);
+}
 
-  /* ─── DIVIDER ─── */
-  .divider {
-    height: 1px; margin: 3.5rem 0;
-    background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
-  }
+/* ─── DISCIPLINE ─── */
+.discipline { margin-bottom: 28px; }
+.disc-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.disc-number {
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.disc-title {
+  font-size: clamp(1.22rem, 3.8vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.35;
+}
+.disc-subtitle {
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  padding-left: 12px;
+  border-left: 3px solid var(--border-strong);
+}
+.disc-quote {
+  display: block;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--accent);
+  font-weight: 600;
+  margin-top: 4px;
+}
 
-  /* ─── DISCIPLINE ─── */
-  .discipline { margin-bottom: 4rem; opacity: 0; transform: translateY(24px); }
-  .discipline.visible { animation: fadeUp 0.6s ease forwards; }
+/* ─── SUB SECTIONS ─── */
+.sub-section { margin-bottom: 16px; }
+.sub-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sub-label .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
 
-  .disc-header { display: flex; align-items: baseline; gap: 0.8rem; margin-bottom: 0.4rem; }
-  .disc-number { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-muted); letter-spacing: 0.08em; flex-shrink: 0; }
-  .disc-title { font-family: 'Noto Serif SC', serif; font-size: 1.55rem; font-weight: 700; line-height: 1.3; }
-  .disc-subtitle {
-    font-size: 0.9rem; color: var(--text-secondary);
-    margin-bottom: 1.8rem; padding-left: 2.8rem;
-    border-left: 2px solid var(--border); line-height: 1.85;
-  }
-  .disc-quote { display: block; font-family: 'Noto Serif SC', serif; font-size: 0.92rem; color: var(--accent); font-style: italic; margin-top: 0.3rem; }
+/* ─── CORE GRID ─── */
+.core-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.core-tag {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
 
-  /* ─── SUB SECTIONS ─── */
-  .sub-section { margin-bottom: 1.8rem; }
-  .sub-label {
-    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
-    text-transform: uppercase; letter-spacing: 0.14em;
-    color: var(--text-muted); margin-bottom: 0.7rem;
-    padding-bottom: 0.35rem; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 0.4rem;
-  }
-  .sub-label .dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+/* ─── METHODS ─── */
+.method-list { display: flex; flex-direction: column; gap: 10px; }
+.method-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.method-item h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.method-item h4 .num {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.method-item p, p {
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: var(--text-secondary);
+}
+.method-item .ex-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 6px;
+  margin-bottom: 2px;
+}
+.method-item .example {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  padding-left: 10px;
+  border-left: 2px solid var(--border-strong);
+}
+.bullet-list { list-style: none; padding: 0; margin: 6px 0 0; }
+.bullet-list li {
+  font-size: 15px;
+  line-height: 1.68;
+  color: var(--text-secondary);
+  padding-left: 14px;
+  position: relative;
+}
+.bullet-list li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
 
-  /* ─── CORE GRID ─── */
-  .core-grid { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .core-tag {
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 5px; padding: 0.35rem 0.8rem;
-    font-size: 0.82rem; font-weight: 500; color: var(--text);
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .core-tag:hover { border-color: var(--border-strong); background: var(--surface); }
+/* ─── EXAMPLE BOX ─── */
+.example-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.example-box-header {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-alt);
+}
+.example-box-header .icon { font-size: 1rem; color: var(--accent); font-weight: 800; }
+.example-box-header h4 { font-size: 1rem; font-weight: 700; line-height: 1.4; }
+.example-box-body { padding: 14px; }
+.example-box-body .q {
+  font-weight: 700;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.example-box-body .analysis {
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: var(--text-secondary);
+}
+.example-box-body .key-point {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--accent);
+  font-weight: 600;
+}
 
-  /* ─── METHODS ─── */
-  .method-list { display: flex; flex-direction: column; gap: 0.6rem; }
-  .method-item {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 8px; padding: 1rem 1.2rem;
-  }
-  .method-item h4 { font-size: 0.92rem; font-weight: 700; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.4rem; }
-  .method-item h4 .num { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted); }
-  .method-item p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.75; }
-  .method-item .ex-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.5rem; margin-bottom: 0.15rem; }
-  .method-item .example { font-size: 0.82rem; color: var(--text-muted); font-style: italic; padding-left: 0.7rem; border-left: 2px solid var(--border); }
-  .bullet-list { list-style: none; padding: 0; margin: 0.3rem 0; }
-  .bullet-list li { font-size: 0.85rem; color: var(--text-secondary); padding-left: 1rem; position: relative; line-height: 1.85; }
-  .bullet-list li::before { content: '·'; position: absolute; left: 0; color: var(--text-muted); font-weight: bold; font-size: 1.1em; }
+.var-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.var-chip {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 8px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
 
-  /* ─── EXAMPLE BOX ─── */
-  .example-box {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-  }
-  .example-box-header {
-    padding: 0.85rem 1.2rem; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 0.5rem;
-    background: var(--surface-alt);
-  }
-  .example-box-header .icon { font-size: 1rem; color: var(--accent); font-weight: 700; }
-  .example-box-header h4 { font-family: 'Noto Serif SC', serif; font-size: 0.95rem; font-weight: 600; }
-  .example-box-body { padding: 1.2rem; }
-  .example-box-body .q { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.6rem; }
-  .example-box-body .analysis { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.85; }
-  .example-box-body .key-point {
-    background: var(--accent-bg); border: 1px solid var(--accent-border);
-    border-radius: 6px; padding: 0.7rem 0.9rem; margin-top: 0.9rem;
-    font-size: 0.85rem; color: var(--accent); font-weight: 500; line-height: 1.7;
-  }
+.comparison-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+@media (min-width: 640px) {
+  .comparison-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.comparison-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.comparison-card h5 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.comparison-card p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
 
-  .var-list { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.5rem 0; }
-  .var-chip {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 4px; padding: 0.15rem 0.5rem; color: var(--text-secondary);
-  }
+/* ─── CONSOLIDATED ─── */
+.consolidated { margin-top: 28px; }
+.consolidated h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  margin-bottom: 4px;
+}
+.consolidated .cons-sub {
+  text-align: center;
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: var(--text-secondary);
+  margin-bottom: 18px;
+}
 
-  .comparison-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.5rem; }
-  .comparison-card {
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 6px; padding: 0.9rem;
-  }
-  .comparison-card h5 { font-size: 0.8rem; font-weight: 700; margin-bottom: 0.2rem; }
-  .comparison-card p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.7; }
+.lens-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .lens-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.lens-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  border-left: 4px solid transparent;
+}
+.lens-card h5 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.lens-word {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.lens-card p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
 
-  /* ─── CONSOLIDATED ─── */
-  .consolidated { margin-top: 4rem; opacity: 0; transform: translateY(24px); }
-  .consolidated.visible { animation: fadeUp 0.6s ease forwards; }
-  .consolidated h2 { font-family: 'Noto Serif SC', serif; font-size: 1.4rem; font-weight: 700; text-align: center; margin-bottom: 0.4rem; }
-  .consolidated .cons-sub { text-align: center; font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 2rem; }
+/* ─── COLOR CODING ─── */
+.c-physics .dot { background: var(--red); }
+.c-physics h5, .c-physics .sub-label { color: var(--red); }
+.lens-card.c-physics { border-left-color: var(--red); }
 
-  .lens-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.6rem; }
-  .lens-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 8px; padding: 1rem 1.2rem;
-    border-left: 3px solid transparent;
-    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
-  }
-  .lens-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
-  .lens-card h5 { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.2rem; }
-  .lens-word { font-size: 0.92rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
-  .lens-card p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.7; }
+.c-engineering .dot { background: var(--orange); }
+.c-engineering h5, .c-engineering .sub-label { color: var(--orange); }
+.lens-card.c-engineering { border-left-color: var(--orange); }
 
-  /* ─── COLOR CODING ─── */
-  .c-physics .dot { background: var(--red); }
-  .c-physics h5, .c-physics .sub-label { color: var(--red); }
-  .lens-card.c-physics { border-left-color: var(--red); }
+.c-biology .dot { background: var(--green); }
+.c-biology h5, .c-biology .sub-label { color: var(--green); }
+.lens-card.c-biology { border-left-color: var(--green); }
 
-  .c-engineering .dot { background: var(--orange); }
-  .c-engineering h5, .c-engineering .sub-label { color: var(--orange); }
-  .lens-card.c-engineering { border-left-color: var(--orange); }
+.c-economics .dot { background: var(--blue); }
+.c-economics h5, .c-economics .sub-label { color: var(--blue); }
+.lens-card.c-economics { border-left-color: var(--blue); }
 
-  .c-biology .dot { background: var(--green); }
-  .c-biology h5, .c-biology .sub-label { color: var(--green); }
-  .lens-card.c-biology { border-left-color: var(--green); }
+.c-psychology .dot { background: var(--purple); }
+.c-psychology h5, .c-psychology .sub-label { color: var(--purple); }
+.lens-card.c-psychology { border-left-color: var(--purple); }
 
-  .c-economics .dot { background: var(--blue); }
-  .c-economics h5, .c-economics .sub-label { color: var(--blue); }
-  .lens-card.c-economics { border-left-color: var(--blue); }
+.c-cs .dot { background: var(--cyan); }
+.c-cs h5, .c-cs .sub-label { color: var(--cyan); }
+.lens-card.c-cs { border-left-color: var(--cyan); }
 
-  .c-psychology .dot { background: var(--purple); }
-  .c-psychology h5, .c-psychology .sub-label { color: var(--purple); }
-  .lens-card.c-psychology { border-left-color: var(--purple); }
+.c-cybernetics .dot { background: var(--rose); }
+.c-cybernetics h5, .c-cybernetics .sub-label { color: var(--rose); }
+.lens-card.c-cybernetics { border-left-color: var(--rose); }
 
-  .c-cs .dot { background: var(--cyan); }
-  .c-cs h5, .c-cs .sub-label { color: var(--cyan); }
-  .lens-card.c-cs { border-left-color: var(--cyan); }
+.c-systems .dot { background: var(--lime); }
+.c-systems h5, .c-systems .sub-label { color: var(--lime); }
+.lens-card.c-systems { border-left-color: var(--lime); }
 
-  .c-cybernetics .dot { background: var(--rose); }
-  .c-cybernetics h5, .c-cybernetics .sub-label { color: var(--rose); }
-  .lens-card.c-cybernetics { border-left-color: var(--rose); }
+.c-stats .dot { background: var(--sky); }
+.c-stats h5, .c-stats .sub-label { color: var(--sky); }
+.lens-card.c-stats { border-left-color: var(--sky); }
 
-  .c-systems .dot { background: var(--lime); }
-  .c-systems h5, .c-systems .sub-label { color: var(--lime); }
-  .lens-card.c-systems { border-left-color: var(--lime); }
+/* ─── CONCLUSION BOX ─── */
+.conclusion-box {
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 18px;
+}
+.conclusion-box h2 {
+  text-align: left;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.conclusion-box p {
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.conclusion-box strong { color: var(--text); font-weight: 700; }
 
-  .c-stats .dot { background: var(--sky); }
-  .c-stats h5, .c-stats .sub-label { color: var(--sky); }
-  .lens-card.c-stats { border-left-color: var(--sky); }
-
-  /* ─── CONCLUSION BOX ─── */
-  .conclusion-box {
-    background: var(--surface); border: 1px solid var(--accent-border);
-    border-radius: 10px; padding: 1.8rem 2rem; margin-top: 2rem;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-  }
-  .conclusion-box h2 { font-family: 'Noto Serif SC', serif; font-size: 1.1rem; font-weight: 700; color: var(--accent); margin-bottom: 0.6rem; }
-  .conclusion-box p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.9; }
-  .conclusion-box strong { color: var(--text); font-weight: 600; }
-
-  /* ─── FOOTER ─── */
-  .footer {
-    text-align: center; margin-top: 4rem; padding-top: 2rem;
-    border-top: 1px solid var(--border);
-  }
-  .footer p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.9; }
-  .footer .highlight { color: var(--accent); font-weight: 600; }
-
-  /* ─── ANIMATIONS ─── */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* ─── RESPONSIVE ─── */
-  @media (max-width: 700px) {
-    .framework-box { padding: 1.4rem 1.2rem; }
-    .three-acts { grid-template-columns: 1fr; }
-    .diff-list { grid-template-columns: 1fr; }
-    .comparison-row { grid-template-columns: 1fr; }
-    .disc-header { flex-direction: column; gap: 0.2rem; }
-    .disc-subtitle { padding-left: 1rem; }
-    .lens-grid { grid-template-columns: 1fr; }
-    .hero h1 { font-size: 1.7rem; }
-    .wrapper { padding: 0 1rem 3rem; }
-    .nav { padding: 0 1rem; gap: 0.8rem; }
-  }
+/* ─── FOOTER ─── */
+.footer {
+  text-align: center;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.footer p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+.footer .highlight { color: var(--accent); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -342,42 +629,45 @@
 
 <div class="wrapper">
 
-  <!-- ═══ HERO ═══ -->
   <section class="hero">
     <p class="hero-label">Cross-Disciplinary Thinking Framework</p>
     <h1>不同学科的思维手术刀</h1>
     <p class="lead">
-      很多学科表面差异巨大，但底层其实都在做三件事——<br>
-      <em>建模</em>、<em>找关键变量</em>、<em>预测与控制</em>。<br>
-      区别在于变量不同、可测量程度不同、是否允许实验不同、系统复杂度不同。
+      各学科底层都在做三件事：<em>建模</em>、<em>找关键变量</em>、<em>预测与控制</em>；差异仅在变量类型、可测度、可否实验与系统复杂度。
     </p>
   </section>
 
-  <!-- ═══ FRAMEWORK ═══ -->
+  <div class="sum-card">
+    <div class="sum-title">先看要点</div>
+    <div class="sum-item">九大学科底层共通：建模、找关键变量、预测与控制。</div>
+    <div class="sum-item">物理抓硬约束，工程做权衡，经济看激励，控制论重反馈。</div>
+    <div class="sum-item">复杂问题忌单维归因，须多视角联动拆解连锁与偏差。</div>
+  </div>
+
   <div class="framework-box">
     <h2>所有学科的底层三件事</h2>
     <div class="three-acts">
       <div class="act-card">
         <div class="act-num">1</div>
         <div class="act-title">建模</div>
-        <div class="act-desc">抽象世界，构建简化映射</div>
+        <div class="act-desc">剥离噪声，构建可解简化映射</div>
       </div>
       <div class="act-card">
         <div class="act-num">2</div>
         <div class="act-title">找关键变量</div>
-        <div class="act-desc">哪些因素真正决定结果</div>
+        <div class="act-desc">锁定真正支配结果的少数因素</div>
       </div>
       <div class="act-card">
         <div class="act-num">3</div>
         <div class="act-title">预测与控制</div>
-        <div class="act-desc">改变 X 会发生什么</div>
+        <div class="act-desc">推演改变变量 X 后的系统响应</div>
       </div>
     </div>
     <ul class="diff-list">
-      <li>不同学科的"变量"不同</li>
-      <li>可测量程度不同</li>
-      <li>是否允许实验不同</li>
-      <li>系统复杂度不同</li>
+      <li>核心"变量"类型不同</li>
+      <li>可量化测量程度不同</li>
+      <li>是否允许受控实验不同</li>
+      <li>系统耦合复杂度不同</li>
     </ul>
   </div>
 
@@ -390,7 +680,7 @@
       <h2 class="disc-title">物理学：寻找最底层约束</h2>
     </div>
     <div class="disc-subtitle">
-      用少量规律解释大量现象。
+      结论：用最少底层定律锁定不可违背的硬边界。
       <span class="disc-quote">"找到真正控制系统的变量，而非凭直觉。"</span>
     </div>
 
@@ -413,18 +703,18 @@
       <div class="method-list">
         <div class="method-item">
           <h4><span class="num">01</span> 建立理想模型</h4>
-          <p>忽略次要因素，抓主导变量。现实永远复杂，但先构建一个可解的简化版本。</p>
+          <p>先剔除次要干扰，只留主导变量求出基准解，再逐层叠加现实修正。</p>
           <div class="ex-label">例</div>
-          <div class="example">无空气阻力、刚体、点质量——先把问题简化到可解，再逐步引入复杂性。</div>
+          <div class="example">无空气阻力、刚体、点质量——先简化到可解，再逐步引入复杂性。</div>
         </div>
         <div class="method-item">
           <h4><span class="num">02</span> 找"守恒量"</h4>
-          <p>守恒意味着系统变化有硬边界——你不能凭空创造，也不能凭空消失。</p>
+          <p>守恒量划定系统演化的绝对红线：总量既不能凭空创生，也不会凭空消失。</p>
           <ul class="bullet-list"><li>能量守恒</li><li>动量守恒</li><li>电荷守恒</li></ul>
         </div>
         <div class="method-item">
           <h4><span class="num">03</span> 判断系统稳定性</h4>
-          <p>微小扰动后，系统回归还是偏离？摆回到最低点（稳定），球在山顶会滚落（不稳定）。</p>
+          <p>检验微小扰动后的演化方向：钟摆回最低点属稳定均衡，山顶小球滚落属不稳定失衡。</p>
         </div>
       </div>
     </div>
@@ -434,7 +724,7 @@
       <div class="example-box">
         <div class="example-box-header"><span class="icon">▸</span><h4>为什么骑坡特别累？</h4></div>
         <div class="example-box-body">
-          <p class="q">物理分析：核心不是"速度"，而是功率公式</p>
+          <p class="q">结论：累不取决于绝对速度，而取决于克服重力的功率方程</p>
           <p class="analysis"><strong>P = mgv sin θ</strong></p>
           <div class="var-list">
             <span class="var-chip">m 体重</span>
@@ -443,11 +733,11 @@
             <span class="var-chip">θ 坡度</span>
           </div>
           <ul class="bullet-list">
-            <li>坡度增加一点，功率需求<strong>暴涨</strong>（正弦函数非线性）</li>
-            <li>低速高坡仍然极累——因为 mg sin θ 是恒定阻力</li>
-            <li>下坡几乎不耗能——重力反过来做功</li>
+            <li>坡度略增，所需功率<strong>非线性暴涨</strong>（正弦分量陡增）</li>
+            <li>慢骑陡坡照样极累——mg sin θ 是无法靠降速消除的恒定阻力</li>
+            <li>下坡几乎零耗能——重力分量反过来做正功</li>
           </ul>
-          <div class="key-point">物理学的方法论：找到真正控制系统的变量，而非凭直觉判断。</div>
+          <div class="key-point">物理要义：跳过体感直觉，用方程揪出支配系统的硬变量。</div>
         </div>
       </div>
     </div>
@@ -462,7 +752,7 @@
       <h2 class="disc-title">工程学：在约束下优化</h2>
     </div>
     <div class="disc-subtitle">
-      工程不是研究"真理"，而是在成本、时间、材料、风险下做出可运行的方案。
+      结论：不求理论完美，只求在成本、工期、材料与风险约束下可靠运行。
       <span class="disc-quote">"工程师的核心能力是权衡（trade-off）。"</span>
     </div>
 
@@ -483,15 +773,15 @@
       <div class="method-list">
         <div class="method-item">
           <h4><span class="num">01</span> 明确目标函数</h4>
-          <p>最省钱？最耐久？最轻？最快？不同目标得到完全不同的设计。</p>
+          <p>先定优化目标（最省钱、最耐久、最轻或最快），目标一变，最优方案彻底重排。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">02</span> 找瓶颈</h4>
-          <p>工程极度关注最弱环节和最大限制——<strong>不是平均水平</strong>，而是系统产出由瓶颈决定。</p>
+          <p>系统总产出由<strong>最弱短板</strong>封顶，盯死最大瓶颈而非提升平均指标。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">03</span> 冗余与容错</h4>
-          <p>工程默认"东西一定会坏"，所以飞机有多套系统、电网有冗余、数据要备份。</p>
+          <p>默认组件必会故障：靠飞机多备份飞控、电网环网冗余与异地数据备份兜底安全。</p>
         </div>
       </div>
     </div>
@@ -502,10 +792,10 @@
         <div class="example-box-header"><span class="icon">▸</span><h4>桥梁设计：物理 vs 工程的思维差异</h4></div>
         <div class="example-box-body">
           <div class="comparison-row">
-            <div class="comparison-card"><h5>物理学会问</h5><p>力如何传播？应力分布？共振频率？</p></div>
-            <div class="comparison-card"><h5>工程学会问</h5><p>多大车流？多久寿命？海风腐蚀？成本多少？极端天气呢？</p></div>
+            <div class="comparison-card"><h5>物理学会问</h5><p>力如何传导？应力如何分布？固有共振频率是多少？</p></div>
+            <div class="comparison-card"><h5>工程学会问</h5><p>峰值车流多大？设计寿命多久？海风腐蚀、造价上限与台风冗余怎么定？</p></div>
           </div>
-          <div class="key-point">工程更现实——它考虑的不只是物理约束，还有时间、成本和风险。</div>
+          <div class="key-point">工程思维把物理定律装进时间、预算与极端失效风险的现实笼子里。</div>
         </div>
       </div>
     </div>
@@ -520,7 +810,7 @@
       <h2 class="disc-title">生物学：演化与适应</h2>
     </div>
     <div class="disc-subtitle">
-      生物追求的不是"最佳"，而是"能活下来"。
+      结论：生物系统不追求最优设计，只筛选能在选择压力下存活繁殖的方案。
       <span class="disc-quote">"演化没有设计师，只有活下来的和没活下来的。"</span>
     </div>
 
@@ -541,17 +831,17 @@
       <div class="method-list">
         <div class="method-item">
           <h4><span class="num">01</span> 功能导向：问"生存价值"</h4>
-          <p>疼痛、发热、疲劳、饥饿——很多不是 bug，而是保护机制。</p>
+          <p>疼痛、发热、疲劳、饥饿多非故障（bug），而是进化保留的生存防御机制。</p>
           <div class="ex-label">思考方式</div>
-          <div class="example">不是问"为什么我会痛"，而是问"疼痛这个功能，在生存中保护了什么"。</div>
+          <div class="example">不只问"为什么会痛"，更要问"疼痛帮个体躲过了什么致命损伤"。</div>
         </div>
         <div class="method-item">
           <h4><span class="num">02</span> 历史路径依赖</h4>
-          <p>生物不是从零设计的，是在旧结构上不断修改。所以人体有大量"不优雅"结构（如视网膜反装）。</p>
+          <p>演化只能在旧结构上打补丁而无法推倒重来，因此留下人类视网膜反装等妥协构造。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">03</span> 能量经济学</h4>
-          <p>生物极度节能：肌肉不用就退化，大脑高耗能，脂肪储备优先。</p>
+          <p>机体按饥荒逻辑严控能耗：闲置肌肉迅速萎缩、高耗能大脑受限、多余热量优先囤脂。</p>
         </div>
       </div>
     </div>
@@ -561,14 +851,14 @@
       <div class="example-box">
         <div class="example-box-header"><span class="icon">▸</span><h4>为什么久坐后恢复运动会酸痛？</h4></div>
         <div class="example-box-body">
-          <p class="analysis">肌肉损伤只是部分原因，更关键的是：</p>
+          <p class="analysis">结论：酸痛不只是肌纤维微损伤，更是全身低耗能退化后的保护警报：</p>
           <ul class="bullet-list">
-            <li><strong>神经适应缺失</strong>——长期不用，神经系统"忘记了"如何高效募集肌纤维</li>
-            <li><strong>能量系统不适应</strong>——无氧阈值下降，乳酸堆积更快</li>
-            <li><strong>炎症反应</strong>——微损伤触发免疫应答</li>
-            <li><strong>组织耐受不足</strong>——肌腱、韧带退化比肌肉更快</li>
+            <li><strong>神经适应缺失</strong>——长期停训使神经系统失去高效同步募集肌纤维的能力</li>
+            <li><strong>能量系统不适应</strong>——无氧阈值下移，代谢副产物更快堆积</li>
+            <li><strong>炎症反应</strong>——局部微损伤激活免疫修复信号</li>
+            <li><strong>组织耐受不足</strong>——肌腱与韧带代谢慢，退化快于肌肉且恢复更久</li>
           </ul>
-          <div class="key-point">身体判断"这是异常高负荷"，于是启动保护机制。生物学看的是功能和适应，而非简单的机械损伤。</div>
+          <div class="key-point">机体将突发运动判定为异常冲击并拉响保护警报——生物学重在适应过程而非纯机械损耗。</div>
         </div>
       </div>
     </div>
@@ -583,7 +873,7 @@
       <h2 class="disc-title">经济学：激励与资源分配</h2>
     </div>
     <div class="disc-subtitle">
-      经济学的核心假设：人会对激励做出反应。
+      结论：群体行为由激励结构与稀缺资源定价决定，口号无法对抗利益。
       <span class="disc-quote">"不要听人们说什么，看他们面对什么激励。"</span>
     </div>
 
@@ -604,15 +894,15 @@
       <div class="method-list">
         <div class="method-item">
           <h4><span class="num">01</span> 看激励，不看口号</h4>
-          <p>经济学默认人会趋利避害。制度设计的好坏，取决于它产生的激励结构，而非表面意图。</p>
+          <p>人默认趋利避害；制度成败取决于实际奖惩结构，而非制定者的主观善意。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">02</span> 看机会成本</h4>
-          <p>做 A 的真正成本 = 没做的最佳替代方案 B 的价值。学费只是显性成本，放弃的收入才是隐性大头。</p>
+          <p>选 A 的真实成本是放弃的最佳替代项 B 的最高价值——脱产读书的大头成本是放弃的薪水而非学费。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">03</span> 看系统反馈</h4>
-          <p>政策可能产生副作用、套利空间和逆向激励。好意图不等于好结果。</p>
+          <p>单向管制常诱发套利与逆向选择，必须预判政策落地后的二阶博弈反应。</p>
         </div>
       </div>
     </div>
@@ -622,13 +912,13 @@
       <div class="example-box">
         <div class="example-box-header"><span class="icon">▸</span><h4>为什么免费停车反而让城市更堵？</h4></div>
         <div class="example-box-body">
-          <p class="analysis">价格信号消失后的连锁反应：</p>
+          <p class="analysis">结论：抹掉价格信号会直接摧毁稀缺车位的周转筛选机制：</p>
           <ul class="bullet-list">
-            <li><strong>长时间占用</strong>——既然免费，停多久都不心疼</li>
-            <li><strong>无筛选机制</strong>——不区分真正的需求紧迫度</li>
-            <li><strong>需求爆炸</strong>——原本坐地铁的人也来抢车位</li>
+            <li><strong>长时间占用</strong>——零边际成本导致车主长期占位不走</li>
+            <li><strong>无筛选机制</strong>——刚需短停办事者拿不到车位</li>
+            <li><strong>需求爆炸</strong>——原本乘地铁通勤的人群改驾私家车涌入</li>
           </ul>
-          <div class="key-point">堵车不是"道德问题"，而是资源配置问题。经济学看的是激励结构和系统结果。</div>
+          <div class="key-point">拥堵不是素质问题而是定价失灵——改激励规则远比道德呼吁有效。</div>
         </div>
       </div>
     </div>
@@ -643,7 +933,7 @@
       <h2 class="disc-title">心理学：认知偏差与行为机制</h2>
     </div>
     <div class="disc-subtitle">
-      人脑不是理性计算机，而是一个为了生存快速决策的近似系统。
+      结论：人脑是求生优先的启发式近似系统，而非严密计算的理性机器。
       <span class="disc-quote">"我们的大脑是为非洲草原设计的，不是为现代世界设计的。"</span>
     </div>
 
@@ -664,15 +954,15 @@
       <div class="method-list">
         <div class="method-item">
           <h4><span class="num">01</span> 识别偏差</h4>
-          <p>确认偏误让你只看到支持自己的证据；损失厌恶让你对失去的恐惧两倍于获得的渴望。</p>
+          <p>确认偏误让人只挑顺耳证据；损失厌恶令同等损失带来的痛苦约为收益快感的两倍。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">02</span> 区分情绪与事实</h4>
-          <p>很多决策是情绪先发生，理性后解释——大脑是个"合理化机器"。</p>
+          <p>多数判断由直觉与情绪先行拍板，理性只是事后编造理由的"合理化机器"。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">03</span> 看环境塑造</h4>
-          <p>行为很多不是"人格问题"，而是环境诱导。改变情境比改变人更有效。</p>
+          <p>行为失控多源于情境触发而非品格缺陷；改造环境阻力远比硬拼意志力可靠。</p>
         </div>
       </div>
     </div>
@@ -682,13 +972,13 @@
       <div class="example-box">
         <div class="example-box-header"><span class="icon">▸</span><h4>为什么短视频容易停不下来？</h4></div>
         <div class="example-box-body">
-          <p class="analysis">核心机制是行为回路设计：</p>
+          <p class="analysis">结论：成瘾源于精准劫持多巴胺的"可变比率强化"回路：</p>
           <ul class="bullet-list">
-            <li><strong>高频奖励</strong>——每 15 秒就有一次新的刺激</li>
-            <li><strong>不确定反馈</strong>——你不知道下一条是无聊还是惊喜</li>
-            <li><strong>多巴胺强化</strong>——期待感比获得感更让人上瘾</li>
+            <li><strong>高频奖励</strong>——每 <span class="nw">15 秒</span>刷新一次即时感官刺激</li>
+            <li><strong>不确定反馈</strong>——划动前无法预知下一条平庸还是惊艳</li>
+            <li><strong>多巴胺强化</strong>——对未知奖赏的期待感比奖赏本身更易上瘾</li>
           </ul>
-          <p class="analysis" style="margin-top:0.5rem;">本质与赌博机制相同：可变比率强化（variable ratio reinforcement）。心理学看的是行为回路，而非"意志力不够"。</p>
+          <p class="analysis" style="margin-top:0.5rem;">底层逻辑与老虎机完全一致（variable ratio reinforcement）：破解之道是切断触发环境，而非自责意志薄弱。</p>
         </div>
       </div>
     </div>
@@ -703,7 +993,7 @@
       <h2 class="disc-title">计算机科学：信息与复杂度</h2>
     </div>
     <div class="disc-subtitle">
-      核心问题是：如何用有限资源处理信息。
+      结论：通过分层封装与数据结构设计，在有限算力存储下驯服规模膨胀。
       <span class="disc-quote">"所有抽象的本质，是隐藏复杂性、暴露接口。"</span>
     </div>
 
@@ -724,15 +1014,15 @@
       <div class="method-list">
         <div class="method-item">
           <h4><span class="num">01</span> 分层</h4>
-          <p>复杂系统必须拆层：硬件 → 操作系统 → 网络 → 应用。每层封装细节、暴露接口。</p>
+          <p>按硬件→操作系统→网络→应用逐层解耦：每层屏蔽内部细节，只向上暴露标准接口。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">02</span> 时间/空间复杂度</h4>
-          <p>重点不是"现在快不快"，而是<strong>规模扩大后是否崩溃</strong>。O(n²) 在小数据没问题，在大数据就是灾难。</p>
+          <p>关键不看小样本快慢，而看<strong>规模放大后是否雪崩</strong>：O(n²) 在小数据下无感，上规模即瘫痪。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">03</span> 输入输出分析</h4>
-          <p>垃圾输入 → 垃圾输出。系统再精妙，输入数据有问题，结果就不可信。</p>
+          <p>严守"垃圾进、垃圾出"铁律：输入源头失真，后续算法再精巧输出也毫无价值。</p>
         </div>
       </div>
     </div>
@@ -742,12 +1032,12 @@
       <div class="example-box">
         <div class="example-box-header"><span class="icon">▸</span><h4>为什么数据库加索引会快？</h4></div>
         <div class="example-box-body">
-          <p class="analysis">本质是从"全表扫描"变成"建立结构化路径"：</p>
+          <p class="analysis">结论：用预组织的树形目录替代逐行盲找，直接降维查找复杂度：</p>
           <div class="comparison-row">
-            <div class="comparison-card"><h5>没有索引</h5><p>翻整本书找一个关键词——O(n) 线性扫描。</p></div>
-            <div class="comparison-card"><h5>有了索引</h5><p>直接查目录定位页码——O(log n) 对数查找。</p></div>
+            <div class="comparison-card"><h5>没有索引</h5><p>逐页通读整本书找词——O(n) 线性全表扫描。</p></div>
+            <div class="comparison-card"><h5>有了索引</h5><p>查目录树直达目标页——O(log n) 对数级跳转。</p></div>
           </div>
-          <div class="key-point">计算机科学的精髓：用好的数据结构改变问题的复杂度等级。</div>
+          <div class="key-point">计算机核心技巧：用空间换时间，靠恰当数据结构降低复杂度量级。</div>
         </div>
       </div>
     </div>
@@ -762,7 +1052,7 @@
       <h2 class="disc-title">控制论：反馈系统</h2>
     </div>
     <div class="disc-subtitle">
-      非常核心但常被忽视的跨学科模型。世界的大量系统都符合"输入 → 输出 → 反馈"结构。
+      结论：系统的动态走向由"输入→输出→反馈"闭环决定，而非单次推力。
       <span class="disc-quote">"理解反馈，就理解了大部分系统行为。"</span>
     </div>
 
@@ -782,15 +1072,15 @@
       <div class="method-list">
         <div class="method-item">
           <h4><span class="num">01</span> 正反馈：越变越强</h4>
-          <p>初始的微小变化被放大，形成滚雪球效应。</p>
+          <p>微小初始偏差被循环放大，驱动指数级增长或崩塌。</p>
           <div class="ex-label">例子</div>
-          <div class="example">财富集中（钱生钱）、网络传播（爆款越爆）、雪崩（一点点雪引发山崩）。</div>
+          <div class="example">复利滚雪球（钱生钱）、社交爆款裂变、山体雪崩。</div>
         </div>
         <div class="method-item">
           <h4><span class="num">02</span> 负反馈：维持稳定</h4>
-          <p>偏差越大，纠偏力量越强，系统趋向目标值。</p>
+          <p>偏离目标越远，反向纠偏力越强，将系统锁死在稳态区间。</p>
           <div class="ex-label">例子</div>
-          <div class="example">体温调节（热了出汗、冷了发抖）、血糖调控、巡航定速系统。</div>
+          <div class="example">恒温出汗与寒颤、胰岛素血糖调节、汽车定速巡航。</div>
         </div>
       </div>
     </div>
@@ -800,13 +1090,13 @@
       <div class="example-box">
         <div class="example-box-header"><span class="icon">▸</span><h4>减肥为什么会遇到平台期？</h4></div>
         <div class="example-box-body">
-          <p class="analysis">这是典型的<strong>负反馈稳定系统</strong>——身体发现能量下降后，自动启动反制：</p>
+          <p class="analysis">结论：平台期是机体<strong>负反馈稳态程序</strong>对热量缺口的自动反制：</p>
           <ul class="bullet-list">
-            <li><strong>降低基础代谢</strong>——减少静息能量消耗</li>
-            <li><strong>提高饥饿信号</strong>——胃饥饿素上升，让你更想吃</li>
-            <li><strong>降低 NEAT</strong>——非运动性热量消耗下降（你不知不觉动得更少了）</li>
+            <li><strong>降低基础代谢</strong>——主动压缩静息能耗</li>
+            <li><strong>提高饥饿信号</strong>——上调胃饥饿素迫使你进食</li>
+            <li><strong>降低 NEAT</strong>——无意识减少日常非运动活动消耗</li>
           </ul>
-          <div class="key-point">身体不是"不想配合你"，而是在执行一个维持体重稳定的负反馈程序。平台期 = 反馈系统在对抗你的干预。</div>
+          <div class="key-point">身体把减重当饥荒威胁并对抗外部干预——看懂负反馈才能温和调整设定点。</div>
         </div>
       </div>
     </div>
@@ -821,7 +1111,7 @@
       <h2 class="disc-title">系统论：整体大于局部</h2>
     </div>
     <div class="disc-subtitle">
-      复杂系统不能只看单点，因为存在耦合、延迟和连锁反应。
+      结论：要素间的耦合、延迟与非线性连锁反应决定了整体涌现特性。
       <span class="disc-quote">"局部最优 ≠ 全局最优。"</span>
     </div>
 
@@ -842,15 +1132,15 @@
       <div class="method-list">
         <div class="method-item">
           <h4><span class="num">01</span> 找关键节点</h4>
-          <p>少数节点决定整体。帕累托法则在系统中无处不在——20% 的节点承担 80% 的连接。</p>
+          <p>网络呈高度幂律分布：约 <span class="nw">20%</span> 枢纽节点承载 <span class="nw">80%</span> 连接，抓枢纽胜过铺摊子。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">02</span> 看延迟效应</h4>
-          <p>很多问题的因果之间有巨大时间差。今天的教育政策，20 年后才看到人才结构的变化。</p>
+          <p>因果之间常隔漫长时滞：今日调整教育政策，往往 <span class="nw">20 年</span>后才显现人才结构剧变。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">03</span> 防止局部优化</h4>
-          <p>优化某个部门可能损害整体。把客服部门裁员降成本 → 服务变差 → 客户流失 → 总收入下降。</p>
+          <p>单部门KPI极易反噬全局：强砍客服预算→体验恶化→客户流失→公司总营收暴跌。</p>
         </div>
       </div>
     </div>
@@ -860,13 +1150,13 @@
       <div class="example-box">
         <div class="example-box-header"><span class="icon">▸</span><h4>为什么城市修路反而更堵？</h4></div>
         <div class="example-box-body">
-          <p class="analysis">增加道路后的连锁反应：</p>
+          <p class="analysis">结论：拓宽道路触发"诱导需求"，系统自动填满新增通行容量：</p>
           <ul class="bullet-list">
-            <li><strong>更多人选择开车</strong>——之前坐地铁的人觉得"路宽了可以开车"</li>
-            <li><strong>新需求出现</strong>——原本不来的车流涌入</li>
-            <li><strong>系统重新平衡</strong>——拥堵回到修路前的水平，甚至更差</li>
+            <li><strong>出行方式转移</strong>——原乘地铁通勤者见路宽改开私家车</li>
+            <li><strong>潜在需求释放</strong>——原本避开高峰或绕行的车流集中涌入</li>
+            <li><strong>重回拥堵均衡</strong>——车流涨至新均衡点，拥堵持平甚至更糟</li>
           </ul>
-          <div class="key-point">这叫"诱导需求"（Induced Demand）。你不能只改一个变量，因为系统会重新调整所有变量。</div>
+          <div class="key-point">复杂系统无法单改一个变量——动一处，全网关联变量随之重平衡。</div>
         </div>
       </div>
     </div>
@@ -881,7 +1171,7 @@
       <h2 class="disc-title">统计学：从噪声中提取规律</h2>
     </div>
     <div class="disc-subtitle">
-      现实充满随机性。统计学的核心：概率、分布、不确定性。
+      结论：在充满随机波动的现实里，用概率分布、对照与样本量检验真伪。
       <span class="disc-quote">"没有统计学素养的人，在现代社会等于不会识字。"</span>
     </div>
 
@@ -902,15 +1192,15 @@
       <div class="method-list">
         <div class="method-item">
           <h4><span class="num">01</span> 区分信号和噪声</h4>
-          <p>一次结果不重要，看长期分布。单次涨跌是噪声，长期趋势才是信号。</p>
+          <p>忽略单次运气波动，拉长周期看整体分布：单日涨跌是噪声，长期均值迁移才是信号。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">02</span> 防止误判因果</h4>
-          <p>相关 ≠ 因果。冰淇淋销量和溺水率高度相关，但两者都是"夏天"导致的。</p>
+          <p>共变不等于因果：冰淇淋销量与溺水率同步飙升，背后共同混杂因子是夏季高温。</p>
         </div>
         <div class="method-item">
           <h4><span class="num">03</span> 看样本偏差</h4>
-          <p>很多"结论"只是样本有问题。只采访成功创业者 → 得出"辍学更容易成功"的荒谬结论。</p>
+          <p>警惕幸存者偏差：只访谈成功富豪，必会导出"辍学更易创业成功"的伪结论。</p>
         </div>
       </div>
     </div>
@@ -920,15 +1210,15 @@
       <div class="example-box">
         <div class="example-box-header"><span class="icon">▸</span><h4>健身补剂真的有效吗？</h4></div>
         <div class="example-box-body">
-          <p class="analysis">统计学会问一系列关键问题：</p>
+          <p class="analysis">结论：先过五道统计检验，再信宣传疗效：</p>
           <ul class="bullet-list">
-            <li><strong>对照组</strong>——有没有不服用补剂的对照？</li>
-            <li><strong>样本量</strong>——只有 15 个人的试验不可信</li>
-            <li><strong>安慰剂</strong>——吃糖丸的人觉得自己也变强了？</li>
-            <li><strong>显著性</strong>——p 值是多少？差异是真的还是随机波动？</li>
-            <li><strong>个体差异</strong>——平均有效 ≠ 对你有效</li>
+            <li><strong>对照组</strong>——是否设立同条件不服用的空白对照？</li>
+            <li><strong>样本量</strong>——仅 <span class="nw">15 个人</span>的小样本极易受偶然波动左右</li>
+            <li><strong>安慰剂</strong>——双盲下吃糖丸组是否也有主观提升？</li>
+            <li><strong>显著性</strong>——p 值与效应量能否排除随机巧合？</li>
+            <li><strong>个体差异</strong>——群体均值有效不代表对你个人显著有效</li>
           </ul>
-          <div class="key-point">统计学的精髓：不看个案，看分布；不凭直觉，凭概率；不信巧合，追问因果。</div>
+          <div class="key-point">统计铁律：弃个案看分布，弃直觉看概率，弃巧合追因果。</div>
         </div>
       </div>
     </div>
@@ -939,25 +1229,25 @@
   <!-- ═══ CONSOLIDATED ═══ -->
   <section class="consolidated" id="consolidated">
     <h2>跨学科综合分析</h2>
-    <p class="cons-sub">高手同时调用多把"手术刀"，从不同角度切割同一个问题。</p>
+    <p class="cons-sub">真实难题从不按学科分界，高手同时调用多把"手术刀"交叉解剖。</p>
 
     <div class="sub-section">
       <div class="sub-label" style="color:var(--accent)"><span class="dot" style="background:var(--accent)"></span>综合案例：为什么很多人减肥失败？</div>
       <div class="lens-grid">
-        <div class="lens-card c-physics"><h5>物理学</h5><div class="lens-word">约束</div><p>热量守恒是硬约束——摄入 > 消耗，体重必然增加。没有捷径。</p></div>
-        <div class="lens-card c-biology"><h5>生物学</h5><div class="lens-word">适应</div><p>身体降低基础代谢、提高饥饿激素、优先储存脂肪——进化让你"节能"。</p></div>
-        <div class="lens-card c-psychology"><h5>心理学</h5><div class="lens-word">行为</div><p>奖励机制导致暴食——压力大时高糖食物带来即时多巴胺，理性决策退居二线。</p></div>
-        <div class="lens-card c-economics"><h5>经济学</h5><div class="lens-word">激励</div><p>高热量食品便宜又方便——炸鸡 10 分钟送到，健康沙拉要 40 块。机会成本失衡。</p></div>
-        <div class="lens-card c-systems"><h5>系统论</h5><div class="lens-word">连锁</div><p>睡眠差 → 食欲增加 → 更难运动 → 体重上升 → 睡眠更差……恶性循环。</p></div>
-        <div class="lens-card c-cybernetics"><h5>控制论</h5><div class="lens-word">反馈</div><p>减重触发负反馈——身体降低代谢、增强饥饿信号，把体重拉回"设定点"。</p></div>
-        <div class="lens-card c-engineering"><h5>工程学</h5><div class="lens-word">权衡</div><p>极端节食方案不可持续——工程思维要求方案必须"可长期运行"，而非短期暴烈。</p></div>
-        <div class="lens-card c-stats"><h5>统计学</h5><div class="lens-word">概率</div><p>个体差异巨大——基因、代谢率、肠道菌群都不同，"一个月瘦20斤"对大多数人是噪声。</p></div>
+        <div class="lens-card c-physics"><h5>物理学</h5><div class="lens-word">约束</div><p>热量守恒是绝对红线：摄入大于消耗体重必增，不存在绕开能量差的黑科技。</p></div>
+        <div class="lens-card c-biology"><h5>生物学</h5><div class="lens-word">适应</div><p>饥荒进化本能压低基础代谢、拉高饥饿素并优先护脂，本能与减重正面对抗。</p></div>
+        <div class="lens-card c-psychology"><h5>心理学</h5><div class="lens-word">行为</div><p>高压下高糖高脂触发即时多巴胺奖赏，系统1直接接管系统2理性控制。</p></div>
+        <div class="lens-card c-economics"><h5>经济学</h5><div class="lens-word">激励</div><p>炸鸡 <span class="nw">10 分钟</span>廉价送达，健康沙拉贵至 <span class="nw">40 元</span>且耗时，即时成本结构严重偏向发胖。</p></div>
+        <div class="lens-card c-systems"><h5>系统论</h5><div class="lens-word">连锁</div><p>熬夜缺觉→食欲暴涨→精力下滑停训→体重反弹→更焦虑失眠，锁死恶性闭环。</p></div>
+        <div class="lens-card c-cybernetics"><h5>控制论</h5><div class="lens-word">反馈</div><p>体重跌破设定点即激活负反馈，同步降耗增饿将体重强行拉回原位。</p></div>
+        <div class="lens-card c-engineering"><h5>工程学</h5><div class="lens-word">权衡</div><p>断食暴瘦容错率为零必崩盘；可持续方案须兼顾饱腹感、社交成本与长期鲁棒性。</p></div>
+        <div class="lens-card c-stats"><h5>统计学</h5><div class="lens-word">概率</div><p>基因、代谢与菌群个体方差极大，"月瘦 <span class="nw">20 斤</span>"属极端幸存个案噪声。</p></div>
       </div>
 
       <div class="conclusion-box">
         <h2>结论</h2>
         <p>
-          减肥失败不是因为"意志力不够"——这是单维度的错误归因。真正的原因是<strong>物理学的约束</strong>、<strong>生物学的对抗</strong>、<strong>心理学的劫持</strong>、<strong>经济学的失衡</strong>、<strong>系统的恶性循环</strong>和<strong>反馈机制的反制</strong>同时作用。只有同时用多把手术刀分析，才能找到真正可行的方案。
+          <strong>结论：减肥失败绝非"意志力薄弱"的单维问题，而是六重系统合力围剿的结果。</strong>唯有同步尊重<strong>物理热量边界</strong>、顺应<strong>生物适应节奏</strong>、改造<strong>心理与经济外部环境</strong>、打断<strong>系统恶性连锁</strong>并缓冲<strong>控制论负反馈</strong>，才能设计出真正长期可执行的工程方案。
         </p>
       </div>
     </div>
@@ -966,15 +1256,13 @@
   <!-- ═══ FOOTER ═══ -->
   <div class="footer">
     <p>
-      核心不在于记住模型的名称，而在于面对问题时，<br>
-      能调用对应的<span class="highlight">镜片</span>去聚焦分析。
+      掌握模型的目的不是背诵术语，而是遇到真问题时立即切换正确的分析<span class="highlight">镜片</span>。
     </p>
   </div>
 
 </div>
 
 <script>
-  // Scroll-triggered fade in
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -986,7 +1274,6 @@
 
   document.querySelectorAll('.discipline, .consolidated').forEach(el => observer.observe(el));
 
-  // Nav highlight on scroll
   const navLinks = document.querySelectorAll('.nav a[href^="#"]');
   const navObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
