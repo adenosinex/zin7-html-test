@@ -4,509 +4,450 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>音乐标签分类体系：原理与规则</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    color-scheme: light dark;
-    --bg: #f6f7f9;
-    --bg-panel: #eef1f6;
-    --surface: #ffffff;
-    --surface-raised: #e8ecf2;
-    --sum-bg: #fdf6e9;
-    --sum-border: #b45309;
-    --accent: #b45309;
-    --accent-dim: rgba(180, 83, 9, 0.1);
-    --accent-glow: rgba(180, 83, 9, 0.06);
-    --teal: #0f766e;
-    --teal-dim: rgba(15, 118, 110, 0.1);
-    --blue: #1d4ed8;
-    --blue-dim: rgba(29, 78, 216, 0.1);
-    --violet: #6d28d9;
-    --violet-dim: rgba(109, 40, 217, 0.1);
-    --rose: #be185d;
-    --rose-dim: rgba(190, 24, 93, 0.1);
-    --text: #16181d;
-    --text-2: #2f3542;
-    --text-3: #555d6b;
-    --border: #dde1e7;
-    --border-accent: rgba(180, 83, 9, 0.28);
+    --bg: #07080c;
+    --bg-panel: #0d0f14;
+    --surface: #12151c;
+    --surface-raised: #1a1e28;
+    --accent: #e8a838;
+    --accent-dim: rgba(232,168,56,0.12);
+    --accent-glow: rgba(232,168,56,0.06);
+    --teal: #3ecfb0;
+    --teal-dim: rgba(62,207,176,0.12);
+    --blue: #5b9cf5;
+    --blue-dim: rgba(91,156,245,0.1);
+    --violet: #a78bfa;
+    --violet-dim: rgba(167,139,250,0.1);
+    --rose: #f472b6;
+    --rose-dim: rgba(244,114,182,0.1);
+    --text: #eee8dc;
+    --text-2: #c4bdb0;
+    --text-3: #7a756c;
+    --border: rgba(255,255,255,0.05);
+    --border-accent: rgba(232,168,56,0.15);
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0b0d12;
-      --bg-panel: #11141c;
-      --surface: #161a23;
-      --surface-raised: #212734;
-      --sum-bg: #221c12;
-      --sum-border: #e8a838;
-      --accent: #e8a838;
-      --accent-dim: rgba(232, 168, 56, 0.14);
-      --accent-glow: rgba(232, 168, 56, 0.08);
-      --teal: #3ecfb0;
-      --teal-dim: rgba(62, 207, 176, 0.14);
-      --blue: #5b9cf5;
-      --blue-dim: rgba(91, 156, 245, 0.14);
-      --violet: #a78bfa;
-      --violet-dim: rgba(167, 139, 250, 0.14);
-      --rose: #f472b6;
-      --rose-dim: rgba(244, 114, 182, 0.14);
-      --text: #eee8dc;
-      --text-2: #d0cabf;
-      --text-3: #9aa3b2;
-      --border: #2a303d;
-      --border-accent: rgba(232, 168, 56, 0.3);
-    }
-  }
-
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-  html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+  * { margin:0; padding:0; box-sizing:border-box; }
 
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-family: 'Noto Serif SC', serif;
     font-size: 16px;
-    line-height: 1.68;
+    line-height: 1.85;
     overflow-x: hidden;
-    overflow-wrap: break-word;
   }
 
-  p, li {
-    font-size: 15.5px;
-    line-height: 1.68;
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.02;
+    pointer-events:none; z-index:0;
   }
 
-  .nw { white-space: nowrap; }
+  ::-webkit-scrollbar { width:5px; }
+  ::-webkit-scrollbar-track { background:var(--bg); }
+  ::-webkit-scrollbar-thumb { background:var(--surface-raised); border-radius:3px; }
 
-  svg, img, canvas, pre { max-width: 100%; height: auto; }
-
-  button, a[href], select, summary, input:not([type="hidden"]), [role="button"], .tab, [onclick] {
-    min-height: 44px;
-    min-width: 44px;
-  }
-  a[href] { display: inline-flex; align-items: center; }
-
-  .wrap {
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 0 16px;
-    position: relative;
-    z-index: 1;
-  }
+  .wrap { max-width:1060px; margin:0 auto; padding:0 2rem; position:relative; z-index:1; }
 
   /* ===== HERO ===== */
   .hero {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 28px 16px 12px;
-    position: relative;
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center; position:relative; padding:4rem 2rem;
+  }
+
+  .hero::before {
+    content:''; position:absolute; top:15%; left:50%; transform:translateX(-50%);
+    width:700px; height:700px; border-radius:50%;
+    background: radial-gradient(circle, var(--accent-glow), transparent 65%);
+    pointer-events:none; animation: pulse 10s ease infinite;
+  }
+
+  .hero::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:40%;
+    background: linear-gradient(to top, var(--bg), transparent);
+    pointer-events:none;
   }
 
   .hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--accent-dim);
-    border: 1px solid var(--border-accent);
-    color: var(--accent);
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    margin-bottom: 12px;
+    display:inline-flex; align-items:center; gap:0.5rem;
+    background: var(--accent-dim); border:1px solid var(--border-accent);
+    color:var(--accent); padding:0.35rem 1.1rem; border-radius:100px;
+    font-family:'DM Mono',monospace; font-size:0.72rem; letter-spacing:0.12em;
+    text-transform:uppercase; margin-bottom:2.5rem;
+    opacity:0; animation: fadeDown 0.8s 0.1s ease forwards;
   }
 
   .hero h1 {
-    font-size: clamp(1.55rem, 5.2vw, 2.5rem);
-    font-weight: 800;
-    line-height: 1.25;
-    margin-bottom: 10px;
+    font-size:clamp(2.6rem,6.5vw,4.6rem); font-weight:900;
+    line-height:1.12; margin-bottom:1.5rem;
+    opacity:0; animation: fadeUp 1s 0.25s ease forwards;
   }
 
-  .hero h1 .thin { font-weight: 600; color: var(--text-2); }
-  .hero h1 .accent-text { color: var(--accent); }
+  .hero h1 .thin { font-weight:300; color:var(--text-2); }
+
+  .hero h1 .accent-text {
+    background: linear-gradient(135deg, var(--accent), #f0c060);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
 
   .hero-sub {
-    font-size: 15.5px;
-    line-height: 1.68;
-    color: var(--text-2);
-    max-width: 720px;
+    font-size:1.1rem; color:var(--text-3); max-width:560px; font-weight:300;
+    opacity:0; animation: fadeUp 1s 0.45s ease forwards;
   }
 
   .hero-formula {
-    margin-top: 14px;
-    padding: 10px 14px;
-    width: 100%;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--accent);
-    font-weight: 600;
-    overflow-wrap: anywhere;
+    margin-top:2.5rem; padding:1.2rem 2.5rem;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; font-family:'DM Mono',monospace; font-size:0.95rem;
+    color:var(--accent); letter-spacing:0.02em;
+    opacity:0; animation: fadeUp 1s 0.6s ease forwards;
   }
 
-  .hero-scroll { display: none; }
-
-  /* ===== SUM CARD ===== */
-  .sum-card {
-    width: 100%;
-    background: var(--sum-bg);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--sum-border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin: 16px 0 6px;
-    text-align: left;
+  .hero-scroll {
+    position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%); z-index:2;
+    font-family:'DM Mono',monospace; font-size:0.65rem; color:var(--text-3);
+    letter-spacing:0.12em; text-transform:uppercase;
+    opacity:0; animation: fadeUp 1s 0.8s ease forwards;
   }
-
-  .sum-title {
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--accent);
-    letter-spacing: 0.02em;
-    margin-bottom: 6px;
-  }
-
-  .sum-item {
-    font-size: 15.5px;
-    line-height: 1.65;
-    font-weight: 600;
-    color: var(--text);
-    padding: 3px 0 3px 16px;
-    position: relative;
-  }
-
-  .sum-item::before {
-    content: "•";
-    position: absolute;
-    left: 2px;
-    color: var(--accent);
-    font-weight: 900;
+  .hero-scroll::after {
+    content:''; display:block; width:1px; height:28px;
+    background:linear-gradient(to bottom, var(--text-3), transparent);
+    margin:0.4rem auto 0;
   }
 
   /* ===== SECTION STYLING ===== */
-  section { padding: 24px 0; position: relative; }
+  section { padding:5rem 0; position:relative; }
 
   .sec-num {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-    margin-bottom: 4px;
-    display: block;
+    font-family:'DM Mono',monospace; font-size:0.68rem;
+    letter-spacing:0.18em; color:var(--accent); opacity:0.5;
+    margin-bottom:0.6rem; display:block;
   }
 
   .sec-title {
-    font-size: clamp(1.25rem, 3.8vw, 1.65rem);
-    font-weight: 800;
-    line-height: 1.35;
-    margin-bottom: 8px;
+    font-size:clamp(1.6rem,3.5vw,2.4rem); font-weight:700;
+    line-height:1.35; margin-bottom:0.6rem;
   }
 
   .sec-desc {
-    color: var(--text-2);
-    font-size: 15.5px;
-    line-height: 1.68;
-    max-width: 760px;
-    margin-bottom: 16px;
+    color:var(--text-3); font-size:0.92rem; font-weight:300;
+    max-width:600px; margin-bottom:2.5rem;
   }
 
-  /* ===== SVG WRAPPERS & LIGHT MODE CONTRAST ===== */
-  .pipeline, .thayer-wrap {
-    margin: 16px 0;
-    border-radius: 12px;
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    padding: 8px;
+  /* ===== PIPELINE VISUAL ===== */
+  .pipeline {
+    margin:3rem 0; border-radius:16px; overflow:hidden;
+    border:1px solid var(--border); background:var(--surface);
   }
 
-  .pipeline svg, .thayer-wrap svg {
-    width: 100%;
-    height: auto;
-    display: block;
+  .pipeline svg { width:100%; display:block; }
+
+  /* ===== THAYER MODEL ===== */
+  .thayer-wrap {
+    margin:3rem 0; border-radius:16px; overflow:hidden;
+    border:1px solid var(--border); background:var(--surface);
   }
 
-  @media (prefers-color-scheme: light) {
-    .pipeline svg text[fill="#eee8dc"],
-    .thayer-wrap svg text[fill="#eee8dc"] { fill: #16181d; }
-    .pipeline svg text[fill="#7a756c"],
-    .thayer-wrap svg text[fill="#7a756c"] { fill: #555d6b; }
-    .pipeline svg text[fill="#e8a838"],
-    .thayer-wrap svg text[fill="#e8a838"] { fill: #b45309; }
-    .pipeline svg text[fill="#3ecfb0"],
-    .thayer-wrap svg text[fill="#3ecfb0"] { fill: #0f766e; }
-    .pipeline svg text[fill="#5b9cf5"],
-    .thayer-wrap svg text[fill="#5b9cf5"] { fill: #1d4ed8; }
-    .pipeline svg text[fill="#a78bfa"],
-    .thayer-wrap svg text[fill="#a78bfa"] { fill: #6d28d9; }
-    .thayer-wrap svg text[fill="#f472b6"] { fill: #be185d; }
-    .thayer-wrap svg line[stroke="rgba(255,255,255,0.12)"] { stroke: rgba(0, 0, 0, 0.18); }
-    .thayer-wrap svg circle[fill="rgba(255,255,255,0.2)"] { fill: rgba(0, 0, 0, 0.3); }
-    .thayer-wrap svg text[fill="rgba(244,114,182,0.3)"] { fill: rgba(190, 24, 93, 0.75); }
-    .thayer-wrap svg text[fill="rgba(232,168,56,0.3)"] { fill: rgba(180, 83, 9, 0.75); }
-    .thayer-wrap svg text[fill="rgba(91,156,245,0.3)"] { fill: rgba(29, 78, 216, 0.75); }
-    .thayer-wrap svg text[fill="rgba(62,207,176,0.3)"] { fill: rgba(15, 118, 110, 0.75); }
+  .thayer-wrap svg { width:100%; display:block; }
+
+  /* ===== TAG TABLE ===== */
+  .tag-table-wrap {
+    overflow-x:auto; margin:2rem 0; border-radius:12px;
+    border:1px solid var(--border); background:var(--surface);
   }
 
-  /* ===== STYLE & SCENE GRIDS ===== */
-  .style-grid, .scene-grid, .val-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin: 14px 0;
+  .tag-table {
+    width:100%; border-collapse:collapse; font-size:0.88rem;
   }
 
-  @media (max-width: 420px) {
-    .val-grid { grid-template-columns: minmax(0, 1fr); }
+  .tag-table thead th {
+    font-family:'DM Mono',monospace; font-size:0.68rem;
+    letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--text-3); padding:1rem 1.2rem; text-align:left;
+    border-bottom:2px solid var(--border); font-weight:400;
+    background:rgba(0,0,0,0.2);
   }
 
-  @media (min-width: 680px) {
-    .style-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .scene-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .val-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tag-table tbody td {
+    padding:0.85rem 1.2rem; border-bottom:1px solid var(--border);
+    color:var(--text-2); vertical-align:top;
   }
 
-  .style-card, .scene-card, .val-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    min-width: 0;
+  .tag-table tbody tr:last-child td { border-bottom:none; }
+
+  .tag-table tbody tr:hover { background:rgba(232,168,56,0.02); }
+
+  .tag-table .tag-name {
+    font-weight:700; font-size:0.95rem; color:var(--text); white-space:nowrap;
+  }
+
+  .tag-table .dim-label {
+    display:inline-block; padding:0.1rem 0.5rem; border-radius:4px;
+    font-family:'DM Mono',monospace; font-size:0.68rem; letter-spacing:0.04em;
+  }
+
+  .dim-a { background:var(--rose-dim); color:var(--rose); }
+  .dim-b { background:var(--blue-dim); color:var(--blue); }
+  .dim-c { background:var(--teal-dim); color:var(--teal); }
+  .dim-d { background:var(--violet-dim); color:var(--violet); }
+
+  /* ===== STYLE GRID ===== */
+  .style-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+    gap:0.8rem; margin:2rem 0;
+  }
+
+  .style-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:1.2rem 1.4rem;
+    opacity:0; animation:fadeUp 0.5s ease forwards;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .style-card:hover { border-color:var(--border-accent); transform:translateY(-2px); }
+
+  .style-card:nth-child(1) { animation-delay:0.02s; }
+  .style-card:nth-child(2) { animation-delay:0.06s; }
+  .style-card:nth-child(3) { animation-delay:0.10s; }
+  .style-card:nth-child(4) { animation-delay:0.14s; }
+  .style-card:nth-child(5) { animation-delay:0.18s; }
+  .style-card:nth-child(6) { animation-delay:0.22s; }
+  .style-card:nth-child(7) { animation-delay:0.26s; }
+  .style-card:nth-child(8) { animation-delay:0.30s; }
+  .style-card:nth-child(9) { animation-delay:0.34s; }
+  .style-card:nth-child(10) { animation-delay:0.38s; }
+  .style-card:nth-child(11) { animation-delay:0.42s; }
+  .style-card:nth-child(12) { animation-delay:0.46s; }
+  .style-card:nth-child(13) { animation-delay:0.50s; }
+  .style-card:nth-child(14) { animation-delay:0.54s; }
+  .style-card:nth-child(15) { animation-delay:0.58s; }
+
+  .style-card .sc-name {
+    font-weight:700; font-size:1rem; margin-bottom:0.3rem;
+  }
+
+  .style-card .sc-desc {
+    font-size:0.78rem; color:var(--text-3); font-weight:300; line-height:1.5;
   }
 
   .style-card .sc-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 6px;
-    font-size: 15px;
+    width:28px; height:28px; border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:0.7rem; font-size:0.85rem;
   }
 
-  .style-card .sc-name, .scene-card .sc-title {
-    font-weight: 700;
-    font-size: 15.5px;
-    margin-bottom: 4px;
-    color: var(--text);
+  /* ===== COMPOSITE RULES TABLE ===== */
+  .rules-table-wrap {
+    overflow-x:auto; margin:2.5rem 0; border-radius:12px;
+    border:1px solid var(--border); background:var(--surface);
   }
 
-  .style-card .sc-desc, .scene-card .sc-feat {
-    font-size: 14px;
-    color: var(--text-3);
-    line-height: 1.55;
+  .rules-table {
+    width:100%; border-collapse:collapse; font-size:0.82rem;
+    min-width:900px;
   }
 
-  .scene-card .sc-emoji { font-size: 18px; margin-bottom: 4px; }
-
-  /* ===== TABLES ===== */
-  .feat-table-wrap, .rules-table-wrap, .tag-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    margin: 14px 0;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--surface);
+  .rules-table thead th {
+    font-family:'DM Mono',monospace; font-size:0.65rem;
+    letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--text-3); padding:0.9rem 1rem; text-align:left;
+    border-bottom:2px solid var(--border); font-weight:400;
+    background:rgba(0,0,0,0.3);
   }
 
-  .feat-table, .rules-table, .tag-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14.5px;
-    line-height: 1.55;
-    font-variant-numeric: tabular-nums;
+  .rules-table tbody td {
+    padding:0.75rem 1rem; border-bottom:1px solid var(--border);
+    color:var(--text-2); vertical-align:top; line-height:1.55;
   }
 
-  .rules-table { min-width: 720px; }
-  .feat-table { min-width: 500px; }
+  .rules-table tbody tr:last-child td { border-bottom:none; }
 
-  .feat-table thead th, .rules-table thead th, .tag-table thead th {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--text-3);
-    padding: 10px 12px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-panel);
-    white-space: nowrap;
-  }
+  .rules-table tbody tr:hover { background:rgba(232,168,56,0.015); }
 
-  .feat-table tbody td, .rules-table tbody td, .tag-table tbody td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    color: var(--text-2);
-    vertical-align: top;
-  }
+  .rules-table .rn { font-weight:700; color:var(--accent); font-size:0.95rem; white-space:nowrap; }
+  .rules-table .rc { font-family:'DM Mono',monospace; font-size:0.72rem; color:var(--text-3); }
 
-  .feat-table tbody tr:last-child td,
-  .rules-table tbody tr:last-child td { border-bottom: none; }
-
-  .feat-table .feat-name { font-weight: 700; color: var(--text); white-space: nowrap; }
-  .feat-table .feat-range {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 13.5px;
-    color: var(--accent);
-    white-space: nowrap;
-  }
-
-  .rules-table .rn { font-weight: 700; color: var(--accent); white-space: nowrap; }
-  .rules-table .rc {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 13px;
-    color: var(--text-2);
-  }
-
-  .dim-label {
-    display: inline-block;
-    padding: 1px 6px;
-    border-radius: 4px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .dim-a { background: var(--rose-dim); color: var(--rose); }
-  .dim-b { background: var(--blue-dim); color: var(--blue); }
-  .dim-c { background: var(--teal-dim); color: var(--teal); }
-  .dim-d { background: var(--violet-dim); color: var(--violet); }
-
-  /* ===== BAR VIZ ===== */
-  .bar-row { display: flex; align-items: center; gap: 8px; min-width: 130px; }
-  .bar-label {
-    font-size: 12.5px;
-    color: var(--text-3);
-    width: 30px;
-    text-align: right;
-    white-space: nowrap;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  .bar-track { flex: 1; height: 8px; background: var(--surface-raised); border-radius: 4px; overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 4px; }
-
-  /* ===== MATH CARD ===== */
+  /* ===== MATH SECTION ===== */
   .math-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px 16px !important;
-    margin: 14px 0;
-    position: relative;
-    overflow: hidden;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:2.5rem; margin:2rem 0;
+    position:relative; overflow:hidden;
+  }
+
+  .math-card::before {
+    content:''; position:absolute; top:-50%; right:-20%;
+    width:300px; height:300px; border-radius:50%;
+    background:radial-gradient(circle, var(--accent-glow), transparent 70%);
+    pointer-events:none;
   }
 
   .math-card .formula-block {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 14px;
-    margin: 12px 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 14px;
-    color: var(--accent);
-    line-height: 1.7;
-    overflow-x: auto;
+    background:var(--bg-panel); border:1px solid var(--border);
+    border-radius:10px; padding:1.5rem 2rem; margin:1.5rem 0;
+    font-family:'DM Mono',monospace; font-size:0.9rem;
+    color:var(--accent); line-height:2; overflow-x:auto;
   }
 
   .math-card h3 {
-    font-size: 1.1rem;
-    font-weight: 700;
-    line-height: 1.4;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    font-size:1.2rem; font-weight:700; margin-bottom:0.8rem;
+    display:flex; align-items:center; gap:0.6rem;
   }
 
   .math-card h3 .icon-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    flex-shrink: 0;
+    width:8px; height:8px; border-radius:50%; background:var(--accent);
   }
 
-  .math-card p {
-    color: var(--text-2);
-    font-size: 15.5px !important;
-    line-height: 1.68 !important;
-  }
+  .math-card p { color:var(--text-2); font-weight:300; font-size:0.92rem; }
 
-  .math-card div {
-    max-width: 100%;
-    overflow-wrap: anywhere;
-  }
-
-  .key-props { list-style: none; padding: 0; margin: 10px 0 0; }
+  .key-props { list-style:none; padding:0; margin:1.5rem 0; }
   .key-props li {
-    padding: 10px 0 10px 18px;
-    position: relative;
-    color: var(--text-2);
-    font-size: 15.5px;
-    line-height: 1.68;
-    border-bottom: 1px solid var(--border);
+    padding:0.7rem 0; padding-left:1.6rem; position:relative;
+    color:var(--text-2); font-size:0.9rem; border-bottom:1px solid var(--border);
   }
-  .key-props li:last-child { border-bottom: none; }
+  .key-props li:last-child { border-bottom:none; }
   .key-props li::before {
-    content: "";
-    position: absolute;
-    left: 2px;
-    top: 19px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
+    content:''; position:absolute; left:0; top:0.95em;
+    width:6px; height:6px; border-radius:50%; background:var(--accent); opacity:0.5;
   }
-  .key-props li strong { color: var(--text); font-weight: 700; }
+  .key-props li strong { color:var(--text); font-weight:600; }
 
-  /* ===== VALIDATION ===== */
-  .val-card { border-top: 3px solid var(--teal); }
-  .val-card .vc-label {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--teal);
-    margin-bottom: 4px;
+  /* ===== VALIDATION TABLE ===== */
+  .val-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:1rem; margin:2rem 0;
   }
-  .val-card .vc-test { font-weight: 700; font-size: 15px; margin-bottom: 4px; color: var(--text); }
-  .val-card .vc-expect { font-size: 14.5px; color: var(--text-2); font-weight: 600; }
+
+  .val-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:1.5rem; position:relative; overflow:hidden;
+    opacity:0; animation:fadeUp 0.5s ease forwards;
+  }
+
+  .val-card:nth-child(1){ animation-delay:0.05s; }
+  .val-card:nth-child(2){ animation-delay:0.12s; }
+  .val-card:nth-child(3){ animation-delay:0.19s; }
+  .val-card:nth-child(4){ animation-delay:0.26s; }
+  .val-card:nth-child(5){ animation-delay:0.33s; }
+
+  .val-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    border-radius:12px 12px 0 0;
+    background:linear-gradient(90deg, var(--teal), transparent 70%);
+  }
+
+  .val-card .vc-label {
+    font-family:'DM Mono',monospace; font-size:0.65rem;
+    letter-spacing:0.1em; color:var(--teal); text-transform:uppercase;
+    margin-bottom:0.5rem;
+  }
+
+  .val-card .vc-test { font-weight:600; font-size:0.92rem; margin-bottom:0.3rem; }
+  .val-card .vc-expect { font-size:0.82rem; color:var(--text-3); }
 
   /* ===== QUOTE ===== */
   .quote-block {
-    border-left: 4px solid var(--accent);
-    padding: 14px 16px;
-    margin: 16px 0;
-    background: var(--accent-glow);
-    border-radius: 0 10px 10px 0;
+    border-left:3px solid var(--accent); padding:1.5rem 2rem;
+    margin:2.5rem 0; background:var(--accent-glow);
+    border-radius:0 10px 10px 0;
   }
-  .quote-block p { font-size: 16px; font-weight: 700; line-height: 1.65; color: var(--text); }
+
+  .quote-block p { font-size:1.15rem; font-weight:600; line-height:1.6; }
   .quote-block .attr {
-    font-size: 13.5px;
-    color: var(--text-3);
-    margin-top: 6px;
+    font-family:'DM Mono',monospace; font-size:0.72rem;
+    color:var(--text-3); margin-top:0.6rem; letter-spacing:0.04em;
   }
+
+  /* ===== FEATURE TABLE ===== */
+  .feat-table-wrap {
+    overflow-x:auto; margin:2rem 0; border-radius:12px;
+    border:1px solid var(--border); background:var(--surface);
+  }
+
+  .feat-table {
+    width:100%; border-collapse:collapse; font-size:0.85rem;
+  }
+
+  .feat-table thead th {
+    font-family:'DM Mono',monospace; font-size:0.68rem;
+    letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--text-3); padding:0.9rem 1.2rem; text-align:left;
+    border-bottom:2px solid var(--border); font-weight:400;
+    background:rgba(0,0,0,0.2);
+  }
+
+  .feat-table tbody td {
+    padding:0.8rem 1.2rem; border-bottom:1px solid var(--border);
+    color:var(--text-2); vertical-align:top;
+  }
+
+  .feat-table tbody tr:last-child td { border-bottom:none; }
+
+  .feat-table .feat-name { font-weight:600; color:var(--text); }
+  .feat-table .feat-range {
+    font-family:'DM Mono',monospace; font-size:0.8rem; color:var(--accent);
+  }
+
+  /* ===== BAR VIZ ===== */
+  .bar-row { display:flex; align-items:center; gap:0.6rem; margin:0.15rem 0; }
+  .bar-label { font-size:0.72rem; color:var(--text-3); width:40px; text-align:right; font-family:'DM Mono',monospace; }
+  .bar-track { flex:1; height:6px; background:var(--surface-raised); border-radius:3px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:3px; }
+
+  /* ===== SCENE CARDS ===== */
+  .scene-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    gap:0.8rem; margin:2rem 0;
+  }
+
+  .scene-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:1.2rem 1.4rem;
+    opacity:0; animation:fadeUp 0.5s ease forwards;
+    transition: border-color 0.3s;
+  }
+  .scene-card:hover { border-color:var(--border-accent); }
+
+  .scene-card:nth-child(1){ animation-delay:0.02s; }
+  .scene-card:nth-child(2){ animation-delay:0.06s; }
+  .scene-card:nth-child(3){ animation-delay:0.10s; }
+  .scene-card:nth-child(4){ animation-delay:0.14s; }
+  .scene-card:nth-child(5){ animation-delay:0.18s; }
+  .scene-card:nth-child(6){ animation-delay:0.22s; }
+  .scene-card:nth-child(7){ animation-delay:0.26s; }
+  .scene-card:nth-child(8){ animation-delay:0.30s; }
+  .scene-card:nth-child(9){ animation-delay:0.34s; }
+  .scene-card:nth-child(10){ animation-delay:0.38s; }
+
+  .scene-card .sc-emoji { font-size:1.3rem; margin-bottom:0.5rem; }
+  .scene-card .sc-title { font-weight:700; font-size:0.95rem; margin-bottom:0.3rem; }
+  .scene-card .sc-feat { font-size:0.78rem; color:var(--text-3); font-weight:300; line-height:1.5; }
 
   /* ===== FOOTER ===== */
   footer {
-    border-top: 1px solid var(--border);
-    padding: 24px 0 36px;
-    text-align: center;
-    color: var(--text-3);
+    border-top:1px solid var(--border); padding:3rem 0; text-align:center;
+    color:var(--text-3); font-size:0.78rem;
+    font-family:'DM Mono',monospace; letter-spacing:0.04em;
   }
-  footer p {
-    font-size: 15px;
-    line-height: 1.65;
-    color: var(--text-3);
-    opacity: 1 !important;
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes pulse { 0%,100%{opacity:0.25} 50%{opacity:0.55} }
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:768px){
+    .wrap{padding:0 1.2rem}
+    section{padding:3.5rem 0}
+    .math-card{padding:1.8rem}
+    .hero-formula{font-size:0.78rem;padding:1rem 1.5rem}
+    .style-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
   }
 </style>
 </head>
@@ -523,16 +464,10 @@
     <span class="thin">四维坐标如何压缩一切</span>
   </h1>
   <p class="hero-sub">
-    结论：全部音乐标签均由四个独立维度交叉生成。本质是降维映射，把高维连续音频信号压缩成人类可用的离散标签。
+    音乐标签分类的本质是降维映射——把高维音频信号压缩成人类可用的离散标签。核心只有一句话：四个独立维度交叉产生所有标签。
   </p>
   <div class="hero-formula">
     复合标签 = 情绪 ∩ 风格 ∩ 场景 ∩ 音频特征约束
-  </div>
-  <div class="sum-card">
-    <div class="sum-title">先看要点</div>
-    <div class="sum-item">情绪、风格、场景、音频特征四维交集生成全部复合标签。</div>
-    <div class="sum-item">四层漏斗逐级压缩信号，解决数千离散标签组合爆炸问题。</div>
-    <div class="sum-item">任一维度越界即不成立，用平台歌单数据可反向校准阈值。</div>
   </div>
   <div class="hero-scroll">scroll</div>
 </section>
@@ -542,7 +477,7 @@
   <div class="wrap">
     <span class="sec-num">01 — 底层原理</span>
     <h2 class="sec-title">为什么标签能组合</h2>
-    <p class="sec-desc">结论：分层压缩可根治数千离散标签的组合爆炸，将底层连续音频信号逐级收敛为「打开即听」的场景歌单。</p>
+    <p class="sec-desc">每一层都是上一层的信息压缩——从连续信号到离散标签，最终变成「打开就能听」的产品。</p>
 
     <div class="pipeline">
       <svg viewBox="0 0 1060 340">
@@ -626,7 +561,7 @@
   <div class="wrap">
     <span class="sec-num">02 — 维度 A：情绪</span>
     <h2 class="sec-title">能量 × 效价：二维情绪平面</h2>
-    <p class="sec-desc">结论：情绪由能量轴与效价轴正交决定，并非一维的「开心或难过」。基于 Thayer 情感模型四象限即可覆盖核心情绪。</p>
+    <p class="sec-desc">情绪不是一维的「开心/难过」，而是基于 Thayer 情感模型的二维平面——能量轴与效价轴的交叉。</p>
 
     <div class="thayer-wrap">
       <svg viewBox="0 0 880 520">
@@ -722,13 +657,13 @@
   <div class="wrap">
     <span class="sec-num">03 — 维度 B：风格</span>
     <h2 class="sec-title">曲风：描述的是「怎么编的」</h2>
-    <p class="sec-desc">结论：曲风定义客观编曲结构而非主观感觉，直接由配器选择、和声进行与节拍律动决定。</p>
+    <p class="sec-desc">风格是音乐的结构特征，不是感觉——它描述的是编曲方式、乐器选择和节奏框架。</p>
 
     <div class="style-grid">
       <div class="style-card">
         <div class="sc-icon" style="background:var(--accent-dim)">🎤</div>
         <div class="sc-name">流行</div>
-        <div class="sc-desc">主歌-副歌结构 · <span class="nw">4/4拍</span> · 中等BPM</div>
+        <div class="sc-desc">主歌-副歌结构 · 4/4拍 · 中等BPM</div>
       </div>
       <div class="style-card">
         <div class="sc-icon" style="background:var(--rose-dim)">🎸</div>
@@ -752,7 +687,7 @@
       </div>
       <div class="style-card">
         <div class="sc-icon" style="background:var(--rose-dim)">🎵</div>
-        <div class="sc-name">R&amp;B</div>
+        <div class="sc-name">R&B</div>
         <div class="sc-desc">切分旋律 · 转音 · 中低BPM</div>
       </div>
       <div class="style-card">
@@ -773,7 +708,7 @@
       <div class="style-card">
         <div class="sc-icon" style="background:var(--blue-dim)">🎺</div>
         <div class="sc-name">蓝调</div>
-        <div class="sc-desc"><span class="nw">12小节</span>进行 · 蓝音 · 滑音吉他</div>
+        <div class="sc-desc">12小节进行 · 蓝音 · 滑音吉他</div>
       </div>
       <div class="style-card">
         <div class="sc-icon" style="background:var(--rose-dim)">🤘</div>
@@ -809,53 +744,53 @@
   <div class="wrap">
     <span class="sec-num">04 — 维度 C：场景</span>
     <h2 class="sec-title">使用情境：什么时候听</h2>
-    <p class="sec-desc">结论：场景解决「何时何地听」，本质是将 BPM 区间、能量高低与人声占比封装成直观的生活情境。</p>
+    <p class="sec-desc">场景维度回答的是「什么时候听」，本质上是对音频特征的一种语义化包装。</p>
 
     <div class="scene-grid">
       <div class="scene-card">
         <div class="sc-emoji">🏃</div>
         <div class="sc-title">运动/健身</div>
-        <div class="sc-feat"><span class="nw">高BPM(&gt;125)</span> · 高能量 · 强节拍</div>
+        <div class="sc-feat">高BPM(>125) · 高能量 · 强节拍</div>
       </div>
       <div class="scene-card">
         <div class="sc-emoji">📚</div>
         <div class="sc-title">学习/工作</div>
-        <div class="sc-feat"><span class="nw">中低BPM(70-100)</span> · 低能量 · 无歌词优先</div>
+        <div class="sc-feat">中低BPM(70-100) · 低能量 · 无歌词优先</div>
       </div>
       <div class="scene-card">
         <div class="sc-emoji">🚗</div>
         <div class="sc-title">开车</div>
-        <div class="sc-feat"><span class="nw">中高BPM(90-130)</span> · 中高能量 · 节奏稳定</div>
+        <div class="sc-feat">中高BPM(90-130) · 中高能量 · 节奏稳定</div>
       </div>
       <div class="scene-card">
         <div class="sc-emoji">🎉</div>
         <div class="sc-title">派对</div>
-        <div class="sc-feat"><span class="nw">高BPM(&gt;120)</span> · 高能量 · 电子/说唱</div>
+        <div class="sc-feat">高BPM(>120) · 高能量 · 电子/说唱</div>
       </div>
       <div class="scene-card">
         <div class="sc-emoji">😴</div>
         <div class="sc-title">睡眠</div>
-        <div class="sc-feat"><span class="nw">低BPM(&lt;70)</span> · 极低能量 · 纯音乐/环境音</div>
+        <div class="sc-feat">低BPM(<70) · 极低能量 · 纯音乐/环境音</div>
       </div>
       <div class="scene-card">
         <div class="sc-emoji">🧘</div>
         <div class="sc-title">冥想</div>
-        <div class="sc-feat"><span class="nw">BPM 50-70</span> · 极低能量 · 新世纪/纯音乐</div>
+        <div class="sc-feat">BPM 50-70 · 极低能量 · 新世纪/纯音乐</div>
       </div>
       <div class="scene-card">
         <div class="sc-emoji">💕</div>
         <div class="sc-title">约会/婚礼</div>
-        <div class="sc-feat"><span class="nw">中BPM(80-110)</span> · 浪漫/甜蜜 · 流行/R&amp;B</div>
+        <div class="sc-feat">中BPM(80-110) · 浪漫/甜蜜 · 流行/R&B</div>
       </div>
       <div class="scene-card">
         <div class="sc-emoji">🏃‍♂️</div>
         <div class="sc-title">跑步</div>
-        <div class="sc-feat"><span class="nw">高BPM(140-180)</span> · 高能量 · 节拍精准</div>
+        <div class="sc-feat">高BPM(140-180) · 高能量 · 节拍精准</div>
       </div>
       <div class="scene-card">
         <div class="sc-emoji">🚇</div>
         <div class="sc-title">通勤/地铁</div>
-        <div class="sc-feat"><span class="nw">中BPM(90-120)</span> · 中能量 · 流行为主</div>
+        <div class="sc-feat">中BPM(90-120) · 中能量 · 流行为主</div>
       </div>
       <div class="scene-card">
         <div class="sc-emoji">⛺</div>
@@ -871,7 +806,7 @@
   <div class="wrap">
     <span class="sec-num">05 — 维度 D：音频特征</span>
     <h2 class="sec-title">机器可算的物理属性</h2>
-    <p class="sec-desc">结论：音频特征是全部主观标签的客观物理锚点。例如「快乐」直接对应 <span class="nw">valence&gt;0.6</span> + <span class="nw">energy&gt;0.5</span> + major_key，而非凭空判定。</p>
+    <p class="sec-desc">这一层是所有标签的物理锚点。「快乐」实际上对应 valence>0.6 + energy>0.5 + major_key，不是凭空定的。</p>
 
     <div class="feat-table-wrap">
       <table class="feat-table">
@@ -887,7 +822,7 @@
           <tr>
             <td class="feat-name">BPM</td>
             <td>每分钟节拍数</td>
-            <td class="feat-range"><span class="nw">40 — 200</span></td>
+            <td class="feat-range">40 — 200</td>
             <td>
               <div class="bar-row">
                 <div class="bar-label">40</div>
@@ -899,7 +834,7 @@
           <tr>
             <td class="feat-name">Energy</td>
             <td>能量强度</td>
-            <td class="feat-range"><span class="nw">0.0 — 1.0</span></td>
+            <td class="feat-range">0.0 — 1.0</td>
             <td>
               <div class="bar-row">
                 <div class="bar-label">0</div>
@@ -911,7 +846,7 @@
           <tr>
             <td class="feat-name">Valence</td>
             <td>效价（积极/消极）</td>
-            <td class="feat-range"><span class="nw">0.0 — 1.0</span></td>
+            <td class="feat-range">0.0 — 1.0</td>
             <td>
               <div class="bar-row">
                 <div class="bar-label">0</div>
@@ -923,7 +858,7 @@
           <tr>
             <td class="feat-name">Danceability</td>
             <td>舞曲性</td>
-            <td class="feat-range"><span class="nw">0.0 — 1.0</span></td>
+            <td class="feat-range">0.0 — 1.0</td>
             <td>
               <div class="bar-row">
                 <div class="bar-label">0</div>
@@ -935,7 +870,7 @@
           <tr>
             <td class="feat-name">Acousticness</td>
             <td>原声程度</td>
-            <td class="feat-range"><span class="nw">0.0 — 1.0</span></td>
+            <td class="feat-range">0.0 — 1.0</td>
             <td>
               <div class="bar-row">
                 <div class="bar-label">0</div>
@@ -947,7 +882,7 @@
           <tr>
             <td class="feat-name">Instrumentalness</td>
             <td>纯音乐概率</td>
-            <td class="feat-range"><span class="nw">0.0 — 1.0</span></td>
+            <td class="feat-range">0.0 — 1.0</td>
             <td>
               <div class="bar-row">
                 <div class="bar-label">0</div>
@@ -959,7 +894,7 @@
           <tr>
             <td class="feat-name">Loudness</td>
             <td>响度</td>
-            <td class="feat-range"><span class="nw">-60 — 0 dB</span></td>
+            <td class="feat-range">-60 — 0 dB</td>
             <td>
               <div class="bar-row">
                 <div class="bar-label">-60</div>
@@ -985,7 +920,7 @@
   <div class="wrap">
     <span class="sec-num">06 — 复合标签规则</span>
     <h2 class="sec-title">从四维到最终标签：完整规则表</h2>
-    <p class="sec-desc">结论：每个复合标签都是四维空间的交集子区域，而非树状拼接或简单叠加，须同时命中四项约束。</p>
+    <p class="sec-desc">每个复合标签都是四维空间中的一个子区域，不是树状拼接，不是简单叠加。</p>
 
     <div class="rules-table-wrap">
       <table class="rules-table">
@@ -1005,9 +940,9 @@
             <td>1</td>
             <td class="rn">深夜emo</td>
             <td><span class="dim-label dim-a">A</span> 孤独/悲伤/抑郁</td>
-            <td><span class="dim-label dim-b">B</span> 流行/民谣/R&amp;B</td>
+            <td><span class="dim-label dim-b">B</span> 流行/民谣/R&B</td>
             <td><span class="dim-label dim-c">C</span> 深夜独处</td>
-            <td class="rc"><span class="nw">BPM&lt;85</span> <span class="nw">energy&lt;0.4</span> 小调</td>
+            <td class="rc">BPM&lt;85 energy&lt;0.4 小调</td>
             <td>慢歌 · 钢琴/吉他 · 伤感歌词</td>
           </tr>
           <tr>
@@ -1016,7 +951,7 @@
             <td><span class="dim-label dim-a">A</span> 治愈/平静/放松</td>
             <td><span class="dim-label dim-b">B</span> 流行/民谣/新世纪</td>
             <td><span class="dim-label dim-c">C</span> 通用</td>
-            <td class="rc"><span class="nw">BPM 70-100</span> <span class="nw">valence&gt;0.5</span></td>
+            <td class="rc">BPM 70-100 valence>0.5</td>
             <td>温暖旋律 · 积极歌词 · 中等编曲</td>
           </tr>
           <tr>
@@ -1025,7 +960,7 @@
             <td><span class="dim-label dim-a">A</span> 活力/热血励志/自信</td>
             <td><span class="dim-label dim-b">B</span> 流行/摇滚</td>
             <td><span class="dim-label dim-c">C</span> 运动</td>
-            <td class="rc"><span class="nw">BPM&gt;120</span> <span class="nw">energy&gt;0.7</span> 大调</td>
+            <td class="rc">BPM>120 energy>0.7 大调</td>
             <td>副歌高能 · 鼓点强烈</td>
           </tr>
           <tr>
@@ -1034,7 +969,7 @@
             <td><span class="dim-label dim-a">A</span> 狂欢/热血励志</td>
             <td><span class="dim-label dim-b">B</span> 摇滚/说唱/电子/金属</td>
             <td><span class="dim-label dim-c">C</span> 派对/运动</td>
-            <td class="rc"><span class="nw">BPM&gt;130</span> <span class="nw">energy&gt;0.8</span> <span class="nw">loud&gt;-8dB</span></td>
+            <td class="rc">BPM>130 energy>0.8 loud>-8dB</td>
             <td>失真/合成器 · 嘶吼/快嘴</td>
           </tr>
           <tr>
@@ -1043,7 +978,7 @@
             <td><span class="dim-label dim-a">A</span> 思念/悲伤</td>
             <td><span class="dim-label dim-b">B</span> 民谣/流行</td>
             <td><span class="dim-label dim-c">C</span> 通用</td>
-            <td class="rc"><span class="nw">BPM 70-100</span> <span class="nw">acoustic&gt;0.5</span></td>
+            <td class="rc">BPM 70-100 acoustic>0.5</td>
             <td>叙事歌词 · 原声乐器 · 年代感</td>
           </tr>
           <tr>
@@ -1052,16 +987,16 @@
             <td><span class="dim-label dim-a">A</span> 放松/平静</td>
             <td><span class="dim-label dim-b">B</span> 通用(排除重型)</td>
             <td><span class="dim-label dim-c">C</span> 休息/通勤</td>
-            <td class="rc"><span class="nw">BPM 60-95</span> <span class="nw">energy&lt;0.5</span></td>
+            <td class="rc">BPM 60-95 energy<0.5</td>
             <td>轻编曲 · 柔和人声</td>
           </tr>
           <tr>
             <td>7</td>
             <td class="rn">失恋</td>
             <td><span class="dim-label dim-a">A</span> 悲伤/苦情/孤独</td>
-            <td><span class="dim-label dim-b">B</span> 流行/R&amp;B</td>
+            <td><span class="dim-label dim-b">B</span> 流行/R&B</td>
             <td><span class="dim-label dim-c">C</span> 通用</td>
-            <td class="rc"><span class="nw">BPM&lt;90</span> 小调 <span class="nw">valence&lt;0.3</span></td>
+            <td class="rc">BPM<90 小调 valence<0.3</td>
             <td>情歌 · 钢琴弦乐为主</td>
           </tr>
           <tr>
@@ -1070,7 +1005,7 @@
             <td><span class="dim-label dim-a">A</span> 热血励志/活力/自信</td>
             <td><span class="dim-label dim-b">B</span> 流行/摇滚</td>
             <td><span class="dim-label dim-c">C</span> 通用</td>
-            <td class="rc">大调 · <span class="nw">能量差&gt;0.2(主→副)</span></td>
+            <td class="rc">大调 · 能量差>0.2(主→副)</td>
             <td>主歌低能→副歌爆发</td>
           </tr>
           <tr>
@@ -1079,7 +1014,7 @@
             <td><span class="dim-label dim-a">A</span> 平静/放松</td>
             <td><span class="dim-label dim-b">B</span> 古典/民谣/纯音乐/新世纪</td>
             <td><span class="dim-label dim-c">C</span> 学习/冥想</td>
-            <td class="rc"><span class="nw">BPM&lt;75</span> <span class="nw">instru&gt;0.5</span></td>
+            <td class="rc">BPM<75 instru>0.5</td>
             <td>极简编曲 · 无歌词</td>
           </tr>
           <tr>
@@ -1088,7 +1023,7 @@
             <td><span class="dim-label dim-a">A</span> 放松/平静</td>
             <td><span class="dim-label dim-b">B</span> 电子/新世纪/纯音乐</td>
             <td><span class="dim-label dim-c">C</span> 通勤/休息</td>
-            <td class="rc"><span class="nw">BPM 80-110</span> 长混响</td>
+            <td class="rc">BPM 80-110 长混响</td>
             <td>lo-fi/ambient · 循环结构</td>
           </tr>
           <tr>
@@ -1097,16 +1032,16 @@
             <td><span class="dim-label dim-a">A</span> 平静</td>
             <td><span class="dim-label dim-b">B</span> 纯音乐/新世纪/电子</td>
             <td><span class="dim-label dim-c">C</span> 睡眠</td>
-            <td class="rc"><span class="nw">BPM 50-70</span> <span class="nw">energy&lt;0.2</span> <span class="nw">instru&gt;0.8</span></td>
+            <td class="rc">BPM 50-70 energy<0.2 instru>0.8</td>
             <td>无节奏感 · 白噪声/自然音</td>
           </tr>
           <tr>
             <td>12</td>
             <td class="rn">甜歌</td>
             <td><span class="dim-label dim-a">A</span> 甜蜜/浪漫</td>
-            <td><span class="dim-label dim-b">B</span> 流行/R&amp;B</td>
+            <td><span class="dim-label dim-b">B</span> 流行/R&B</td>
             <td><span class="dim-label dim-c">C</span> 约会</td>
-            <td class="rc"><span class="nw">BPM 80-110</span> 大调 <span class="nw">valence&gt;0.7</span></td>
+            <td class="rc">BPM 80-110 大调 valence>0.7</td>
             <td>轻快旋律 · 甜蜜歌词</td>
           </tr>
           <tr>
@@ -1115,7 +1050,7 @@
             <td><span class="dim-label dim-a">A</span> 狂欢/活力</td>
             <td><span class="dim-label dim-b">B</span> 电子/说唱</td>
             <td><span class="dim-label dim-c">C</span> 派对</td>
-            <td class="rc"><span class="nw">BPM&gt;125</span> <span class="nw">dance&gt;0.8</span></td>
+            <td class="rc">BPM>125 dance>0.8</td>
             <td>四拍底鼓 · drop段落</td>
           </tr>
           <tr>
@@ -1124,7 +1059,7 @@
             <td><span class="dim-label dim-a">A</span> 活力/放松</td>
             <td><span class="dim-label dim-b">B</span> 流行/电子/说唱</td>
             <td><span class="dim-label dim-c">C</span> 开车</td>
-            <td class="rc"><span class="nw">BPM 90-130</span> <span class="nw">energy 0.4-0.8</span></td>
+            <td class="rc">BPM 90-130 energy 0.4-0.8</td>
             <td>节奏稳定 · 不突兀</td>
           </tr>
           <tr>
@@ -1133,7 +1068,7 @@
             <td><span class="dim-label dim-a">A</span> 活力/自信</td>
             <td><span class="dim-label dim-b">B</span> 电子/说唱/流行</td>
             <td><span class="dim-label dim-c">C</span> 跑步</td>
-            <td class="rc"><span class="nw">BPM 140-180</span> <span class="nw">dance&gt;0.6</span></td>
+            <td class="rc">BPM 140-180 dance>0.6</td>
             <td>节拍精准 · 可踩点</td>
           </tr>
           <tr>
@@ -1142,7 +1077,7 @@
             <td><span class="dim-label dim-a">A</span> 通用</td>
             <td><span class="dim-label dim-b">B</span> 古风/国风</td>
             <td><span class="dim-label dim-c">C</span> 通用</td>
-            <td class="rc">五声音阶 · <span class="nw">传统乐器&gt;30%</span></td>
+            <td class="rc">五声音阶 · 传统乐器>30%</td>
             <td>箫/古筝/琵琶/二胡</td>
           </tr>
         </tbody>
@@ -1163,19 +1098,19 @@
         复合标签 = ⋂( 情绪 ∈ S<sub>情绪</sub>, &nbsp;风格 ∈ S<sub>风格</sub>, &nbsp;场景 ∈ S<sub>场景</sub>, &nbsp;音频 ∈ R<sub>音频</sub> )
       </div>
       <p style="margin-top:1rem;">
-        核心机制：<strong style="color:var(--accent)">S</strong> 限定允许的离散标签集合（内部取或），<strong style="color:var(--accent)">R</strong> 限定连续音频区间；每个复合标签对应四维空间的一块<strong style="color:var(--text)">子区域</strong>而非单点。
+        其中 <strong style="color:var(--accent)">S</strong> 是允许的标签集合（或关系），<strong style="color:var(--accent)">R</strong> 是音频特征的取值范围（区间约束）。每个复合标签都是四维空间中的一个<strong style="color:var(--text)">子区域</strong>，不是一个点。
       </p>
 
-      <h3 style="margin-top:1.5rem;"><span class="icon-dot"></span>三条关键性质</h3>
+      <h3 style="margin-top:2.5rem;"><span class="icon-dot"></span>三条关键性质</h3>
       <ul class="key-props">
-        <li><strong>一票否决（缺一维即不成立）</strong> — 哪怕歌词再热血，<span class="nw">BPM=60</span> 的慢歌也绝不会被归入「燃」。</li>
-        <li><strong>同标签允许跨曲风共存</strong> — 民谣吉他弹唱与电子 ambient 共享情绪和音频区间，因此可同属「治愈」。</li>
-        <li><strong>标签天然具备包含与互斥关系</strong> — 子区域决定集合关系：「燃」⊂「热血」（真子集），「深夜emo」∩「蹦迪」= ∅（完全互斥）。</li>
+        <li><strong>不满足任一维度则不成立</strong> — 一首歌 BPM=60 永远不会被归入「燃」，即使歌词再热血</li>
+        <li><strong>同标签内歌曲可以完全不同</strong> — 「治愈」可以是民谣吉他弹唱，也可以是电子 ambient，因为它们共享情绪和音频特征，但风格不同</li>
+        <li><strong>标签间有包含/排斥关系</strong> — 「燃」⊂「热血」（燃是热血的子集），「深夜emo」∩「蹦迪」= ∅（互斥）</li>
       </ul>
     </div>
 
     <!-- Set relationship visual -->
-    <div class="thayer-wrap" style="margin-top:16px;">
+    <div class="thayer-wrap" style="margin-top:2rem;">
       <svg viewBox="0 0 880 300">
         <text x="50" y="35" fill="#7a756c" font-family="DM Mono" font-size="9" letter-spacing="2">SET RELATIONSHIPS BETWEEN COMPOSITE TAGS</text>
 
@@ -1217,38 +1152,38 @@
   <div class="wrap">
     <span class="sec-num">08 — 验证方法</span>
     <h2 class="sec-title">用数据反向检验规则是否成立</h2>
-    <p class="sec-desc">结论：规则准不准，直接抽样汽水音乐、网易云真实歌单核验；若分布偏离预期，即回调对应维度的阈值边界。</p>
+    <p class="sec-desc">用规则去反推汽水音乐/网易云的实际歌单，检验吻合度。如果不吻合，说明约束边界需要调参。</p>
 
     <div class="val-grid">
       <div class="val-card">
         <div class="vc-label">验证项 1</div>
         <div class="vc-test">「深夜emo」歌单平均BPM</div>
-        <div class="vc-expect">预期：<span class="nw">&lt; 85</span></div>
+        <div class="vc-expect">预期：< 85</div>
       </div>
       <div class="val-card">
         <div class="vc-label">验证项 2</div>
         <div class="vc-test">「燃」歌单摇滚/说唱占比</div>
-        <div class="vc-expect">预期：<span class="nw">&gt; 70%</span></div>
+        <div class="vc-expect">预期：> 70%</div>
       </div>
       <div class="val-card">
         <div class="vc-label">验证项 3</div>
         <div class="vc-test">「学习」歌单有歌词歌曲占比</div>
-        <div class="vc-expect">预期：<span class="nw">&lt; 30%</span></div>
+        <div class="vc-expect">预期：< 30%</div>
       </div>
       <div class="val-card">
         <div class="vc-label">验证项 4</div>
         <div class="vc-test">「跑步」歌单BPM分布</div>
-        <div class="vc-expect">预期：集中在 <span class="nw">140-180</span></div>
+        <div class="vc-expect">预期：集中在 140-180</div>
       </div>
       <div class="val-card">
         <div class="vc-label">验证项 5</div>
         <div class="vc-test">「失恋」歌单小调歌曲占比</div>
-        <div class="vc-expect">预期：<span class="nw">&gt; 80%</span></div>
+        <div class="vc-expect">预期：> 80%</div>
       </div>
     </div>
 
     <div class="quote-block">
-      <p>结论：五项指标全吻合即证明规则闭环成立；任一项偏离则定位失准维度重新调参。</p>
+      <p>如果以上全部吻合，说明规则成立。如果不吻合，说明某个维度的约束边界需要调参。</p>
       <div class="attr">—— 验证即校准</div>
     </div>
   </div>
@@ -1258,16 +1193,16 @@
 <section>
   <div class="wrap">
     <div class="math-card" style="text-align:center; padding:3.5rem;">
-      <h3 style="justify-content:center; font-size:1.3rem; margin-bottom:1rem;">
+      <h3 style="justify-content:center; font-size:1.4rem; margin-bottom:1.5rem;">
         <span class="icon-dot"></span>
         核心就一句话
       </h3>
-      <p style="font-size:1.15rem; font-weight:600; color:var(--text); line-height:1.7; max-width:600px; margin:0 auto;">
-        全部标签由四个独立维度正交生成，<br>
-        复合标签是四维空间的<strong style="color:var(--accent)">交集子区域</strong>，<br>
-        而非树状拼接。
+      <p style="font-size:1.25rem; font-weight:600; color:var(--text); line-height:1.7; max-width:600px; margin:0 auto;">
+        四个独立维度交叉产生所有标签，<br>
+        复合标签是四维空间中的<strong style="color:var(--accent)">子区域</strong>，<br>
+        不是树状拼接。
       </p>
-      <div style="margin-top:1.2rem; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.85rem; color:var(--accent); padding:0.7rem 1rem; display:inline-block; border:1px solid var(--border-accent); border-radius:8px;">
+      <div style="margin-top:2rem; font-family:'DM Mono',monospace; font-size:0.85rem; color:var(--accent); padding:0.8rem 2rem; display:inline-block; border:1px solid var(--border-accent); border-radius:8px;">
         COMPOSITE_TAG = EMOTION ∩ GENRE ∩ SCENE ∩ AUDIO_FEATURES
       </div>
     </div>

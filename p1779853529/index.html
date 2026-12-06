@@ -535,73 +535,6 @@ tbody td:first-child {
   .stats-bar { flex-direction: column; }
   tbody td { font-size: 12.5px; padding: 10px 12px; }
 }
-
-:root { color-scheme: light dark; --sum-bg: #fbf0ee; --sum-acc: #b83a2a; }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #13110e; --surface: #1c1915; --surface-alt: #24201b;
-    --accent: #ef6b5b; --accent-light: #361a17; --accent-dark: #f79286;
-    --gold: #e5b75c; --gold-light: #2e2412;
-    --text-primary: #efeae2; --text-secondary: #c7bdb0; --text-muted: #998e7e;
-    --border: #332d25; --border-light: #29241e;
-    --sum-bg: #2b1815; --sum-acc: #ef6b5b;
-  }
-}
-@media (max-width: 640px) {
-  .page-wrapper { padding-left: 14px !important; padding-right: 14px !important; }
-  .stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-}
-
-.nw { white-space: nowrap; }
-.sum-card {
-  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
-  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
-  border-left: 4px solid var(--sum-acc, #b45309);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 16px 0 22px;
-}
-.sum-title {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--sum-acc, #b45309);
-  margin-bottom: 8px;
-  letter-spacing: 0.02em;
-}
-.sum-item {
-  font-size: 15.5px !important;
-  line-height: 1.65 !important;
-  font-weight: 600;
-  padding: 3px 0 3px 16px;
-  position: relative;
-}
-.sum-item::before {
-  content: "•";
-  position: absolute;
-  left: 2px;
-  color: var(--sum-acc, #b45309);
-  font-weight: 900;
-}
-html, body { max-width: 100%; overflow-wrap: break-word; }
-body { font-size: 16px !important; line-height: 1.68 !important; }
-p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
-button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab {
-  min-height: 44px !important;
-  min-width: 44px !important;
-}
-a[href] { display: inline-flex; align-items: center; }
-input[type="checkbox"], input[type="radio"] {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  flex-shrink: 0 !important;
-}
-svg, img, canvas, pre { max-width: 100%; }
-@media (max-width: 640px) {
-  table { display: block; overflow-x: auto; max-width: 100%; }
-}
-
 </style>
 </head>
 <body>
@@ -612,16 +545,10 @@ svg, img, canvas, pre { max-width: 100%; }
   <header class="header">
     <div class="label">三模型仲裁分析报告</div>
     <h1>太平天国人物命运</h1>
-    <div class="subtitle">核心结论：Qwen 3.5-Flash、GLM 4.5 Air、MiMo 2.5 Pro 一致裁定天京事变与神权君权冲突决定了太平天国核心人物的败亡宿命。</div>
+    <div class="subtitle">基于 Qwen 3.5-Flash / GLM 4.5 Air / MiMo 2.5 Pro 三模型回答的系统性对比与整合</div>
   </header>
 
-  <div class="sum-card">
-  <div class="sum-title">先看要点</div>
-  <div class="sum-item"><span class="nw">1856年</span>天京事变是太平天国由盛转衰的根本转折点。</div>
-  <div class="sum-item">神权与君权结构冲突及缺制衡机制是败亡的制度根源。</div>
-  <div class="sum-item"><span class="nw">3</span>个模型对首义六王与后期核心阶段划分高度一致。</div>
-</div>
-<!-- Stats -->
+  <!-- Stats -->
   <div class="stats-bar">
     <div class="stat-item">
       <span class="stat-value">3</span>
