@@ -171,6 +171,70 @@ tr:hover td{background:rgba(0,0,0,.01)}
   .cbar-row{grid-template-columns:100px 1fr 60px}
   .hero-stats{gap:1.5rem}
 }
+
+:root { color-scheme: light dark; --sum-bg: #fdf1eb; --sum-acc: #c45e28; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11100e; --bg2: #191714; --surface: #1d1b18; --card: #1d1b18; --card-border: #322e29;
+    --accent: #f08249; --accent2: #5ca8f0; --accent3: #4ec985;
+    --gold: #e8b842; --red: #f06565; --orange: #f09c49; --teal: #4cc4c4; --purple: #a87ef0;
+    --text: #f0ece6; --t2: #c7c0b6; --t3: #999288; --t4: #756e65; --border: #322e29;
+    --sum-bg: #2b1911; --sum-acc: #f08249;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+.hero, section { overflow-x: clip; }
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
+  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-acc, #b45309);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 16px auto 22px;
+  max-width: 1000px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-acc, #b45309);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: var(--text, var(--text-primary, var(--text-dark, inherit)));
+  padding: 3px 0 3px 16px;
+  position: relative;
+  text-align: left;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-acc, #b45309);
+  font-weight: 900;
+}
+html, body { max-width: 100%; overflow-x: hidden; overflow-wrap: break-word; }
+body { font-size: 16px !important; line-height: 1.68 !important; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .tag[onclick] {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+a[href] { display: inline-flex; align-items: center; }
+svg, img, canvas, pre { max-width: 100%; }
+.rv, .reveal, .fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+@media (max-width: 640px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .metric-card, .visual-panel, .data-panel { min-width: 0 !important; max-width: 100% !important; }
+  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
+  nav { overflow-x: auto; max-width: 100%; }
+}
+
 </style>
 </head>
 <body>
@@ -180,7 +244,7 @@ tr:hover td{background:rgba(0,0,0,.01)}
   <div class="hero-c">
     <div class="hero-l">Injury Science · 运动风险分类</div>
     <h1 class="hero-t">运动身体风险<br><em>系统性分类</em></h1>
-    <p class="hero-s">从"沉默磨损"到"急性断裂"——覆盖 8 大风险类型、40+ 种具体损伤，帮你建立完整的风险认知框架。</p>
+    <p class="hero-s">核心结论：慢性无感磨损远比急性断裂危险；本文系统拆解 <span class="nw">8</span> 大风险类与 <span class="nw">40+</span> 种运动损伤的不可逆红线。</p>
     <div class="hero-stats">
       <div style="text-align:center"><div class="hero-pn">8</div><div class="hero-pl">风险大类</div></div>
       <div style="text-align:center"><div class="hero-pn">40+</div><div class="hero-pl">具体损伤</div></div>
@@ -188,6 +252,13 @@ tr:hover td{background:rgba(0,0,0,.01)}
     </div>
   </div>
 </section>
+<div style="max-width:1060px;margin:0 auto;padding:0 16px;"><div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">最危险的是慢性无感磨损，而非会立即停下的急性伤。</div>
+  <div class="sum-item">软骨无神经血管，有痛感时往往已不可逆磨损<span class="nw">60%</span>以上。</div>
+  <div class="sum-item">系统覆盖<span class="nw">8</span>大风险类与<span class="nw">40+</span>种损伤的机制与识别。</div>
+</div>
+</div>
 
 <!-- ══════════ OVERVIEW: TWO DIMENSIONS ══════════ -->
 <section class="sec" id="overview">
