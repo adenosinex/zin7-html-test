@@ -2,145 +2,89 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Docker Command ⇌ Compose Converter</title>
     <!-- 引入 js-yaml 用于解析和生成 YAML -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
     <style>
-        :root {
-            color-scheme: light dark;
-            --bg: #f5f7fa;
-            --panel: #ffffff;
-            --text: #1a1d24;
-            --muted: #525b68;
-            --border: #d8dee6;
-            --code-bg: #f8fafc;
-            --code-fg: #1e293b;
-            --primary: #0b5ed7;
-            --primary-hover: #094db3;
-            --clear-bg: #eef1f5;
-            --clear-fg: #343c47;
-            --clear-hover: #dfe5ec;
-        }
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg: #111318;
-                --panel: #1a1e26;
-                --text: #eceff4;
-                --muted: #9aa4b2;
-                --border: #2e3542;
-                --code-bg: #12151c;
-                --code-fg: #e2e8f0;
-                --primary: #3b82f6;
-                --primary-hover: #2563eb;
-                --clear-bg: #272d3a;
-                --clear-fg: #dce2ec;
-                --clear-hover: #323a4a;
-            }
-        }
-        *, *::before, *::after { box-sizing: border-box; }
         body {
-            font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-            font-size: 16px;
-            line-height: 1.65;
+            font-family: system-ui, -apple-system, sans-serif;
             margin: 0;
-            padding: 16px;
-            background-color: var(--bg);
-            color: var(--text);
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
         }
         .header {
             text-align: center;
-            margin-bottom: 16px;
-        }
-        .header h2 {
-            margin: 0;
-            font-size: clamp(1.2rem, 4.5vw, 1.5rem);
-            line-height: 1.35;
+            margin-bottom: 20px;
         }
         .container {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        @media (max-width: 768px) {
-            body { padding: 12px; }
-            .container { grid-template-columns: 1fr; }
+            display: flex;
+            gap: 20px;
+            height: calc(100vh - 120px);
         }
         .panel {
+            flex: 1;
             display: flex;
             flex-direction: column;
-            background: var(--panel);
-            padding: 16px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            min-width: 0;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
         .panel h3 {
-            margin: 0 0 12px;
+            margin-top: 0;
+            margin-bottom: 10px;
             font-size: 16px;
-            line-height: 1.4;
-            color: var(--text);
+            color: #495057;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
         }
         textarea {
             flex: 1;
-            min-height: 240px;
             width: 100%;
-            padding: 14px;
-            font-family: ui-monospace, 'Consolas', 'Monaco', monospace;
-            font-size: 15px;
-            background-color: var(--code-bg);
-            color: var(--code-fg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            resize: vertical;
-            line-height: 1.6;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            resize: none;
+            box-sizing: border-box;
+            line-height: 1.5;
         }
         textarea:focus {
-            outline: 2px solid var(--primary);
-            outline-offset: -1px;
-            border-color: var(--primary);
+            outline: none;
+            border-color: #0d6efd;
         }
         .actions {
             display: flex;
             justify-content: center;
             gap: 10px;
-            margin-top: 14px;
+            margin-top: 15px;
         }
         button {
-            min-height: 44px;
-            min-width: 44px;
             padding: 10px 20px;
-            font-size: 15px;
-            line-height: 1.4;
-            font-weight: 700;
+            font-size: 14px;
+            font-weight: bold;
             color: #fff;
-            background-color: var(--primary);
+            background-color: #0d6efd;
             border: none;
-            border-radius: 8px;
+            border-radius: 4px;
             cursor: pointer;
-            white-space: nowrap;
-            transition: background-color 0.15s;
+            transition: background-color 0.2s;
         }
         button:hover {
-            background-color: var(--primary-hover);
+            background-color: #0b5ed7;
         }
         .btn-clear {
-            background-color: var(--clear-bg);
-            color: var(--clear-fg);
-            border: 1px solid var(--border);
-            padding: 8px 14px;
-            font-size: 15px;
-            font-weight: 600;
+            background-color: #6c757d;
+            padding: 4px 8px;
+            font-size: 12px;
         }
         .btn-clear:hover {
-            background-color: var(--clear-hover);
+            background-color: #5c636a;
         }
     </style>
 </head>
