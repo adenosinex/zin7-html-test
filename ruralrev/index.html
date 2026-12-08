@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>防返贫监测与帮扶效能分析</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f6f3;
+  --card: #ffffff;
+  --sum-bg: #fdf6ec;
+  --tx: #181c24;
+  --mut: #525a66;
+  --line: #dfddd4;
+  --m: #1d5bd6;
+  --f: #cf206c;
+  --acc: #b45309;
+  --g: #8c95a4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121419;
+    --card: #1b1f27;
+    --sum-bg: #251f15;
+    --tx: #eceff5;
+    --mut: #9ba4b4;
+    --line: #2e3440;
+    --m: #60a5fa;
+    --f: #f472b6;
+    --acc: #f59e0b;
+    --g: #6b7280;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.68;
+  overflow-wrap: break-word;
+}
+main { max-width: 840px; margin: 0 auto; padding: 24px 16px 56px; }
+h1 { font-size: clamp(1.38rem, 4.8vw, 1.75rem); line-height: 1.3; margin: 0 0 8px; font-weight: 800; }
+h2 { font-size: 1.2rem; line-height: 1.38; margin: 30px 0 10px; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; line-height: 1.45; margin: 20px 0 6px; font-weight: 700; }
+p, li { font-size: 15.5px; line-height: 1.68; }
+p { margin: 10px 0; }
+ul, ol { padding-left: 20px; margin: 10px 0; }
+li { margin: 6px 0; }
+.lead { color: var(--mut); font-size: 15.5px; line-height: 1.68; margin: 0 0 14px; }
+small { color: var(--mut); font-size: 15px; line-height: 1.65; display: inline-block; }
+.nw { white-space: nowrap; }
+
+.sum-card {
+  background: var(--sum-bg);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--acc);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 18px;
+}
+.sum-title { font-size: 15px; font-weight: 800; color: var(--acc); margin-bottom: 8px; letter-spacing: 0.02em; }
+.sum-item { font-size: 15.5px; line-height: 1.65; font-weight: 600; padding: 3px 0 3px 16px; position: relative; }
+.sum-item::before { content: "•"; position: absolute; left: 2px; color: var(--acc); font-weight: 900; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 14px 0; overflow-x: auto; }
+svg { width: 100%; max-width: 100%; height: auto; display: block; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.grid.v { stroke-dasharray: 3 4; }
+.axis { stroke: var(--mut); stroke-width: 2; }
+.line { fill: none; stroke-width: 2.5; }
+.line.m { stroke: var(--m); }
+.line.f { stroke: var(--f); }
+.dot.m { fill: var(--m); }
+.dot.f { fill: var(--f); }
+.bar.m { fill: var(--m); opacity: .8; }
+.bar.m.dim { opacity: .35; }
+.bar.f { fill: var(--f); opacity: .75; }
+.bar.a { fill: var(--acc); opacity: .8; }
+.bar.g { fill: var(--g); opacity: .65; }
+.cross { stroke: var(--acc); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.band.a { fill: var(--acc); opacity: .25; }
+.band.b { fill: var(--m); opacity: .12; }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.box.focal { stroke: var(--acc); stroke-width: 2; }
+.arr { stroke: var(--mut); stroke-width: 1.6; fill: none; }
+text { font-size: 12px; fill: var(--mut); }
+.val { fill: var(--tx); font-weight: 600; }
+.val.m { fill: var(--m); font-weight: 600; }
+.val.f { fill: var(--f); font-weight: 600; }
+.ttl { fill: var(--tx); font-size: 13px; font-weight: 700; }
+.note { fill: var(--acc); font-weight: 600; }
+.bt { fill: var(--tx); font-size: 14px; font-weight: 700; }
+.bs { fill: var(--mut); font-size: 12.5px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+th { font-weight: 700; background: rgba(127,127,127,0.05); }
+@media (max-width: 600px) {
+  main > table { display: block; overflow-x: auto; max-width: 100%; }
+}
+
+.judge {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--acc);
+  padding: 12px 16px;
+  background: var(--sum-bg);
+  border-radius: 0 12px 12px 0;
+  margin: 16px 0;
+  font-size: 15.5px;
+  line-height: 1.68;
+}
+.badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin: 0 4px; white-space: nowrap; }
+.badge.hard { background: #e0e7ff; color: #3730a3; }
+.badge.choice { background: #fef3c7; color: #92400e; }
+@media (prefers-color-scheme: dark) {
+  .badge.hard { background: #312e81; color: #c7d2fe; }
+  .badge.choice { background: #451a03; color: #fcd34d; }
+}
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+@media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+.col { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); }
+.col.blue { background: #eff6ff; }
+.col.amber { background: #fffbeb; }
+@media (prefers-color-scheme: dark) {
+  .col.blue { background: #172554; }
+  .col.amber { background: #3b2306; }
+}
+details { margin-top: 16px; color: var(--mut); font-size: 15px; line-height: 1.65; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px 10px; }
+summary { min-height: 44px; min-width: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--tx); font-size: 15px; }
+button, a[href], select, input { min-height: 44px; min-width: 44px; }
+</style></head><body><main>
+<h1>防返贫监测与帮扶效能分析：识别端已高效，卡点在运营与到户</h1>
+<p class="lead">核心结论：防返贫识别端已高度高效，真正的卡点在识别后的能力供给、资产运营与收益到户。<span class="nw">3.61 万亿元</span>资产与 <span class="nw">41.1%</span> 民生支出占比下，瓶颈不在投入规模，而在谁运营、如何核验及代价归属。</p>
+<div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">数据找人将村月均核实线索从<span class="nw">500条</span>压至<span class="nw">2.5条</span>。</div>
+  <div class="sum-item"><span class="nw">3.61万亿元</span>帮扶资产重形成轻运营，管护下移村级。</div>
+  <div class="sum-item">公益岗月均<span class="nw">598元</span>仅最低工资<span class="nw">53%</span>，考核偏留痕。</div>
+</div>
+
+
+
+<h2>1. 基本盘：覆盖规模 ≠ 真实状态</h2>
+<ul>
+<li>监测识别以收入基准线（各地 8,400–8,800 元）与「三保障」为核心；累计 700 多万监测对象稳定消除风险，每年新识别约 100 万以上。</li>
+<li>脱贫人口务工稳定在 3,000 万人以上，公益性岗位约占 13.4%；832 个脱贫县各培育 2–3 个主导产业，近四分之三脱贫人口与经营主体建立利益联结。</li>
+<li>「十四五」中央衔接资金 8,505 亿元，帮扶项目资产原值 3.61 万亿元。</li>
+<li>工资性收入占脱贫县可支配收入约 37.7%，是最大单项——但稳定性取决于岗位持续可得，而非已固化的能力溢价。</li>
+</ul>
+<div class="card"><svg viewBox="0 0 720 250" role="img" aria-label="收入差距"><line x1="70.0" y1="36" x2="70.0" y2="206" class="grid v"/><text x="70.0" y="226" text-anchor="middle" class="ax">0元</text><line x1="308.5" y1="36" x2="308.5" y2="206" class="grid v"/><text x="308.5" y="226" text-anchor="middle" class="ax">10000元</text><line x1="546.9" y1="36" x2="546.9" y2="206" class="grid v"/><text x="546.9" y="226" text-anchor="middle" class="ax">20000元</text><text x="70" y="48" class="val">全国农村平均 24,456 元</text><rect x="70" y="58" width="583.2" height="24" class="bar m"/><text x="70" y="116" class="val">脱贫县农村居民 18,627 元（全国平均的 76.2%）</text><rect x="70" y="126" width="444.2" height="24" class="bar f"/><text x="522.2" y="143" class="val f">差 5,829 元</text><text x="70" y="20" class="ttl">2025年人均可支配收入：增速领先，水平仍差四分之一</text></svg></div>
+<div class="card"><svg viewBox="0 0 720 180" role="img" aria-label="数据找人">
+<text x="10" y="24" class="ttl">识别端效率：每村每月需核实线索量</text>
+<rect x="10" y="60" width="660" height="26" rx="6" class="bar m" style="opacity:.35"/>
+<text x="20" y="78" class="val">人找人：约 500 条</text>
+<rect x="10" y="110" width="40" height="26" rx="6" class="bar f"/>
+<text x="60" y="128" class="val">数据找人：约 2.5 条（江西超七成监测对象由系统预警识别）</text></svg></div>
+<p><b>结论：精准识别并未解决资产转化低效。</b>甘肃单省审计即暴露 <span class="nw">84 个</span>县底数不清、<span class="nw">8,073 项</span>未确权、康县 <span class="nw">627 项</span>闲置，以及 <span class="nw">67 个</span>县因论证弱与模式单一致运营低效。</p>
+
+<h2>2. 五个核心矛盾</h2>
+<div class="card"><svg viewBox="0 0 720 250" role="img" aria-label="五个核心矛盾">
+<text x="10" y="24" class="ttl">五个核心矛盾</text>
+<rect x="10" y="50" width="132" height="130" rx="12" class="box"/><text x="76" y="82" text-anchor="middle" class="bt">矛盾一</text><text x="76" y="106" text-anchor="middle" class="bs">资产形成与</text><text x="76" y="126" text-anchor="middle" class="bs">运营能力错位</text><text x="76" y="150" text-anchor="middle" class="bs">沉没成本</text>
+<rect x="152" y="50" width="132" height="130" rx="12" class="box"/><text x="218" y="82" text-anchor="middle" class="bt">矛盾二</text><text x="218" y="106" text-anchor="middle" class="bs">识别效率与</text><text x="218" y="126" text-anchor="middle" class="bs">能力供给不对称</text><text x="218" y="150" text-anchor="middle" class="bs">保障即锁定</text>
+<rect x="294" y="50" width="132" height="130" rx="12" class="box"/><text x="360" y="82" text-anchor="middle" class="bt">矛盾三</text><text x="360" y="106" text-anchor="middle" class="bs">联结覆盖率与</text><text x="360" y="126" text-anchor="middle" class="bs">到户率落差</text><text x="360" y="150" text-anchor="middle" class="bs">风险下移</text>
+<rect x="436" y="50" width="132" height="130" rx="12" class="box"/><text x="502" y="82" text-anchor="middle" class="bt">矛盾四</text><text x="502" y="106" text-anchor="middle" class="bs">考核可核验性</text><text x="502" y="126" text-anchor="middle" class="bs">推向痕迹端</text><text x="502" y="150" text-anchor="middle" class="bs">打卡台账</text>
+<rect x="578" y="50" width="132" height="130" rx="12" class="box focal"/><text x="644" y="82" text-anchor="middle" class="bt">矛盾五</text><text x="644" y="106" text-anchor="middle" class="bs">投资于人的</text><text x="644" y="126" text-anchor="middle" class="bs">转化效率</text><text x="644" y="150" text-anchor="middle" class="bs">结构错配</text></svg></div>
+<div class="card"><svg viewBox="0 0 720 260" role="img" aria-label="资产与岗位收益率"><text x="200" y="69" text-anchor="end" class="val">新疆59个经营性资产直接收益率</text><rect x="210" y="52" width="112.3" height="22" rx="4" class="bar f"/><text x="330.3" y="69" class="val">3.37%</text><text x="200" y="125" text-anchor="end" class="val">计入就业带动的综合收益率</text><rect x="210" y="108" width="327.7" height="22" rx="4" class="bar a"/><text x="545.7" y="125" class="val">9.83%</text><text x="200" y="181" text-anchor="end" class="val">公益性岗位月均收入</text><rect x="210" y="164" width="212.0" height="22" rx="4" class="bar f"/><text x="430.0" y="181" class="val">598元 = 最低工资的53%</text><text x="210" y="20" class="ttl">资产与岗位的真实收益面</text></svg></div>
+<h3>矛盾一：资产形成能力与运营能力错位</h3>
+<p><b>结论：审批重立项轻运营，导致大量项目收益难抵管护成本、闲置加速。</b>典型如数千万元屠宰车间闲置、超 <span class="nw">2,000 万元</span>喷灌项目年租仅 <span class="nw">3 万元</span>，全盘 <span class="nw">3.61 万亿</span>资产管护下移村级；反观韩国新村运动（首年每村 <span class="nw">335 袋</span>水泥，次年仅向见效的约 <span class="nw">16,600 村</span>追加，第 <span class="nw">3</span> 年改善可复得，即第三年动态激励），靠绩效筛选绑定投入。<span class="badge hard">硬约束</span>运营人才与渠道难速成。<span class="badge choice">制度选择</span>审批是否前置运营考核。</p>
+<h3>矛盾二：识别的「数据效率」与帮扶的「能力供给」不对称</h3>
+<p>公益性岗位瞄准有效（重庆近 10 万安置者近半为弱/半劳动力），但月均 598 元、仅最低工资 53%，被研究描述为「保障即锁定」的弱激励陷阱。小额信贷对不良率畸高地区暂停发放，续贷展期把压力后移，熔断触发时同区域其他脱贫户承受连带信贷收缩。被精准识别的群体中相当比例只能接住兜底型工具、接不住生产型工具——这是劳动禀赋与本地产业容量的结构性位置，不是识别精度能解决的。<span class="badge hard">硬约束</span>劳动禀赋与本地产业容量的结构性位置。<span class="badge choice">制度选择</span>岗位收入是否设计为维持性收入、信贷处置是否只能熔断而非个案重组。</p>
+<h3>矛盾三：联结覆盖率与到户率的落差</h3>
+<p>「近四分之三建立利益联结」是覆盖面指标；审计另一面是虚报台账、联结流于形式、分红拖欠。覆盖率在签约环节即可统计，到户率需跨年流水核验、成本远高，考核资源未同比例后移。违约成本低时经营主体将应付收益截留在自身现金流，村集体缺追索能力又担考核压力，弱农户拿到账面收益而非可支配现金。世行南苏丹道路 DID 平行参照：道路使小农与非农创业者月收入 +138/+162 美元，老年户主与牧民家庭仅 +58/+44 美元——同一笔物的投入，回报取决于被联结方的市场参与能力。</p>
+<h3>矛盾四：考核可核验性推向痕迹端</h3>
+<p>青海通报案例：互助县要求驻村干部每日 9 点前定位打卡、上传日志，致「疲于定位打卡、应付日志」；湟中区每宣讲一政策就拍照打卡做横幅，被认定「倒逼摆拍、信息造假」。底线指标事后难核验时，问责压力沿「可留痕中间产出」下传，打卡台账照片成为代理指标。韩国研修院以各村可执行规划为培训终点而非人次课时；国内「看实绩」的操作化仍高度依赖痕迹材料。驻村干部时间从入户解决问题重配到打卡台账，这一成本不进任何预算科目。</p>
+<h3>矛盾五：投资于人的转化效率</h3>
+<p>2025 年社保就业、教育、卫健三项支出占一般公共预算 41.1%（+0.9 个百分点），流量在升但转化不自动。拉美反向参照：社会支出占比 49%→64%，但教育采购过度支出约 17%、工资过度约 14%，执行渗漏损失达部分国家 GDP 的 0.27%。中国结构信号：补贴性职业培训年超 1,800 万人次，但农村技能培训与县域实际用工需求脱节，人次规模与岗位结构不在同一张地图。叠加激励外部化：县域投钱培养人，青壮年外流城市务工，本地财政无法回收人力资本收益，县域持续加码人力资本的内生动力因此不足。<span class="badge hard">硬约束</span>技能形成需时间、师资与产业场景。<span class="badge choice">制度选择</span>培训是否与本地产业对齐、是否以就业率与收入变化核验。</p>
+
+<h2>3. 激励链条</h2>
+<table><tr><th>主体</th><th>核心 KPI / 约束</th><th>实际行为后果</th></tr>
+<tr><td>中央与省级</td><td>返贫致贫发生率 ≤0.5%；收入增速不低于当地农村居民</td><td>目标函数是底线可验证性，可统计的资产规模与覆盖率权重靠前</td></tr>
+<tr><td>县乡执行方</td><td>收入增速、务工规模、资产管护、台账、数据一致性叠加</td><td>任一触发「底数不清」即问责；驻村任务重而调配权有限，敏感领域求稳；打卡台账是核验成本过高时的理性反应</td></tr>
+<tr><td>村集体与经营主体</td><td>考核重覆盖率、轻到户率</td><td>村集体缺追索能力，经营主体履约压力低，收益截留动机内生</td></tr>
+<tr><td>弱/半劳力脱贫户</td><td>兜底工具主要承接者</td><td>岗位锁定在「维持」而非「积累」；信贷往往不可用</td></tr>
+<tr><td>未纳入监测者</td><td>资源以「是否纳入」为门槛</td><td>同类风险下制度性支持明显更薄——监测精度的代价之一</td></tr></table>
+
+<h2>4. 底线切分</h2>
+<div class="cols"><div class="col blue"><b>必然权衡</b><ul>
+<li>弱劳力能力客观有限，公益岗位不可能同时承担技能积累</li>
+<li>资产运营需专业人才与市场条件，短期不具备普遍生成基础</li>
+<li>因病因灾风险源不可消除，只能监测与事后响应</li>
+<li>精准识别的剩余核验成本无法归零</li></ul></div>
+<div class="col amber"><b>意愿选择与代价转移</b><ul>
+<li>审批重资产形成轻运营前置，管护成本下移村级</li>
+<li>联农考核停在覆盖率不到户率，收益截留成理性策略</li>
+<li>驻村考核以痕迹替代实质产出</li>
+<li>岗位收入设在最低工资约 53% 且无技能过渡通道</li>
+<li>培训以人次而非就业收入核验，支出在结构错配中耗散</li></ul></div></div>
+<div class="judge"><b>一句话结论</b>：识别端已具技术效率，效能瓶颈在识别之后——由谁运营、按什么指标核验、代价落在谁身上。</div>
+<p><small>数据口径说明：综合官方统计、省级审计披露及公开实证研究。</small></p><details><summary>口径注解</summary>帮扶项目资产原值存在两种口径：一说 3.94 万亿元，一说 3.61 万亿元（与「十四五」中央衔接资金 8,505 亿元同框），本页采用后者。收入差额 24,456 − 18,627 = 5,829 元。</details>
+</main></body></html>
