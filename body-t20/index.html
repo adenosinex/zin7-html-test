@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>听觉与前庭平衡</title><style>
+:root{--bg:#f7f2e9;--ink:#2b2620;--mut:#7a7264;--acc:#b4552d;--card:#fffdf8;--line:#e3dac8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif SC",serif;line-height:1.75}
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+.kicker{color:var(--acc);letter-spacing:.2em;font-size:12px}
+h1{font-size:30px;margin:6px 0 4px}.sub{color:var(--mut);margin:0 0 6px}
+.modelnote{color:var(--mut);font-size:13px;border-bottom:1px solid var(--line);padding-bottom:14px}
+h2{font-size:20px;margin:34px 0 10px;border-left:4px solid var(--acc);padding-left:10px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.age{color:var(--acc);font-weight:700;font-size:14px}.stage h3{margin:2px 0 6px;font-size:17px}
+.normal{color:#3d6b35;font-size:14px}.warn{color:#9a3b1e;font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px}
+td,th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f1e9d8}
+.insight{background:#f3ead9;border-radius:10px;padding:16px}
+.node{cursor:pointer}.node circle{fill:var(--acc)}.node text{fill:#fff;font-size:13px;font-weight:700}
+#mechdesc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-height:56px}
+details{margin-top:18px}summary{cursor:pointer;color:var(--acc)}
+svg{max-width:100%;height:auto}
+</style></head>
+<body><div class="wrap">
+<div class="kicker">人体全生命周期图谱 · T20</div>
+<h1>听觉与前庭平衡</h1>
+<p class="sub">听觉：毛细胞不可再生，损伤只进不退</p>
+<p class="modelnote">内容稿件：用户提供的第 5 批 MD 稿件；数值经来源核查锁定；结构化：Vertex Gemini 3.8 Flash；本页由确定性模板渲染。</p>
+<div id="chartwrap"></div>
+<h2>看得见的变化</h2><div id="stages"></div>
+<h2>正常还是该就医</h2><table><tr><th>信号</th><th>怎么做</th></tr><tbody id="redflags"></tbody></table>
+<h2>能改变的杠杆</h2><table><tr><th>杠杆</th><th>作用</th><th>说明</th></tr><tbody id="levers"></tbody></table>
+<h2>一句话记住</h2><div class="insight" id="insight"></div>
+<h2>背后的机制（点编号看解释）</h2><div id="mechsvg"></div><div id="mechdesc"></div><p id="mechnote"></p>
+<details><summary>证据清单（数值来源）</summary><table><tr><th>编号</th><th>结论</th><th>核查</th><th>来源</th></tr><tbody id="claims"></tbody></table></details>
+</div>
+<script id="dimension-data" type="application/json">{"dim": "T20", "title": "听觉与前庭平衡", "subtitle": "听觉：毛细胞不可再生，损伤只进不退", "model_note": "内容稿件：用户提供的第 5 批 MD 稿件；数值经来源核查锁定；结构化：Vertex Gemini 3.8 Flash；本页由确定性模板渲染。", "stages": [{"age": "0–18 岁", "title": "听觉通频带巅峰期", "what": "听觉通频带最宽，可感知至 18–20 kHz，前庭反射发育成熟，7–10 岁学龄期纯音听阈趋近成人最佳基准。", "normal": "低中频言语区偏移 0 dB，4,000 Hz 偏移 0 dB，8,000 Hz 偏移 0 dB（18 岁为 ISO 基准零点）", "warn": ""}, {"age": "20–29 岁", "title": "扩展高频隐匿衰退起点", "what": "日常对话完全无感，但大于 8 kHz（9–16 kHz）扩展高频区率先启动不可逆衰退；长期高音量耳机或娱乐噪声开始埋下耳蜗突触病隐患。", "normal": "低中频言语区偏移 ≤2 dB（韩队列 W4FA 约 2–3 dB），4,000 Hz 偏移 0–2 dB，8,000 Hz 偏移 0–3 dB", "warn": "高分贝耳机使用、演唱会等娱乐噪声累积导致的隐性听力损失风险"}, {"age": "30–39 岁", "title": "生理性衰老早期", "what": "生理性衰老斜率仍平缓，14–16 kHz 上限明显回落，高频毛细胞损伤在底回持续累积。", "normal": "低中频言语区偏移约 2–5 dB，4,000 Hz 偏移 2–5 dB（男略高于女），8,000 Hz 偏移约 4–8 dB", "warn": ""}, {"age": "40–49 岁", "title": "噪声切迹显现期", "what": "前庭毛细胞与 Scarpa 神经节细胞开始缓慢减少；有噪声暴露史人群在 4 kHz 处开始出现典型噪声切迹。", "normal": "低中频言语区偏移约 5–8 dB，4,000 Hz 偏移 5–9 dB（真实男性队列高出 ISO 6–7 dB），8,000 Hz 偏移约 10–14 dB", "warn": "4 kHz 处出现听力下降凹槽（噪声切迹）"}, {"age": "50–59 岁", "title": "言语辨识受损与耳石症高发期", "what": "嘈杂环境下言语识别率下降（“鸡尾酒会效应”受损），听得见声音但开始听不清；BPPV（耳石症）进入高发窗口，女性在绝经前后发病率陡增。", "normal": "低中频言语区偏移约 8–11 dB；4,000 Hz 男性 ISO 偏移 11 dB（真实美/韩/德队列 15–20.4 dB）；8,000 Hz 女性偏移 21 dB、男性更高", "warn": "嘈杂环境中听不清他人说话；体位改变时诱发短暂剧烈眩晕"}, {"age": "60–69 岁", "title": "典型老年性耳聋发病期", "what": "高频辅音（s, f, th, sh, k）能量落入听阈以下，出现典型老年性耳聋；9–12.5 kHz 听阈大幅抬升，前庭功能显著衰减，视野稳定性在快速转头时变差。", "normal": "低中频言语区偏移约 13–17 dB；4,000 Hz 偏移约 18–25 dB；8,000 Hz 女性偏移 23 dB、男性 ISO 偏移 30 dB（真实美/德队列 41–45.3 dB）", "warn": "高频辅音严重不清导致“听得见但听不懂”；前庭-眼反射减退引起视野晃动"}, {"age": "70–79 岁", "title": "感官致残与眩晕高负荷期", "what": "前庭 I 型毛细胞显著流失，近 40% 老年眩晕/头晕患者检出 BPPV；未矫正的中重度听损推高大脑认知负荷与社交孤立，成为全球致残主因之一。", "normal": "低中频言语区偏移约 20–28 dB，4,000 Hz 偏移约 28–38 dB，8,000 Hz 女性偏移 39 dB、男性 >45 dB", "warn": "频繁眩晕、跌倒风险增高、因交流困难产生社交回避与孤立"}, {"age": "80–95+ 岁", "title": "前庭耗竭与认知/跌倒高危期", "what": "80 岁前庭毛细胞显著耗竭，动态步态平衡代偿空间极窄；听力损失严重，跌倒与痴呆风险双高，但助听器或人工耳蜗干预仍具有显著沟通与生活质量收益。", "normal": "低中频言语区偏移约 30–45 dB；4,000 Hz 女性偏移 43 dB（美队列 48.8 dB）、男性 3 kHz ISO 偏移 41 dB（美队列 57 dB）；8,000 Hz 偏移 >55–65 dB", "warn": "步态不稳、严重平衡障碍、跌倒、认知衰退加速"}], "redflags": [{"signal": "在嘈杂环境（如餐厅）中感觉“听得见声音但听不清别人说话”或高频辅音缺失", "action": "提示耳蜗底回高频毛细胞受损，50 岁起应建立纯音测听基线，评估听阈偏移"}, {"signal": "改变头部姿势（如翻身、起床、抬头）时突发短暂强烈天旋地转感", "action": "高度怀疑良性阵发性位置性眩晕（BPPV/耳石症），切勿单纯归咎于“脑供血不足”，应至耳鼻喉科进行变位试验诊断并接受手法复位（如 Epley 法）"}, {"signal": "50 岁以上伴有心血管/代谢风险（如高 LDL）且主观感知听力下降", "action": "警惕未矫正听损加速认知衰退，尽早进行听力学评估并积极验配助听器"}], "levers": [{"name": "高危认知衰退人群早期验配助听器", "effect": "在伴有心血管/代谢风险的高认知衰退风险亚组中，3 年可减缓约 48% 的认知衰退速度", "note": "ACHIEVE 研究证实：对已有心血管风险或轻度衰退倾向的 50+ 人群获益确定；低风险健康人群短期无显著全脑认知差异，但能减轻认知代偿负荷与社交孤立"}, {"name": "耳石症手法复位（Epley 法等）", "effect": "在数分钟内显著缓解由耳石脱落移位引起的眩晕与眼震", "note": "BPPV 在 70 岁以上眩晕就诊者中占比近 40%，老年患病率较青年高约 7 倍，女性与绝经后骨脱钙高度相关，非“脑供血不足”，手法复位效率极高"}, {"name": "青壮年期耳蜗毛细胞噪声防护", "effect": "终身保留听力储备，避免 50–60 岁高频听阈比生理衰老基准额外恶化 9–15 dB 以上", "note": "ISO 7029 与真实世界队列对比显示，现代人 60 岁 8 kHz 听损有相当大差距源自累积噪声透支"}], "insight": "听力衰退从 20 岁出头的高频盲区悄然开始，到 50 岁后听不清绝非单纯“耳背”，而是不可逆毛细胞损耗累积引发的认知衰退头号可干预风险；老年突发天旋地转多是耳石脱落，几分钟手法复位即可解决，切勿盲目当作脑供血不足。", "mechanism": {"nodes": [{"t": "毛细胞再生缺失", "d": "哺乳动物内耳感觉毛细胞在出生后即丧失再生能力，损伤终身不可逆累积。"}, {"t": "底回机械负荷易损", "d": "声波进入耳蜗后高频在入口底回即达最大振幅，承受终身最高强度疲劳与氧化应激，9–16 kHz 从 20 岁起率先衰减。"}, {"t": "听觉剥夺挤占认知", "d": "高频言语信号缺失迫使大脑过度调动前额叶执行资源猜词，挤占工作记忆并诱发听觉皮层萎缩与社交孤立。"}, {"t": "前庭毛细胞衰减与脱矿", "d": "半规管 I 型毛细胞以耳石斑两倍速度衰减，加之绝经后钙代谢失衡导致耳石脱落移位诱发剧烈眩晕。"}], "note": "不可逆内耳感觉毛细胞损耗贯穿听觉底回与前庭器官，向上通过认知代偿负荷驱动大脑衰退，向外因耳石钙代谢紊乱诱发跌倒与眩晕。"}, "chart": null, "claims": [{"id": "T20-C01", "claim": "扩展高频区（>8 kHz，即 9–16 kHz）从 20 岁起便已开始不可逆抬升，ISO 7029:2017 覆盖 9,000–12,500 Hz 在 22–80 岁的听力衰减规律。", "verdict": "VERIFIED", "source": "ISO 7029:2017"}, {"id": "T20-C02", "claim": "中年听力损失是全球痴呆负担中占比并列第一的单一可改变风险因子，人群归因分数 PAF 为 7%，与高 LDL 胆固醇并列。", "verdict": "VERIFIED", "source": "Livingston et al., 2024 (Lancet)"}, {"id": "T20-C03", "claim": "50 岁男性在 4 kHz 纯生理老化听阈偏移为 11 dB，而真实世界未筛查男性高达 15–20.4 dB；60 岁男性在 8 kHz ISO 基准为 30 dB，而美国真实队列高达 45.3 dB。", "verdict": "VERIFIED", "source": "Jin et al., 2024 PMC10808389"}, {"id": "T20-C04", "claim": "在伴有心血管风险的高认知衰退风险亚组（ARIC 队列，N=238）中，3 年助听器干预使认知衰退速度减缓了约 48%。", "verdict": "VERIFIED", "source": "Lin et al., 2023 Lancet (ACHIEVE)"}, {"id": "T20-C05", "claim": "前庭半规管壶腹嵴 I 型毛细胞的流失速率约是耳石斑的两倍。", "verdict": "VERIFIED", "source": "PMC6335476; PMC4689865"}, {"id": "T20-C06", "claim": "BPPV 在老年人中的患病率较青年高约 7 倍，占 70 岁以上眩晕就诊者的近 40%，且老年期男女患病比约为 1:2。", "verdict": "VERIFIED", "source": "PMC6335476; PMC6223343; PMC12060188"}]}</script>
+<script>
+const D=JSON.parse(document.getElementById('dimension-data').textContent);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('stages').innerHTML=D.stages.map(s=>`<div class="stage"><div class="age">${esc(s.age)}</div>${s.title&&s.title!==s.age?`<h3>${esc(s.title)}</h3>`:''}<p>${esc(s.what)}</p>${s.normal?`<p class="normal">正常范围：${esc(s.normal)}</p>`:''}${s.warn?`<p class="warn">留意：${esc(s.warn)}</p>`:''}</div>`).join('');
+document.getElementById('redflags').innerHTML=D.redflags.map(r=>`<tr><td>${esc(r.signal)}</td><td>${esc(r.action)}</td></tr>`).join('');
+document.getElementById('levers').innerHTML=D.levers.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.effect)}</td><td>${esc(l.note||'')}</td></tr>`).join('');
+document.getElementById('insight').textContent=D.insight;
+document.getElementById('claims').innerHTML=D.claims.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.claim)}</td><td>${esc(c.verdict)}</td><td>${esc(c.source)}</td></tr>`).join('');
+// mechanism nodes
+const nodes=D.mechanism.nodes||[];const W=820,H=120;
+let svg=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+nodes.forEach((n,i)=>{const x=nodes.length>1?100+i*(W-200)/(nodes.length-1):W/2;
+ if(i>0){const px=100+(i-1)*(W-200)/(nodes.length-1);svg+=`<line x1="${px+18}" y1="60" x2="${x-18}" y2="60" stroke="#b4552d" stroke-width="2"/>`;}
+ svg+=`<g class="node" data-i="${i}"><circle cx="${x}" cy="60" r="18"/><text x="${x}" y="65" text-anchor="middle">${i+1}</text></g><text x="${x}" y="100" text-anchor="middle" font-size="12" fill="#2b2620">${esc(n.t)}</text>`;});
+svg+='</svg>';
+document.getElementById('mechsvg').innerHTML=svg;
+const md=document.getElementById('mechdesc');
+function show(i){md.innerHTML=`<b>${i+1}. ${esc(nodes[i].t)}</b>：${esc(nodes[i].d)}`;}
+document.querySelectorAll('.node').forEach(g=>g.addEventListener('click',()=>show(+g.dataset.i)));
+if(nodes.length)show(0);
+document.getElementById('mechnote').textContent=D.mechanism.note||'';
+// charts
+function linePath(pts,x0,x1,y0,y1,vmin,vmax){return pts.map((p,i)=>{const x=x0+(x1-x0)*p[0]/100;const y=y1-(y1-y0)*(p[1]-vmin)/(vmax-vmin);return (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}).join(' ');}
+function renderChart(ch){const W=820,H=300,x0=50,x1=790,y0=30,y1=260;
+ let all=[];ch.series.forEach(s=>{(s.points||[]).forEach(p=>all.push(p[1]));(s.upper||[]).forEach(p=>all.push(p[1]));(s.lower||[]).forEach(p=>all.push(p[1]));});
+ const vmin=Math.min(...all),vmax=Math.max(...all);const colors=['#b4552d','#3d6b8a','#7a9a3d','#8a5aa0'];
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ s+=`<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#7a7264"/><text x="${x0}" y="${y1+20}" font-size="12" fill="#7a7264">0岁</text><text x="${x1-30}" y="${y1+20}" font-size="12" fill="#7a7264">100岁</text>`;
+ if(ch.type==='range_band'){ch.series.forEach((se,i)=>{const up=linePath(se.upper,x0,x1,y0,y1,vmin,vmax);const lo=linePath([...se.lower].reverse(),x0,x1,y0,y1,vmin,vmax);s+=`<path d="${up} ${lo.replace(/^M/,'L')} Z" fill="${colors[i%4]}" opacity="0.25"/><path d="${up}" fill="none" stroke="${colors[i%4]}" stroke-width="2"/>`;});}
+ else if(ch.type==='stacked_area'){let base=ch.series[0].points.map(p=>[p[0],vmin]);ch.series.forEach((se,i)=>{const top=se.points.map((p,j)=>[p[0],base[j][1]+p[1]]);const tp=linePath(top,x0,x1,y0,y1,vmin,vmax);const bp=linePath([...base].reverse(),x0,x1,y0,y1,vmin,vmax);s+=`<path d="${tp} ${bp.replace(/^M/,'L')} Z" fill="${colors[i%4]}" opacity="0.5"/>`;base=top;});}
+ else{ch.series.forEach((se,i)=>{s+=`<path d="${linePath(se.points,x0,x1,y0,y1,vmin,vmax)}" fill="none" stroke="${colors[i%4]}" stroke-width="2.5"/>`;});}
+ ch.series.forEach((se,i)=>{s+=`<text x="${x0+i*160}" y="18" font-size="13" fill="${colors[i%4]}">${esc(se.name)}</text>`;});
+ return s+'</svg>';}
+if(D.chart){document.getElementById('chartwrap').innerHTML='<h2>一生曲线</h2>'+renderChart(D.chart);}
+</script>
+</body></html>
