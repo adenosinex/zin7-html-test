@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaddleOCR 产品线分析</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f5;--card:#fff;--tx:#1a1a1a;--mut:#666;--acc:#2563eb;--bd:#e2e2e0}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--card:#1e1e1e;--tx:#eee;--mut:#aaa;--bd:#333}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--tx);line-height:1.65}
+main{max-width:960px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:20px;margin:34px 0 12px;border-bottom:2px solid var(--acc);padding-bottom:6px}
+.sub{color:var(--mut);font-size:14px}
+.verdict{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--acc);border-radius:10px;padding:14px 16px;margin:16px 0}
+.tl{position:relative;margin:10px 0 0 8px;padding-left:22px;border-left:3px solid var(--bd)}
+.tl div{position:relative;padding:7px 0}
+.tl div::before{content:"";position:absolute;left:-30px;top:14px;width:11px;height:11px;border-radius:50%;background:var(--acc)}
+.tl b{display:inline-block;min-width:92px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.card h3{margin:0 0 2px;font-size:17px}.date{color:var(--mut);font-size:13px}
+.card p{font-size:14px;margin:8px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--acc);color:var(--acc);border-radius:20px;padding:1px 9px;margin-bottom:8px}
+a.btn{display:inline-block;margin-top:6px;color:#fff;background:var(--acc);text-decoration:none;border-radius:8px;padding:7px 14px;font-size:14px;min-height:36px}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px}
+th,td{border:1px solid var(--bd);padding:8px;text-align:left;vertical-align:top}
+.src{font-size:13px;color:var(--mut)}.src a{color:var(--acc)}
+@media(max-width:640px){h1{font-size:22px}.tl b{min-width:78px}table{font-size:13px}}
+</style></head><body><main>
+<h1>百度 PaddleOCR 产品线分析</h1>
+<p class="sub">截至 2026 年 12 月 · 调研日期 2026-12-06 · 全部 Apache-2.0 开源</p>
+<div class="verdict"><b>核心结论：</b>两条线并行——PP-OCR 通用文字识别线（检测+识别流水线，逐字转录、不生成）与 PaddleOCR-VL 文档解析线（版面分析 + 0.9B 视觉语言模型，输出 Markdown/JSON）。保真转录场景维持 PP-OCRv6 medium 为正文主引擎，图表页用 VL 定向补强；VL 全量的榜单精度是真的，但其规范化改写倾向与「照抄」目标冲突。</div>
+
+<h2>产品演进时间线（2023–2026）</h2>
+<div class="tl">
+<div><b>2023-08</b> PP-OCRv4 发布（release/2.7），mobile/server 两档通用 OCR</div>
+<div><b>2025-05</b> PaddleOCR 3.0：PP-OCRv5 + PP-StructureV3 + PP-ChatOCRv4 同批发布</div>
+<div><b>2025-06</b> 3.1.0 升级 PP-Chart2Table 图表转表格</div>
+<div><b>2025-10</b> PaddleOCR-VL 初代：0.9B VLM 文档解析，OmniDocBench 登顶，HF Trending 第一</div>
+<div><b>2026-01</b> VL-1.5「长文档优化」：异形框定位 + restructure_pages 跨页合并</div>
+<div><b>2026-06</b> PP-OCRv6（v3.7.0，三档 50 语言）与 VL-1.6（OmniDocBench v1.6 96.33）</div>
+<div><b>2026-12</b> VL-1.8（3.8.0 默认）：OmniDocBench v1.6 97.44，保真专项训练</div>
+</div>
+
+<h2>PP-OCR 通用文字识别线</h2>
+<div class="grid">
+<div class="card"><span class="tag">通用 OCR</span><h3>PP-OCRv4</h3><div class="date">2023-08-07</div>
+<p>mobile/server 两档，超轻量整套约 15.8M，CPU/端侧可跑。无版面结构，已被 v5/v6 取代，仅存量部署。</p>
+<a class="btn" href="https://pypi.org/project/paddleocr/2.8.0/" target="_blank" rel="noopener">官方发布 ↗</a></div>
+<div class="card"><span class="tag">通用 OCR</span><h3>PP-OCRv5</h3><div class="date">2025-05-20 · PaddleOCR 3.0</div>
+<p>单模型统一简/繁/拼音/英/日 + 复杂手写体，官方称精度较 v4 +13 个百分点。注意 server 检测模型在 16GB Mac 上峰值内存 8.5–9.6GB。</p>
+<a class="btn" href="https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.0.0" target="_blank" rel="noopener">GitHub 发布 ↗</a></div>
+<div class="card"><span class="tag">通用 OCR · 当前主力</span><h3>PP-OCRv6</h3><div class="date">2026-06-11 · v3.7.0</div>
+<p>tiny 1.5M / small 7.7M / medium 34.5M 三档，单模型 50 种语言。medium 在 M4 上 5.55s/页。纯转录不生成，错误是局部字符级、可审计。</p>
+<a class="btn" href="https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.7.0" target="_blank" rel="noopener">GitHub 发布 ↗</a></div>
+</div>
+
+<h2>PaddleOCR-VL 文档解析线</h2>
+<div class="grid">
+<div class="card"><span class="tag">VL 文档解析</span><h3>PaddleOCR-VL 初代</h3><div class="date">2025-10-16</div>
+<p>PP-DocLayoutV2 版面分析 + 0.9B VLM 逐块识别，109 种语言，OmniDocBench v1.5 约 92.6 当时全球第一。</p>
+<a class="btn" href="https://www.alphaxiv.org/abs/2510.14528v2" target="_blank" rel="noopener">技术报告 ↗</a></div>
+<div class="card"><span class="tag">VL · 长文档</span><h3>PaddleOCR-VL-1.5</h3><div class="date">2026-01-29</div>
+<p>异形框定位治倾斜/弯曲/屏摄；restructure_pages 跨页表格合并+标题重分级（后处理层能力，模型仍逐页看图）。111 种语言，OmniDocBench v1.5 94.5%。</p>
+<a class="btn" href="https://www.paddleocr.ai/v3.4.1/version3.x/pipeline_usage/PaddleOCR-VL.html" target="_blank" rel="noopener">官方教程 ↗</a></div>
+<div class="card"><span class="tag">VL 文档解析</span><h3>PaddleOCR-VL-1.6</h3><div class="date">2026-06</div>
+<p>OmniDocBench v1.6 96.33，社区独立复现 95.99 接近官方。有官方 GGUF 量化，Mac 上 llama.cpp 约 7.3s/页。</p>
+<a class="btn" href="https://github.com/aiwork4me/paddleocr-vl-rocm/blob/HEAD/docs/benchmarks/omnidocbench-v1.6.md" target="_blank" rel="noopener">独立复现 ↗</a></div>
+<div class="card"><span class="tag">VL · 当前最新</span><h3>PaddleOCR-VL-1.8</h3><div class="date">2026-12-03 · 3.8.0 默认</div>
+<p>OmniDocBench v1.6 97.44 四榜最高。但 CHAOS-Bench 忠实转录率仅 31.41，约三分之二细微改动会被按语言习惯改回——保真场景慎用全量。</p>
+<a class="btn" href="https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8" target="_blank" rel="noopener">HuggingFace 模型 ↗</a>
+<a class="btn" href="https://huggingface.co/blog/PaddlePaddle/paddleocr-vl-18-higher-accuracy-faster-inference-b" target="_blank" rel="noopener">官方博客 ↗</a></div>
+</div>
+
+<h2>Structure 与 ChatOCR</h2>
+<div class="grid">
+<div class="card"><span class="tag">流水线文档解析</span><h3>PP-StructureV3</h3><div class="date">2025-05-20</div>
+<p>版面检测+表格+公式+图表转表格+印章+阅读顺序，输出 Markdown/JSON。VL 出来后仍维护，主推已转向 VL。</p>
+<a class="btn" href="https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.0.0" target="_blank" rel="noopener">GitHub 发布 ↗</a></div>
+<div class="card"><span class="tag">信息抽取</span><h3>PP-ChatOCRv4</h3><div class="date">2025-05-20</div>
+<p>OCR + 文心大模型做关键信息抽取/问答，面向发票单据，不是全文转录工具。</p>
+<a class="btn" href="https://arxiv.org/html/2507.05595v1" target="_blank" rel="noopener">技术报告 ↗</a></div>
+</div>
+
+<h2>Mac M4 16GB 可行性</h2>
+<table><tr><th>方案</th><th>路径</th><th>速度</th><th>内存</th></tr>
+<tr><td>PP-OCRv6 medium</td><td>ONNX / Paddle arm64</td><td>官方 5.55s/页</td><td>16GB 无压力</td></tr>
+<tr><td>VL 原生 CPU</td><td>官方不支持 CPU/ARM</td><td>不可用</td><td>—</td></tr>
+<tr><td>VL-1.6 GGUF</td><td>llama.cpp Metal</td><td>社区实测约 7.3s/页</td><td>约 1–2GB</td></tr>
+<tr><td>MinerU CPU</td><td>纯 CPU pipeline</td><td>数秒/页</td><td>4GB 起</td></tr></table>
+
+<h2>生态与竞品</h2>
+<p>PaddleOCR 主仓库约 8.8 万星，开源 OCR 星数最高，被 Umi-OCR、RAGFlow、OmniParser 等引用。竞品：MinerU（约 7.9 万星）、Docling（IBM，MIT）、DeepSeek-OCR 2、dots.ocr。榜单分不等于书页分：表格/公式结构能力随版本变化大，引用须标版本。</p>
+<p><a class="btn" href="https://github.com/PaddlePaddle/PaddleOCR" target="_blank" rel="noopener">PaddleOCR 主仓库 ↗</a></p>
+
+<h2>来源</h2>
+<p class="src">
+<a href="https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.7.0">PP-OCRv6 发布</a> ·
+<a href="https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.0.0">PaddleOCR 3.0 发布</a> ·
+<a href="https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8">VL-1.8 模型卡</a> ·
+<a href="https://www.paddleocr.ai/v3.4.1/version3.x/pipeline_usage/PaddleOCR-VL.html">VL 官方教程</a> ·
+<a href="https://brasspage.com/paddleocr-vl/">Mac 实测</a> ·
+<a href="https://www.whichmodel.pro/articles/2026-06-pdf-parsing-open-source-benchmark/">独立 CER 实测</a>
+</p>
+</main></body></html>
