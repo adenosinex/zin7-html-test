@@ -403,8 +403,11 @@ def _esc_filter_value(v):
 
 
 def _get_project(name):
+    # fields 只取摘要：hashes 全量字段数万条时 >10MB，整条拉取会被判
+    # upstream response too large (502)。重复比对改服务端 check_hashes 分批。
     data, rc = _api("GET", "/records/hash_projects",
-                    {"filter": 'name="%s"' % _esc_filter_value(name), "perPage": 1})
+                    {"filter": 'name="%s"' % _esc_filter_value(name), "perPage": 1,
+                     "fields": "id,name,file_count,total_size,updated_at"})
     if data is None:
         return None, rc
     items = data.get("items") or []
@@ -663,6 +666,26 @@ def _move_unique(src, dest_dir):
         n += 1
 
 
+def _check_existing(proj_id, hashes):
+    """服务端比对：分批发送本次 hash，只回已入库的（带库里路径）。
+    不再全量拉取已有 hash 列表，库多大响应都不超限。
+    返回 (existing_dict, summary_dict, rc)。"""
+    existing = {}
+    summary = {}
+    batches = [hashes[i:i + 2000] for i in range(0, len(hashes), 2000)] or [[]]
+    for i, batch in enumerate(batches, 1):
+        resp, rc = _api("PATCH", "/records/hash_projects/" + proj_id,
+                        body={"check_hashes": batch})
+        if rc != 0 or not isinstance(resp, dict):
+            return None, None, 1
+        existing.update(resp.get("existing") or {})
+        summary = resp
+        if len(batches) > 1:
+            print("服务端比对进度：第 %d/%d 批（已确认与库重复 %d 个）"
+                  % (i, len(batches), len(existing)))
+    return existing, summary, 0
+
+
 def _upload_new_entries(proj_id, new_entries):
     """分批上传新增 hash：每批至多 2000 条且载荷约 2MB 以内（服务端单请求
     上限 10MB，整批 35576 条曾超限 413 并被面板掩盖成 502）。
@@ -821,16 +844,30 @@ def _cmd_scan(args):
             proj, rc = _create_project(project)
             if proj is None:
                 return rc
-        stored = _parse_hashes(proj)
+        stored = {}
+        # 头部大小统计走服务端比对接口的摘要，不拉全量 hashes
+        _ex, _summary, _rc = _check_existing(proj["id"], [])
+        if _rc != 0:
+            return _rc
+        proj_summary = _summary or {}
 
     # 头部大小一致性提醒：不同头部大小算出的 hash 不可比
-    stored_heads = set()
-    no_head = 0
-    for e in stored.values():
-        if e.get("head_mb") is None:
-            no_head += 1
-        else:
-            stored_heads.add(e.get("head_mb"))
+    if offline_data is not None:
+        stored_heads = set()
+        no_head = 0
+        for e in stored.values():
+            if e.get("head_mb") is None:
+                no_head += 1
+            else:
+                stored_heads.add(e.get("head_mb"))
+    else:
+        stored_heads = set()
+        for k in (proj_summary.get("head_mb_counts") or {}):
+            try:
+                stored_heads.add(float(k) if "." in k else int(k))
+            except ValueError:
+                pass
+        no_head = int(proj_summary.get("no_head") or 0)
     if no_head:
         print("注意：项目里有 %d 条未记录头部大小的旧记录，无法确认是否可比。" % no_head)
     if stored_heads and head_mb not in stored_heads:
@@ -853,6 +890,7 @@ def _cmd_scan(args):
     added = 0
     skipped = len(zip_errors)
     merged = dict(stored)
+    firsts = []  # 本批首次出现的条目（在线模式扫完后送服务端比对）
     last_pct = -1
     ckpt_at = time.time()
     ckpt_count = 0
@@ -898,7 +936,9 @@ def _cmd_scan(args):
                 (dups_lib if digest in stored else dups_self).append(entry)
             else:
                 merged[digest] = {"hash": digest, "path": fpath, "size": size,
-                                  "mtime": int(st.st_mtime), "head_mb": head_mb}
+                                  "mtime": int(st.st_mtime), "head_mb": head_mb,
+                                  "_kind": item["kind"]}
+                firsts.append(merged[digest])
                 added += 1
             if total:
                 pct = scanned * 100 // total
@@ -930,9 +970,30 @@ def _cmd_scan(args):
     # 增量上传：只发本次新增的条目（add_hashes），服务端合并进库。
     # 以前是全量清单 PATCH，清单随库变大，迟早超服务端上限（2MB 时 413/502）。
     # 现在单次上传只有新增的几条，库多大都不怕；服务端返回更新后的总数。
-    new_entries = [v for k, v in merged.items() if k not in stored]
-    merged_count = len(merged)
-    merged_total = sum(int(v.get("size") or 0) for v in merged.values())
+    if offline_data is not None:
+        new_entries = [v for k, v in merged.items() if k not in stored]
+        merged_count = len(merged)
+        merged_total = sum(int(v.get("size") or 0) for v in merged.values())
+    else:
+        existing, summary, rc = _check_existing(
+            proj["id"], [e["hash"] for e in firsts])
+        if rc != 0:
+            print("服务端比对失败，扫描结果已在本地缓存，重跑将命中缓存只重试比对/上传。")
+            return rc
+        new_entries = []
+        for e in firsts:
+            if e["hash"] in existing:
+                dups_lib.append((e["hash"], e["path"],
+                                 existing[e["hash"]].get("path", ""),
+                                 e.get("_kind", "file")))
+            else:
+                new_entries.append(e)
+        added = len(new_entries)
+        merged_count = int(summary.get("file_count") or 0) + added
+        merged_total = int(summary.get("total_size") or 0) + sum(
+            int(v.get("size") or 0) for v in new_entries)
+    for e in new_entries:
+        e.pop("_kind", None)
     if offline_data is not None:
         if new_entries:
             out_path = _write_new_entries(project, new_entries)
@@ -1066,11 +1127,13 @@ def _cmd_stats(args):
     if proj is None:
         print("没有这个项目：%s" % name)
         return 1
-    stored = _parse_hashes(proj)
-    total = sum(int(v.get("size") or 0) for v in stored.values())
-    heads = sorted(set(v.get("head_mb") for v in stored.values() if v.get("head_mb") is not None))
+    _ex, summary, rc = _check_existing(proj["id"], [])
+    if rc != 0:
+        return rc
+    total = int(summary.get("total_size") or 0)
+    heads = sorted((summary.get("head_mb_counts") or {}).keys())
     print("项目：%s" % name)
-    print("  文件数：%d" % len(stored))
+    print("  文件数：%d" % int(summary.get("file_count") or 0))
     print("  总大小：%s" % _fmt_size(total))
     print("  头部大小：%s MB" % (", ".join(str(h) for h in heads) if heads else "未知"))
     print("  更新：%s" % (proj.get("updated_at") or "-"))

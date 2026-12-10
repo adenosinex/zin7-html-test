@@ -107,7 +107,7 @@ createApp({
     };
     const loadProjects = async () => {
       try {
-        const res = await axios.get(window.API_BASE + '/records/hash_projects', { params: { perPage: 200, sort: 'name' } });
+        const res = await axios.get(window.API_BASE + '/records/hash_projects', { params: { perPage: 200, sort: 'name', fields: 'id,name,file_count,total_size,updated_at' } });
         if ((res.request && res.request.responseURL && res.request.responseURL.indexOf('/login') !== -1) || typeof res.data !== 'object') { authError.value = true; return; }
         projects.value = (res.data.items || []);
       } catch (e) {
@@ -141,9 +141,15 @@ createApp({
     };
     const downloadDataset = async (p) => {
       try {
-        const res = await axios.get(window.API_BASE + '/records/hash_projects/' + p.id);
+        // 分页导出：hashes 全量字段数万条时整条拉取会超响应上限 502
         let entries = [];
-        try { entries = JSON.parse(res.data.hashes || '[]'); } catch (e) { entries = []; }
+        for (let offset = 0; ; offset += 2000) {
+          const res = await axios.patch(window.API_BASE + '/records/hash_projects/' + p.id,
+            { export_hashes: { offset: offset, limit: 2000 } });
+          const batch = (res.data && res.data.entries) || [];
+          entries = entries.concat(batch);
+          if (batch.length < 2000 || entries.length >= (res.data.file_count || 0)) break;
+        }
         const payload = { format: 'hashscan-dataset', version: 1, project: p.name, exported_at: new Date().toISOString().slice(0, 19).replace('T', ' '), entries: entries };
         const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
         const a = document.createElement('a');
