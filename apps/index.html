@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轻应用</title>
+<style>
+:root { color-scheme: light dark; --bg: #f7f7f7; --fg: #1a1a1a; --card: #ffffff; --border: #e3e3e3; --muted: #666666; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161616; --fg: #e8e8e8; --card: #222222; --border: #333333; --muted: #aaaaaa; } }
+body { margin: 0; font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--fg); }
+.wrap { max-width: 640px; margin: 0 auto; padding: 32px 20px; }
+h1 { font-size: 22px; margin: 0 0 6px; }
+.sub { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+.card { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+.name { display: block; font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.note { display: block; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>轻应用</h1>
+<p class="sub" id="sub">加载中…</p>
+<div id="list"></div>
+</div>
+<script>
+function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+fetch("/web/links/api/projects").then(function (r) { return r.json(); }).then(function (d) {
+  var app = (d && d.projects && d.projects.app) || [];
+  document.getElementById("sub").textContent = "共 " + app.length + " 个轻应用";
+  document.getElementById("list").innerHTML = app.map(function (e) {
+    var note = e.note || e.category || "";
+    return '<a class="card" href="' + esc(e.url) + '"><span class="name">' + esc(e.name) + '</span>' + (note ? '<span class="note">' + esc(note) + '</span>' : "") + "</a>";
+  }).join("");
+}).catch(function () {
+  document.getElementById("sub").textContent = "列表加载失败，请刷新重试";
+});
+</script>
+</body>
+</html>
