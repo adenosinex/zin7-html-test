@@ -11,6 +11,10 @@ r"""hashscan - 文件 Hash 去重客户端：扫描本地文件、上传 hash，
   其余的一起移到重复文件夹。
 
   重复文件夹默认是目标文件夹的子文件夹 duplicates（可用 --dup-dir 改）。
+  zip 支持：递归发现目录内全部 .zip，逐个遍历成员流式算 hash（不解压落盘），
+  成员以「zip路径/成员名」记录，与普通文件一并去重判定；嵌套 zip 递归展开
+  （深度上限 3，单层嵌套包上限 256MB）；zip 本身不再作为普通文件算 hash。
+  zip 内重复成员只报告、不移动（不能单独移出成员）。加密/损坏成员跳过并计数。
 
   只算文件头部 hash（加快速度）：
     默认只取每个文件开头 1MB 的内容算 SHA-256，小于 1MB 的文件取全部。
@@ -54,6 +58,10 @@ r"""hashscan - 文件 Hash 去重客户端：扫描本地文件、上传 hash，
 cache.json；下次扫描时文件没改动（大小 + 修改时间一致）就直接复用缓存的
 hash，不重新读文件。上传失败也不丢扫描结果，下次重跑只扫新增/改动的文件。
 不想要缓存就删除 cache.json。
+中断续跑：扫描中每 30 秒或每 200 个文件把已算 hash 原子写回本地缓存
+（临时文件+替换，崩溃不损坏旧缓存）；Ctrl+C 中断也会先保存。重跑自动跳过
+已处理且未变化的文件（路径+大小+mtime，zip 成员另含成员大小/CRC），
+文件变化自动失效重算。完成后缓存保留供下次增量扫描，删除 cache.json 即清。
 """
 import hashlib
 import json
@@ -65,6 +73,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
+import io
 from datetime import datetime
 
 BASE_URLS = [
@@ -203,10 +213,16 @@ def _load_cache():
 
 
 def _save_cache(cache):
+    """原子写缓存：先写同目录临时文件、fsync，再 os.replace 替换，
+    中断/崩溃不会留下半截损坏的 cache.json。"""
     try:
         os.makedirs(os.path.dirname(CACHE_FILE), exist_ok=True)
-        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+        tmp = CACHE_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(cache, f, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, CACHE_FILE)
         return True
     except OSError:
         return False
@@ -250,9 +266,20 @@ def _show_progress(done, total):
     print("\r扫描中：%d/%d [%s] %d%%" % (done, total, bar, pct), end="", flush=True)
 
 
+ZIP_MAX_DEPTH = 3
+NESTED_ZIP_MAX = 256 * 1024 * 1024
+
+def _is_zip(name):
+    return name.lower().endswith(".zip")
+
 def _collect_files(root, dup_abs):
-    """先走一遍目录，收集要扫描的文件清单（跳过重复文件夹和符号链接），供进度条算总数。"""
-    files = []
+    """收集扫描项：普通文件 + 全部 .zip 的成员（递归发现 zip、遍历成员，不解压）。
+    返回 (items, zip_errors)；item 为 dict：kind=file|zip，path 为记录路径
+    （zip 成员为 zip路径/成员名），size 为成员解压后大小。"""
+    items, errors = [], []
+    if os.path.isfile(root) and _is_zip(root):
+        _collect_zip(root, root, 0, items, errors)
+        return items, errors
     for dirpath, dirnames, filenames in os.walk(root):
         adir = os.path.abspath(dirpath)
         if dup_abs and (adir == dup_abs or adir.startswith(dup_abs + os.sep)):
@@ -267,9 +294,39 @@ def _collect_files(root, dup_abs):
             fpath = os.path.join(dirpath, fn)
             if os.path.islink(fpath):
                 continue
-            files.append(fpath)
-    return files
+            if _is_zip(fn):
+                _collect_zip(fpath, fpath, 0, items, errors)
+            else:
+                items.append({"kind": "file", "path": fpath})
+    return items, errors
 
+def _collect_zip(zip_path, display_prefix, depth, items, errors, data=None, chain=()):
+    """遍历一个 zip 的成员登记扫描项；嵌套 zip 递归（内存展开，不落盘）。"""
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(data) if data is not None else zip_path)
+    except Exception as e:
+        errors.append((display_prefix, "zip 打不开：%s" % e))
+        return
+    with zf:
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            disp = display_prefix + "/" + info.filename
+            if _is_zip(info.filename) and depth < ZIP_MAX_DEPTH:
+                if info.file_size > NESTED_ZIP_MAX:
+                    errors.append((disp, "嵌套 zip 超过 256MB，跳过"))
+                    continue
+                try:
+                    inner = zf.read(info)
+                except Exception as e:
+                    errors.append((disp, "嵌套 zip 读不出（加密/损坏）：%s" % e))
+                    continue
+                _collect_zip(zip_path, disp, depth + 1, items, errors, data=inner, chain=chain + (info.filename,))
+                continue
+            items.append({"kind": "zip", "path": disp, "zip_path": zip_path,
+                          "member": info.filename, "size": info.file_size,
+                          "crc": info.CRC, "depth": depth,
+                          "chain": chain})
 
 def _token():
     tok = os.environ.get("HASHSCAN_TOKEN", "").strip()
@@ -544,6 +601,30 @@ def _sha256_head(path, head_bytes):
     return h.hexdigest()
 
 
+def _sha256_stream(f, head_bytes):
+    h = hashlib.sha256()
+    remaining = head_bytes
+    while remaining > 0:
+        chunk = f.read(min(CHUNK, remaining))
+        if not chunk:
+            break
+        h.update(chunk)
+        remaining -= len(chunk)
+    return h.hexdigest()
+
+def _sha256_zip_member(item, head_bytes):
+    """流式读 zip 成员开头 head_bytes 算 hash，不解压落盘。
+    嵌套成员先在内存里逐层打开外层 zip（chain 为嵌套包成员名序列）。"""
+    data = None
+    for name in item["chain"]:
+        zf = zipfile.ZipFile(io.BytesIO(data) if data is not None else item["zip_path"])
+        with zf:
+            data = zf.read(name)
+    zf = zipfile.ZipFile(io.BytesIO(data) if data is not None else item["zip_path"])
+    with zf:
+        with zf.open(item["member"]) as f:
+            return _sha256_stream(f, head_bytes)
+
 def _ask(prompt, default=None):
     """input() 问一句；空输入用 default；EOF/Ctrl-C 返回 None（表示取消）。"""
     try:
@@ -660,11 +741,11 @@ def _cmd_scan(args):
             if not root:
                 print("未输入目录，已取消。")
                 return 1
-            if os.path.isdir(root):
+            if os.path.isdir(root) or (os.path.isfile(root) and _is_zip(root)):
                 break
             print("目录不存在：%s，请重新输入。" % root)
             root = None
-    elif not os.path.isdir(root):
+    elif not (os.path.isdir(root) or (os.path.isfile(root) and _is_zip(root))):
         print("目录不存在：%s" % root)
         return 1
     root = os.path.abspath(root)
@@ -679,7 +760,7 @@ def _cmd_scan(args):
 
     if not dup_dir:
         # 默认：重复文件放目标文件夹的子文件夹，不再追问（可用 --dup-dir 改）
-        dup_dir = os.path.join(root, "duplicates")
+        dup_dir = os.path.join(root if os.path.isdir(root) else os.path.dirname(root), "duplicates")
         print("重复文件默认移到目标文件夹的子文件夹：%s" % dup_dir)
     head_bytes = int(head_mb * 1024 * 1024)
     if head_bytes < 1024:
@@ -715,67 +796,82 @@ def _cmd_scan(args):
               "同一文件可能被当成两个。建议以后固定用一个头部大小。" % (
                   sorted(stored_heads), head_mb))
 
-    files = _collect_files(root, dup_abs)
+    files, zip_errors = _collect_files(root, dup_abs)
     total = len(files)
-    print("共 %d 个文件，开始扫描…" % total)
+    zip_members = sum(1 for it in files if it["kind"] == "zip")
+    print("共 %d 个文件（其中 zip 内成员 %d 个），开始扫描…" % (total, zip_members))
+    for disp, err in zip_errors:
+        print("跳过（zip）：%s（%s）" % (disp, err))
     cache = _load_cache()
     cache_hits = 0
     cache_dirty = False
     scanned = 0
-    dups_lib = []   # 与库重复：(hash, local_path, stored_path)
-    dups_self = []  # 本批内重复：(hash, local_path, first_local_path)
+    dups_lib = []
+    dups_self = []
     added = 0
-    skipped = 0
+    skipped = len(zip_errors)
     merged = dict(stored)
     last_pct = -1
-    for fpath in files:
-        try:
-            st = os.stat(fpath)
-        except OSError as e:
-            print("跳过（读不到）：%s (%s)" % (fpath, e))
-            skipped += 1
-            scanned += 1
-            continue
-        # 本地缓存命中（大小 + 修改时间 + 头部大小都一致）就直接用上次的 hash，
-        # 不读文件；否则重新算 hash 并更新缓存。
-        cent = cache.get(fpath)
-        if (isinstance(cent, dict) and cent.get("hash")
-                and int(cent.get("size") or -1) == st.st_size
-                and int(cent.get("mtime") or -1) == int(st.st_mtime)
-                and float(cent.get("head_mb") or -1) == head_mb):
-            digest = cent["hash"]
-            cache_hits += 1
-        else:
+    ckpt_at = time.time()
+    ckpt_count = 0
+    try:
+        for item in files:
+            fpath = item["path"]
+            stat_path = item.get("zip_path") or fpath
             try:
-                digest = _sha256_head(fpath, head_bytes)
+                st = os.stat(stat_path)
             except OSError as e:
                 print("跳过（读不到）：%s (%s)" % (fpath, e))
-                skipped += 1
-                scanned += 1
-                continue
-            cache[fpath] = {"hash": digest, "size": st.st_size,
-                            "mtime": int(st.st_mtime), "head_mb": head_mb}
-            cache_dirty = True
-        scanned += 1
-        if digest in merged:
-            if digest in stored:
-                dups_lib.append((digest, fpath, merged[digest].get("path", "")))
+                skipped += 1; scanned += 1; continue
+            size = item["size"] if item["kind"] == "zip" else st.st_size
+            cent = cache.get(fpath)
+            cache_ok = (isinstance(cent, dict) and cent.get("hash")
+                    and int(cent.get("size") or -1) == size
+                    and int(cent.get("mtime") or -1) == int(st.st_mtime)
+                    and float(cent.get("head_mb") or -1) == head_mb)
+            if item["kind"] == "zip":
+                cache_ok = cache_ok and int(cent.get("crc") or -1) == item["crc"] \
+                    and int(cent.get("zip_size") or -1) == st.st_size
+            if cache_ok:
+                digest = cent["hash"]; cache_hits += 1
             else:
-                dups_self.append((digest, fpath, merged[digest].get("path", "")))
-        else:
-            merged[digest] = {
-                "hash": digest,
-                "path": fpath,
-                "size": st.st_size,
-                "mtime": int(st.st_mtime),
-                "head_mb": head_mb,
-            }
-            added += 1
-        if total:
-            pct = scanned * 100 // total
-            if pct != last_pct:
-                _show_progress(scanned, total)
-                last_pct = pct
+                try:
+                    if item["kind"] == "zip":
+                        digest = _sha256_zip_member(item, head_bytes)
+                    else:
+                        digest = _sha256_head(fpath, head_bytes)
+                except Exception as e:
+                    print("跳过（读不到，加密/损坏成员）：%s (%s)" % (fpath, e))
+                    skipped += 1; scanned += 1; continue
+                cent = {"hash": digest, "size": size, "mtime": int(st.st_mtime),
+                        "head_mb": head_mb}
+                if item["kind"] == "zip":
+                    cent["crc"] = item["crc"]; cent["zip_size"] = st.st_size
+                cache[fpath] = cent
+                cache_dirty = True
+                ckpt_count += 1
+            scanned += 1
+            if digest in merged:
+                entry = (digest, fpath, merged[digest].get("path", ""), item["kind"])
+                (dups_lib if digest in stored else dups_self).append(entry)
+            else:
+                merged[digest] = {"hash": digest, "path": fpath, "size": size,
+                                  "mtime": int(st.st_mtime), "head_mb": head_mb}
+                added += 1
+            if total:
+                pct = scanned * 100 // total
+                if pct != last_pct:
+                    _show_progress(scanned, total); last_pct = pct
+            # checkpoint：每 30 秒或每 200 个新算文件原子落盘，中断后重跑续跑
+            if cache_dirty and (ckpt_count >= 200 or time.time() - ckpt_at >= 30):
+                if _save_cache(cache):
+                    cache_dirty = False
+                ckpt_at = time.time(); ckpt_count = 0
+    except KeyboardInterrupt:
+        if cache_dirty:
+            _save_cache(cache)
+        print("\n已中断：已算 hash 已保存到本地缓存，重跑将自动续跑跳过已处理文件。")
+        return 1
     print()
 
     # 扫描结果先落本地缓存再上传：上传失败（413/502）时，下次重跑直接复用缓存，
@@ -819,28 +915,32 @@ def _cmd_scan(args):
         project, merged_count, _fmt_size(merged_total)))
     if dups_lib:
         print("与库重复的文件：")
-        for digest, local, stored_path in dups_lib:
+        for digest, local, stored_path, _k in dups_lib:
             print("  %s" % digest)
             print("    本地：%s" % local)
             print("    库里已有：%s" % stored_path)
     if dups_self:
         print("本批内重复的文件（只保留第一个，其余的视为重复）：")
-        for digest, local, first_path in dups_self:
+        for digest, local, first_path, _k in dups_self:
             print("  %s" % digest)
             print("    本地：%s" % local)
             print("    本批首次出现：%s" % first_path)
 
-    if dups:
+    movable = [d for d in dups if d[3] == "file"]
+    zip_dups = [d for d in dups if d[3] == "zip"]
+    if zip_dups:
+        print("其中 %d 个是 zip 内重复成员，只报告、不移动（成员不能单独移出 zip）。" % len(zip_dups))
+    if movable:
         print()
         confirm = _ask("移动以上 %d 个重复文件到 %s？直接回车移动，输入 n 取消：" % (
-            len(dups), dup_abs), default="y")
+            len(movable), dup_abs), default="y")
         # 默认回车即移动：记录已添加，不移走的话下次扫描会全部再次报重复、没法二次筛选
         if confirm is None or confirm.strip().lower() in ("n", "no"):
             print("已取消移动（hash 已记录，文件没动）。")
             return 0
         moved = 0
         failed = 0
-        for digest, local, stored_path in dups:
+        for digest, local, stored_path, _k in movable:
             if not os.path.exists(local):
                 print("跳过（已不在）：%s" % local)
                 continue
