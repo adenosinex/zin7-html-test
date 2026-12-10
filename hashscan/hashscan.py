@@ -78,10 +78,10 @@ import io
 from datetime import datetime
 
 BASE_URLS = [
-    "https://app.shoc.zin7.de/web/lightapi/hashscan",
+    "https://app.shoc4.zin7.de/web/lightapi/hashscan",
     "https://debi4.zin7.de/web/lightapi/hashscan",
 ]
-BASE_URL = BASE_URLS[0]  # 运行时由 _pick_fastest_base 选定（谁快连谁）
+BASE_URL = BASE_URLS[0]  # 默认 shoc4 直连，debi 转发仅作备选（shoc4 不通才换）
 TOKEN_FILE = os.path.expanduser("~/.config/hashscan/token")
 CHUNK = 1024 * 1024
 DEFAULT_HEAD_MB = 1.0
@@ -119,8 +119,8 @@ def _probe_base(base, tok, timeout=8):
 
 
 def _pick_fastest_base(tok):
-    """两条线路（shoc 直连 / debi 转发）并行探活，先通的胜出；
-    都不通则保持 shoc（后续请求会给出具体错误）。探活本身出错不影响启动。"""
+    """默认 shoc4 直连，shoc4 不通才换 debi 转发；
+    都不通则保持 shoc4（后续请求会给出具体错误）。探活本身出错不影响启动。"""
     global BASE_URL
     try:
         return _pick_fastest_base_inner(tok)
@@ -129,29 +129,13 @@ def _pick_fastest_base(tok):
 
 
 def _pick_fastest_base_inner(tok):
+    # 默认 shoc4 直连：先探 shoc4，通就用它；不通才探 debi 转发作备选。
     global BASE_URL
-    results = {}
-
-    def probe(base):
-        results[base] = _probe_base(base, tok)
-
-    threads = [threading.Thread(target=probe, args=(b,), daemon=True)
-               for b in BASE_URLS]
-    for t in threads:
-        t.start()
-    deadline = time.time() + 10
-    while time.time() < deadline:
-        for b in BASE_URLS:
-            if results.get(b):
-                BASE_URL = b
-                return b
-        if len(results) == len(BASE_URLS):
-            break
-        time.sleep(0.05)
     for b in BASE_URLS:
-        if results.get(b):
+        if _probe_base(b, tok):
             BASE_URL = b
             return b
+    BASE_URL = BASE_URLS[0]
     return BASE_URL
 
 def _validate_token(tok):
@@ -341,7 +325,7 @@ def _token():
         pass
     # 没找到令牌：直接问用户要，粘贴地址或 token 都行，验证通过才保存使用
     print("第一次使用需要 lightapi 的令牌。")
-    print("获取方法：浏览器登录面板后打开 https://app.shoc.zin7.de/web/lightapi/ ，")
+    print("获取方法：浏览器登录面板后打开 https://app.shoc4.zin7.de/web/lightapi/ ，")
     print("把地址栏的地址整个粘贴过来就行（带 ?token= 的那串），也可以只贴 token 本身。")
     while True:
         raw = _ask("请输入 lightapi 地址或令牌：")
@@ -385,16 +369,24 @@ def _api(method, path, params=None, body=None, tok=None, quiet=False):
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
-            return json.loads(resp.read().decode("utf-8")), 0
+            raw = resp.read().decode("utf-8")
+            return (json.loads(raw) if raw.strip() else {}), 0
     except Exception as e:
-        # 当前线路不通就换另一条（shoc 直连 / debi 转发）再试一次
+        # 4xx 是请求本身的问题（如 413 载荷过大），换线路也一样，不重试以免掩盖真因；
+        # 网络错误/5xx 才换另一条线路（shoc4 直连 / debi 转发）再试一次
+        if isinstance(e, urllib.error.HTTPError) and 400 <= e.code < 500:
+            if not quiet:
+                detail = e.read().decode("utf-8", errors="ignore")[:300]
+                print("请求失败：HTTP %s %s" % (e.code, detail))
+            return None, 1
         other = BASE_URLS[1] if BASE_URL == BASE_URLS[0] else BASE_URLS[0]
         try:
             url2 = other + path + (("?" + urllib.parse.urlencode(qs)) if qs else "")
             req2 = urllib.request.Request(url2, data=data, headers=headers, method=method)
             with urllib.request.urlopen(req2, timeout=60) as resp:
                 globals()["BASE_URL"] = other
-                return json.loads(resp.read().decode("utf-8")), 0
+                raw = resp.read().decode("utf-8")
+                return (json.loads(raw) if raw.strip() else {}), 0
         except Exception:
             pass
         if isinstance(e, urllib.error.HTTPError):
@@ -461,7 +453,7 @@ def _pick_project(cfg, prefetch=None):
         # 列表取不到不等于不能继续：手动输入项目名（已有项目同名即对照该库）
         name = _ask("输入项目名（已有项目同名即对照该库，直接回车取消）：")
         return name or None
-    print("（线路：%s）" % ("shoc 直连" if BASE_URL == BASE_URLS[0] else "debi 转发"))
+    print("（线路：%s）" % ("shoc4 直连" if BASE_URL == BASE_URLS[0] else "debi 转发"))
     items = data.get("items") or []
     last = (cfg or {}).get("last_project") or ""
     if items:
@@ -612,9 +604,23 @@ def _sha256_stream(f, head_bytes):
         remaining -= len(chunk)
     return h.hexdigest()
 
+_zip_handle = (None, None)
+
+
 def _sha256_zip_member(item, head_bytes):
     """流式读 zip 成员开头 head_bytes 算 hash，不解压落盘。
     嵌套成员先在内存里逐层打开外层 zip（chain 为嵌套包成员名序列）。"""
+    if not item["chain"]:
+        # 同一 zip 的成员连续扫描：复用已打开的 ZipFile，避免每成员重读中央目录
+        # （数万成员时逐个重开是 O(n^2)）。
+        global _zip_handle
+        key = item["zip_path"]
+        if _zip_handle[0] != key:
+            if _zip_handle[1] is not None:
+                _zip_handle[1].close()
+            _zip_handle = (key, zipfile.ZipFile(key))
+        with _zip_handle[1].open(item["member"]) as f:
+            return _sha256_stream(f, head_bytes)
     data = None
     for name in item["chain"]:
         zf = zipfile.ZipFile(io.BytesIO(data) if data is not None else item["zip_path"])
@@ -655,6 +661,42 @@ def _move_unique(src, dest_dir):
             shutil.move(src, cand)
             return cand
         n += 1
+
+
+def _upload_new_entries(proj_id, new_entries):
+    """分批上传新增 hash：每批至多 2000 条且载荷约 2MB 以内（服务端单请求
+    上限 10MB，整批 35576 条曾超限 413 并被面板掩盖成 502）。
+    每批失败重试 3 次；已成功批次服务端按 hash 去重，重跑时已入库的不再
+    出现在新增清单里，只续传剩余批次。返回 (rc, 最后响应, 已成功条数)。"""
+    batches = []
+    cur, cur_bytes = [], 0
+    for e in new_entries:
+        n = len(json.dumps(e, ensure_ascii=False).encode("utf-8")) + 1
+        if cur and (len(cur) >= 2000 or cur_bytes + n > 2 * 1024 * 1024):
+            batches.append(cur); cur, cur_bytes = [], 0
+        cur.append(e); cur_bytes += n
+    if cur:
+        batches.append(cur)
+    sent = 0
+    resp = None
+    for i, batch in enumerate(batches, 1):
+        ok = False
+        for attempt in range(1, 4):
+            resp, rc = _api("PATCH", "/records/hash_projects/" + proj_id,
+                            body={"add_hashes": batch,
+                                  "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
+            if rc == 0:
+                ok = True
+                break
+            if attempt < 3:
+                print("上传第 %d/%d 批失败，%d 秒后重试（第 %d 次）…" % (i, len(batches), attempt * 2, attempt + 1))
+                time.sleep(attempt * 2)
+        if not ok:
+            print("上传中断：第 %d/%d 批失败，已成功 %d/%d 条。" % (i, len(batches), sent, len(new_entries)))
+            return 1, resp, sent
+        sent += len(batch)
+        print("上传进度：第 %d/%d 批完成（累计 %d/%d 条）" % (i, len(batches), sent, len(new_entries)))
+    return 0, resp, sent
 
 
 def _cmd_scan(args):
@@ -876,8 +918,12 @@ def _cmd_scan(args):
 
     # 扫描结果先落本地缓存再上传：上传失败（413/502）时，下次重跑直接复用缓存，
     # 不用把 2763 个文件重新读一遍算 hash。
-    if cache_dirty:
-        _save_cache(cache)
+    # 无论是否新算，上传前都把缓存落盘确认一次：上传失败后重跑只读缓存、
+    # 只续传，不重新计算 hash（35576 个 zip 成员重算代价太大）。
+    if _save_cache(cache):
+        print("本地缓存已落盘：%d 条（%s），上传失败重跑将命中缓存、不重算。" % (len(cache), CACHE_FILE))
+    else:
+        print("警告：本地缓存落盘失败（%s），上传失败后重跑可能要重新计算。" % CACHE_FILE)
     if cache_hits:
         print("本地缓存命中 %d 个文件（未改动，直接复用上次的 hash，未重新读文件）。" % cache_hits)
 
@@ -891,14 +937,15 @@ def _cmd_scan(args):
         if new_entries:
             out_path = _write_new_entries(project, new_entries)
             print("离线模式：%d 条新 hash 已写入 %s" % (len(new_entries), out_path))
-            print("到网页 https://app.shoc.zin7.de/site/hashscan/ 上传这个文件即可添加进项目。")
+            print("到网页 https://app.shoc4.zin7.de/site/hashscan/ 上传这个文件即可添加进项目。")
         else:
             print("离线模式：没有新 hash，不生成文件。")
     elif new_entries:
-        resp, rc = _api("PATCH", "/records/hash_projects/" + proj["id"],
-                        body={"add_hashes": new_entries,
-                              "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
+        print("新增 %d 条，分批上传中…" % len(new_entries))
+        rc, resp, _sent = _upload_new_entries(proj["id"], new_entries)
         if rc != 0:
+            print("扫描结果已在本地缓存（%s），不要删除 cache.json；"
+                  "重跑同一目录同一项目将命中缓存跳过重算，只续传未入库的批次。" % CACHE_FILE)
             return rc
         if isinstance(resp, dict):
             if resp.get("file_count") is not None:
@@ -915,17 +962,19 @@ def _cmd_scan(args):
         project, merged_count, _fmt_size(merged_total)))
     if dups_lib:
         print("与库重复的文件：")
-        for digest, local, stored_path, _k in dups_lib:
+        for digest, local, stored_path, _k in dups_lib[:50]:
             print("  %s" % digest)
             print("    本地：%s" % local)
             print("    库里已有：%s" % stored_path)
     if dups_self:
         print("本批内重复的文件（只保留第一个，其余的视为重复）：")
-        for digest, local, first_path, _k in dups_self:
+        for digest, local, first_path, _k in dups_self[:50]:
             print("  %s" % digest)
             print("    本地：%s" % local)
             print("    本批首次出现：%s" % first_path)
 
+    if len(dups_lib) > 50 or len(dups_self) > 50:
+        print("（重复清单只列前 50 条，共 %d 条）" % len(dups))
     movable = [d for d in dups if d[3] == "file"]
     zip_dups = [d for d in dups if d[3] == "zip"]
     if zip_dups:
