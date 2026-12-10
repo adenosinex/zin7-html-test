@@ -5,87 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>两台 VPS 实测对比 · debi vs shoc（2026-11-10）</title>
 <style>
-:root {
-  color-scheme: light dark;
-  --bg: #f5f7fa;
-  --card: #ffffff;
-  --sum-bg: #eaf3fc;
-  --line: #d8e0ea;
-  --tx: #18202a;
-  --dim: #536070;
-  --acc: #1565c0;
-  --good: #167c4c;
-  --warn: #b26a00;
-  --warn-bg: #fff8eb;
-  --bad: #c93b3b;
-  --pre-bg: #f0f4f8;
-  --pre-fg: #1e293b;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1419;
-    --card: #1a222c;
-    --sum-bg: #152538;
-    --line: #2c3947;
-    --tx: #e8eef4;
-    --dim: #98a9ba;
-    --acc: #58a6ff;
-    --good: #3fb97f;
-    --warn: #f0b44c;
-    --warn-bg: #2e2310;
-    --bad: #f06c6c;
-    --pre-bg: #12181f;
-    --pre-fg: #c8d6e2;
-  }
-}
-*, *::before, *::after { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--tx);
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-  line-height: 1.68;
-  font-size: 16px;
-  overflow-wrap: break-word;
-}
-.nw { white-space: nowrap; }
-.wrap { max-width: 1000px; margin: 0 auto; padding: 24px 16px 56px; }
-h1 { font-size: clamp(1.38rem, 4.5vw, 1.75rem); line-height: 1.3; margin: 0 0 8px; font-weight: 800; }
-.sub { color: var(--dim); font-size: 15px; line-height: 1.65; margin-bottom: 16px; }
-
-.sum-card {
-  background: var(--sum-bg);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--acc);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 0 0 20px;
-}
-.sum-title { font-size: 15px; font-weight: 800; color: var(--acc); margin-bottom: 8px; }
-.sum-item { font-size: 15.5px; line-height: 1.65; font-weight: 600; padding: 3px 0 3px 16px; position: relative; }
-.sum-item::before { content: "•"; position: absolute; left: 2px; color: var(--acc); font-weight: 900; }
-
-h2 { font-size: 1.18rem; line-height: 1.4; margin: 28px 0 10px; padding-left: 10px; border-left: 4px solid var(--acc); font-weight: 700; }
-h3 { font-size: 1rem; line-height: 1.45; }
-p, li { font-size: 15.5px; line-height: 1.68; }
-.scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; border: 1px solid var(--line); background: var(--card); }
-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; }
-th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-th { background: rgba(127,127,127,0.08); color: var(--tx); font-weight: 700; white-space: nowrap; }
-td.n, span.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
-tr:last-child td { border-bottom: none; }
-.win { color: var(--good); font-weight: 700; }
-.note { color: var(--dim); font-size: 15px; line-height: 1.65; margin: 12px 0; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
-.flag { background: var(--warn-bg); border: 1px solid var(--warn); border-radius: 10px; padding: 12px 16px; margin: 10px 0; font-size: 15.5px; line-height: 1.68; }
-.flag b { color: var(--warn); }
-details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 16px 12px; margin: 14px 0; }
-summary { cursor: pointer; color: var(--acc); font-weight: 700; font-size: 15.5px; min-height: 44px; min-width: 44px; display: flex; align-items: center; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.6; color: var(--pre-fg); background: var(--pre-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; max-width: 100%; }
-ul { margin: 6px 0; padding-left: 20px; }
-li { margin: 6px 0; }
-.k { color: var(--dim); }
-button, a[href], select, input { min-height: 44px; min-width: 44px; }
+:root{--bg:#0f1419;--card:#1a222c;--line:#2c3947;--tx:#e8eef4;--dim:#93a5b5;--acc:#4da3ff;--good:#3fb97f;--warn:#e0a83c;--bad:#e05c5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;font-size:15px}
+.wrap{max-width:1020px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:24px;margin:0 0 6px}
+.sub{color:var(--dim);font-size:13.5px;margin-bottom:22px}
+h2{font-size:18px;margin:30px 0 10px;padding-left:9px;border-left:4px solid var(--acc)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#232f3d;color:#cfe0ef;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.win{color:var(--good);font-weight:600}
+.note{color:var(--dim);font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0}
+.flag{background:#33270f;border:1px solid var(--warn);border-radius:8px;padding:12px 16px;margin:10px 0}
+.flag b{color:var(--warn)}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 16px;margin:10px 0}
+summary{cursor:pointer;color:var(--acc)}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;color:#c8d6e2;background:#12181f;border-radius:6px;padding:10px;overflow-x:auto}
+ul{margin:6px 0;padding-left:20px}
+li{margin:4px 0}
+.k{color:var(--dim)}
+.scroll{overflow-x:auto}
 </style>
 </head>
 <body>
@@ -93,17 +36,11 @@ button, a[href], select, input { min-height: 44px; min-width: 44px; }
 <h1>两台 VPS 硬件实测对比：debi vs shoc</h1>
 <div class="sub">实测日期：2026-11-10 08:13–08:41 CST（UTC 00:13–00:41）· 全部数值来自本轮两台机器上的实际运行输出（工具：fio 3.36、sysbench 1.0.20、Python 3.12.3、vmstat procps-ng 4.0.4）· 每项 3–5 轮，表中为「中位数（min–max）」· 两台均为在产机器、测试全程 nice 低优先级、未停任何业务<br>steal 复测：2026-11-10 09:46–10:03 CST（间隙检测，与主轮次时段相邻但不同窗）+ shoc 有界满载 5 分钟，见 ④ 节</div>
 
-<div class="sum-card">
-  <div class="sum-title">先看要点</div>
-  <div class="sum-item">shoc全面占优：单核快约<span class="nw">1.5×</span>，4K随机读高<span class="nw">9.5×</span>。</div>
-  <div class="sum-item">debi名义<span class="nw">2核</span><span class="nw">40G</span>实仅<span class="nw">1核</span><span class="nw">30G</span>，仅顺序写反超。</div>
-  <div class="sum-item">两台steal均为<span class="nw">0%</span>，旁证复测无周期限流与争抢。</div>
-</div>
 <h2>主机速览</h2>
 <div class="scroll"><table>
 <tr><th>项目</th><th>debi（DediRock）</th><th>shoc / shock3（Shock Hosting）</th><th>口径</th></tr>
 <tr><td>机房 / 网络</td><td>洛杉矶 · ColoCrossing AS36352</td><td>洛杉矶 CoreSite LA2 · 自有 AS395092</td><td class="k">既有台账</td></tr>
-<tr><td>价格</td><td class="n"><span class="nw">10.88 美元/年</span></td><td class="n"><span class="nw">20 美元/年</span>（订单续费同价）</td><td class="k">订单实证</td></tr>
+<tr><td>价格</td><td class="n">$10.88 / 年</td><td class="n">$20 / 年（订单续费同价）</td><td class="k">订单实证</td></tr>
 <tr><td>名义配置</td><td>2 vCPU / 2 GB / 40 GB</td><td>1 核 / 2 GB / 30 GB</td><td class="k">商家标称</td></tr>
 <tr><td>实测 CPU</td><td>Xeon E5-2670 v2 @2.50GHz · <b>1 核</b></td><td>Xeon Silver 4215R @3.20GHz · 1 核</td><td class="k">lscpu 实读</td></tr>
 <tr><td>系统</td><td>Ubuntu 24.04.4 · 内核 6.8.0-111</td><td>Ubuntu 24.04 · 内核 6.8.0-31</td><td class="k">os-release / uname</td></tr>
@@ -165,7 +102,7 @@ button, a[href], select, input { min-height: 44px; min-width: 44px; }
 
 <h2>④ steal 复测：读数 0 是否可信（2026-11-10 09:46 补测）</h2>
 <div class="card">
-<p style="margin:2px 0 8px"><b>复测结论与原因：必须用旁证核验 steal=0，因宿主机可通过关闭 kvm_steal_time 记账或用 cgroup CPU quota 限流使 steal 恒显 0。</b>复测窗口为 09:46–10:03 CST（紧邻主轮 08:13–08:41）。</p>
+<p style="margin:2px 0 8px"><b>为什么要复测：</b>steal 是宿主机通过 kvm_steal_time「自愿上报」的数据，客户机只能信它。宿主机若不开 steal 记账、或用 cgroup CPU quota 限流（被限流的线程已摘出运行队列，往往不计入 steal），steal 可以恒为 0 而限制真实存在。因此「steal=0」本身不能自证清白，必须用不依赖宿主机上报的旁证复核。复测时段 09:46–10:03 CST，与主轮（08:13–08:41）相邻但不同窗。</p>
 <ul>
 <li><b>虚拟化类型（前提核查）</b>：两台 <span class="n">systemd-detect-virt</span> 实测均为 <b>kvm</b>（全虚拟化，非 LXC/OpenVZ 容器）——steal 记账机制存在、上报通道可信度成立；若是容器类（/proc/stat 可被改写），以下读数直接作废。</li>
 <li><b>间隙检测（查 cgroup throttle 指纹）</b>：紧循环 + perf_counter、阈值 2 ms、nice -n 10、每台 3 轮 × 30 s。throttle 的指纹是「每约 100 ms 周期出现一段几十 ms 的停顿」；两台均<b>未见此指纹</b>：<br>
