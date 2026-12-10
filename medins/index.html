@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中国医保核心问题</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f6f3;
+  --card: #ffffff;
+  --sum-bg: #fdf6ec;
+  --tx: #181c24;
+  --mut: #525a66;
+  --line: #dfddd4;
+  --m: #1d5bd6;
+  --f: #cf206c;
+  --acc: #b45309;
+  --g: #8c95a4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121419;
+    --card: #1b1f27;
+    --sum-bg: #251f15;
+    --tx: #eceff5;
+    --mut: #9ba4b4;
+    --line: #2e3440;
+    --m: #60a5fa;
+    --f: #f472b6;
+    --acc: #f59e0b;
+    --g: #6b7280;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.68;
+  overflow-wrap: break-word;
+}
+main { max-width: 840px; margin: 0 auto; padding: 24px 16px 56px; }
+h1 { font-size: clamp(1.38rem, 4.8vw, 1.75rem); line-height: 1.3; margin: 0 0 8px; font-weight: 800; }
+h2 { font-size: 1.2rem; line-height: 1.38; margin: 30px 0 10px; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; line-height: 1.45; margin: 20px 0 6px; font-weight: 700; }
+p, li { font-size: 15.5px; line-height: 1.68; }
+p { margin: 10px 0; }
+ul, ol { padding-left: 20px; margin: 10px 0; }
+li { margin: 6px 0; }
+.lead { color: var(--mut); font-size: 15.5px; line-height: 1.68; margin: 0 0 14px; }
+small { color: var(--mut); font-size: 15px; line-height: 1.65; display: inline-block; }
+.nw { white-space: nowrap; }
+
+.sum-card {
+  background: var(--sum-bg);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--acc);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 18px;
+}
+.sum-title { font-size: 15px; font-weight: 800; color: var(--acc); margin-bottom: 8px; letter-spacing: 0.02em; }
+.sum-item { font-size: 15.5px; line-height: 1.65; font-weight: 600; padding: 3px 0 3px 16px; position: relative; }
+.sum-item::before { content: "•"; position: absolute; left: 2px; color: var(--acc); font-weight: 900; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 14px 0; overflow-x: auto; }
+svg { width: 100%; max-width: 100%; height: auto; display: block; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.grid.v { stroke-dasharray: 3 4; }
+.axis { stroke: var(--mut); stroke-width: 2; }
+.line { fill: none; stroke-width: 2.5; }
+.line.m { stroke: var(--m); }
+.line.f { stroke: var(--f); }
+.dot.m { fill: var(--m); }
+.dot.f { fill: var(--f); }
+.bar.m { fill: var(--m); opacity: .8; }
+.bar.m.dim { opacity: .35; }
+.bar.f { fill: var(--f); opacity: .75; }
+.bar.a { fill: var(--acc); opacity: .8; }
+.bar.g { fill: var(--g); opacity: .65; }
+.cross { stroke: var(--acc); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.band.a { fill: var(--acc); opacity: .25; }
+.band.b { fill: var(--m); opacity: .12; }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.box.focal { stroke: var(--acc); stroke-width: 2; }
+.arr { stroke: var(--mut); stroke-width: 1.6; fill: none; }
+text { font-size: 12px; fill: var(--mut); }
+.val { fill: var(--tx); font-weight: 600; }
+.val.m { fill: var(--m); font-weight: 600; }
+.val.f { fill: var(--f); font-weight: 600; }
+.ttl { fill: var(--tx); font-size: 13px; font-weight: 700; }
+.note { fill: var(--acc); font-weight: 600; }
+.bt { fill: var(--tx); font-size: 14px; font-weight: 700; }
+.bs { fill: var(--mut); font-size: 12.5px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+th { font-weight: 700; background: rgba(127,127,127,0.05); }
+@media (max-width: 600px) {
+  main > table { display: block; overflow-x: auto; max-width: 100%; }
+}
+
+.judge {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--acc);
+  padding: 12px 16px;
+  background: var(--sum-bg);
+  border-radius: 0 12px 12px 0;
+  margin: 16px 0;
+  font-size: 15.5px;
+  line-height: 1.68;
+}
+.badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin: 0 4px; white-space: nowrap; }
+.badge.hard { background: #e0e7ff; color: #3730a3; }
+.badge.choice { background: #fef3c7; color: #92400e; }
+@media (prefers-color-scheme: dark) {
+  .badge.hard { background: #312e81; color: #c7d2fe; }
+  .badge.choice { background: #451a03; color: #fcd34d; }
+}
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+@media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+.col { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); }
+.col.blue { background: #eff6ff; }
+.col.amber { background: #fffbeb; }
+@media (prefers-color-scheme: dark) {
+  .col.blue { background: #172554; }
+  .col.amber { background: #3b2306; }
+}
+details { margin-top: 16px; color: var(--mut); font-size: 15px; line-height: 1.65; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px 10px; }
+summary { min-height: 44px; min-width: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--tx); font-size: 15px; }
+button, a[href], select, input { min-height: 44px; min-width: 44px; }
+</style></head><body><main>
+<h1>中国医保核心问题：保基金，还是保家庭</h1>
+<p class="lead">核心结论：中国医保虽强制筹资不低（职工总缴费占工资 <span class="nw">8%–10%</span>），但只设「基金报销封顶」、未设「家庭自付上限」，目录外自费成击穿储蓄主通道；这是目标排序与激励错配的治理选择。</p>
+<div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">职工与居民人均筹资差<span class="nw">5–7倍</span>，居民近<span class="nw">10亿人</span>最弱。</div>
+  <div class="sum-item">现行仅保基金封顶而缺家庭自付硬上限，目录外易致贫。</div>
+  <div class="sum-item">集采砍价<span class="nw">70%–90%</span>但医院补贴低，成本向院外转嫁。</div>
+</div>
+
+
+<h2>1. 双轨制：先看清基本盘</h2>
+<div class="card"><svg viewBox="0 0 720 290" role="img" aria-label="双轨筹资对比"><line x1="70.0" y1="36" x2="70.0" y2="242" class="grid v"/><text x="70.0" y="262" text-anchor="middle" class="ax">0元</text><line x1="250.0" y1="36" x2="250.0" y2="242" class="grid v"/><text x="250.0" y="262" text-anchor="middle" class="ax">2000元</text><line x1="430.0" y1="36" x2="430.0" y2="242" class="grid v"/><text x="430.0" y="262" text-anchor="middle" class="ax">4000元</text><line x1="610.0" y1="36" x2="610.0" y2="242" class="grid v"/><text x="610.0" y="262" text-anchor="middle" class="ax">6000元</text><text x="70" y="56" class="val">职工医保 人均年筹资 5,000–7,000+ 元（单位+个人，工资 8%–10%）</text><rect x="70.0" y="66" width="450.0" height="26" class="bar m"/><rect x="520.0" y="66" width="180.0" height="26" class="bar m dim"/><text x="70" y="136" class="val">城乡居民医保 人均年筹资约 1,000 元出头（覆盖近10亿人）</text><rect x="70.0" y="146" width="59.4" height="26" class="bar f"/><rect x="129.4" y="146" width="36.0" height="26" class="bar a"/><text x="70.0" y="190" class="val">财政补贴约2/3 · 个人约400</text><text x="70" y="20" class="ttl">双轨制：同一国家，两张网的人均筹资差 5–7 倍</text></svg></div>
+<p><b>结论：城乡双轨筹资悬殊是最大结构基本盘，只看职工医保会漏掉主病灶。</b>职工人均年筹资 <span class="nw">5,000–7,000+ 元</span>，而覆盖近 <span class="nw">10 亿人</span>、老龄化最重的居民医保仅约 <span class="nw">1,000 元</span>出头。</p>
+<div class="card"><svg viewBox="0 0 720 240" role="img" aria-label="居民医保死亡螺旋">
+<text x="10" y="24" class="ttl">居民医保的逆向选择螺旋</text>
+<rect x="10" y="90" width="150" height="56" rx="12" class="box"/><text x="85" y="122" text-anchor="middle" class="bt">个人缴费连年涨</text>
+<path d="M168 118 L192 118" class="arr"/><path d="M186 112 L194 118 L186 124" class="arr"/>
+<rect x="200" y="90" width="150" height="56" rx="12" class="box"/><text x="275" y="122" text-anchor="middle" class="bt">健康年轻人断缴</text>
+<path d="M358 118 L382 118" class="arr"/><path d="M376 112 L384 118 L376 124" class="arr"/>
+<rect x="390" y="90" width="150" height="56" rx="12" class="box"/><text x="465" y="122" text-anchor="middle" class="bt">池中只剩高风险老人</text>
+<path d="M548 118 L572 118" class="arr"/><path d="M566 112 L574 118 L566 124" class="arr"/>
+<rect x="580" y="90" width="130" height="56" rx="12" class="box focal"/><text x="645" y="122" text-anchor="middle" class="bt">基金更紧张</text>
+<path d="M645 146 L645 190 L85 190 L85 152" class="arr"/><text x="360" y="210" text-anchor="middle" class="bs">→ 只能再涨缴费，螺旋加速</text></svg></div>
+<p><b>结论：居民医保正陷入逆向选择螺旋，仅靠调整小额报销无解。</b>盘子小倒逼连年涨缴费，推走健康年轻人、留下高风险老人，根源在二元身份绑定与财政转移支付不足。</p>
+
+<h2>2. 核心机制病灶</h2>
+<div class="card"><svg viewBox="0 0 720 270" role="img" aria-label="两种封顶线对比"><text x="150" y="42" text-anchor="middle" class="val f">现行：基金封顶</text><rect x="80" y="56" width="140" height="70" class="bar f"/><text x="150" y="96" text-anchor="middle" class="val">医保最多报 X</text><rect x="80" y="131" width="140" height="90" class="bar g"/><text x="150" y="181" text-anchor="middle" class="val">超出全自费</text><text x="150" y="254" text-anchor="middle" class="note">家庭自付无上限</text><text x="470" y="42" text-anchor="middle" class="val m">缺位：家庭自付封顶</text><rect x="400" y="56" width="140" height="90" class="bar g"/><text x="470" y="106" text-anchor="middle" class="val">家庭最多掏 Y</text><rect x="400" y="151" width="140" height="70" class="bar m"/><text x="470" y="191" text-anchor="middle" class="val">超出由基金兜底</text><text x="470" y="254" text-anchor="middle" class="note">德国：收入2%（慢病1%）</text><text x="60" y="20" class="ttl">两种「封顶」：保基金，还是保家庭</text></svg></div>
+<ul>
+<li><b>先致贫，再救助</b>：三重保障的救助只定向已识别的低保、特困、返贫群体；普通家庭须先被医疗消耗拖到贫困线附近才获高强度托底。</li>
+<li><b>目录切割</b>：宣传的高报销比例只算「政策范围内费用」；临床必需的药、耗材、新技术在目录外全额转嫁家庭。国谈、双通道证明准入是行政遴选与预算决策，不是天然边界。</li>
+<li><b>目标过载</b>：全员强制参保又持续覆盖高频小额就医，统筹流量被海量中小支出摊薄，挤压极端风险兜底空间——是顶层排序选择，不是技术不能单独做大灾兜底。</li>
+<li><b>个账沉淀与统筹碎片化</b>：个人账户资金锁定买药、削弱共济池；市级统筹下地方缺乏把结余向上集中、跨区共担的激励，是财权与风险分担的错配。</li>
+</ul>
+
+<h2>3. 供给侧真相：不是没管，是管出逆向转嫁</h2>
+<ul>
+<li><b>供给侧控费已极严厉</b>：<span class="nw">2018 年</span>医保局成立后推进集采（药耗降价 <span class="nw">70%–90%</span>）与 DRG/DIP，「控费不足」已不符合事实。</li>
+<li><b>医院财政缺位诱发成本向院外转嫁</b>：公立医院直接财政投入常仅约一成且劳务定价偏低；目录内利润被封死后，压力转为院外购药、分解住院与推诿重症，把基金风险转嫁给患者自费。</li>
+</ul>
+
+<h2>4. 德国参照的三个硬前提</h2>
+<ul>
+<li><b>高缴费率与高基数</b>：德国法定医保费率 16% 以上（14.6% + 附加费），建在高人均 GDP 上；中国未富先老，存量腾挪有天花板。</li>
+<li><b>分级诊疗守门人</b>：德国须经全科分诊；中国基层信任低、无强制转诊，三甲虹吸常见病与重复检查。没有分级诊疗，加钱或设封顶会被过度医疗吸干。</li>
+<li><b>独立评估切割</b>：目录内外由 IQWiG 等独立机构按成本效果裁定；预算在任何公共医保都是刚性硬约束（英国 NICE、德国 G-BA 都用 QALY 卡阈值），问题在钱怎么花、决策是否透明。</li>
+<li>收入核验的现实摩擦：非正规就业、现金与灰色收入、个税未实行家庭综合申报——按户收入封顶易精准收割诚实工薪族。这是行政摩擦成本，不是简单的「怕漏洞」。</li>
+</ul>
+
+<h2>5. 更务实的封顶路径</h2>
+<ol>
+<li><b>绝对额封顶先行</b>：目录内合规支出超当地社平工资约 50% 后个人自付降至 0%–5%，不查每户灰色收入，行政成本低，先拦住合规大病倾家荡产。</li>
+<li><b>国家级大病特药统筹池</b>：明确生存获益的创新药、罕见病药全国统筹，避免「目录内封顶了、救命药全在目录外」的空转。</li>
+<li><b>考核换标尺</b>：把「家庭医疗负担占可支配收入比例」纳入核心考核，而非只看基金结余与控费。</li>
+<li><b>存量再分配</b>：深化门诊共济、盘活个账；推进更高层级统筹与跨区域风险再分配。</li>
+<li><b>治理补位</b>：社保是参保人出资的信托基金，目录与规则变更应有独立精算公开与法定听证，弥合出资权与决策权的分离。</li>
+</ol>
+<div class="judge"><b>一句话结论</b>：缺位是治理选择，不是必然——但补位必须正视双轨筹资、医院财政缺位与收入核验摩擦三笔硬账，否则封顶只会空转。</div>
+
+<h2>附：原分析的评分与硬伤</h2>
+<div class="card"><svg viewBox="0 0 720 270" role="img" aria-label="分析评分"><line x1="210.0" y1="36" x2="210.0" y2="240" class="grid v"/><text x="210.0" y="258" text-anchor="middle" class="ax">0</text><line x1="425.0" y1="36" x2="425.0" y2="240" class="grid v"/><text x="425.0" y="258" text-anchor="middle" class="ax">5</text><line x1="640.0" y1="36" x2="640.0" y2="240" class="grid v"/><text x="640.0" y="258" text-anchor="middle" class="ax">10</text><text x="200" y="69" text-anchor="end" class="val">指令遵循与逻辑自洽</text><rect x="210.0" y="52" width="387.0" height="22" rx="4" class="bar m"/><text x="605.0" y="69" class="val">9.0</text><text x="200" y="117" text-anchor="end" class="val">制度洞察与锐度</text><rect x="210.0" y="100" width="344.0" height="22" rx="4" class="bar m"/><text x="562.0" y="117" class="val">8.0</text><text x="200" y="165" text-anchor="end" class="val">事实准确度与时效性</text><rect x="210.0" y="148" width="236.5" height="22" rx="4" class="bar a"/><text x="454.5" y="165" class="val">5.5</text><text x="200" y="213" text-anchor="end" class="val">经济学与现实严谨度</text><rect x="210.0" y="196" width="258.0" height="22" rx="4" class="bar a"/><text x="476.0" y="213" class="val">6.0</text><text x="210" y="20" class="ttl">原分析综合 74/100：框架锐利，事实颗粒度偏粗</text></svg></div>
+<ul>
+<li>做对的：拆穿「基金封顶≠家庭封顶」、「先致贫再救助」、政策范围内口径掩盖目录外黑洞；把小额偏好定性为集体行动困境。</li>
+<li>硬伤：漏掉近 10 亿人的居民医保；供给侧判断与 2018 年后现实相反；高估收入核验数据底座；「预算次于临床必需」违背卫生经济学常识。</li>
+</ul>
+<p><small>来源：用户提供的医保核心问题梳理及其 74 分评审补充；筹资数值为文中口径（职工 5,000–7,000+ 元、居民约 1,000 元出头）。</small></p>
+</main></body></html>
