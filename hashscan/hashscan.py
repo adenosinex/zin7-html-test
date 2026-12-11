@@ -190,6 +190,7 @@ def _save_config(cfg):
 # 都一致（文件没动过），只读文件头算 hash 本来就快，但 2763 个文件重读一遍
 # 仍要不少时间；缓存命中后只做 stat，不读文件内容。缓存与 token 同目录。
 CACHE_FILE = os.path.join(os.path.dirname(TOKEN_FILE), "cache.json")
+UPLOAD_STATE_FILE = os.path.join(os.path.dirname(TOKEN_FILE), "upload_state.json")
 
 
 def _load_cache():
@@ -215,6 +216,40 @@ def _save_cache(cache):
         return True
     except OSError:
         return False
+
+
+def _save_upload_state(state):
+    """断点续传状态：上传开始前落盘（项目、根目录、待传新增/搬移条目、
+    已传计数），每批成功后更新；失败不再等用户按 Enter 才继续——本轮
+    内自动重试，实在传不完也只退出，下次重跑直接续传剩余批次，
+    不再重新扫描。原子写，与 _save_cache 同款。"""
+    try:
+        os.makedirs(os.path.dirname(UPLOAD_STATE_FILE), exist_ok=True)
+        tmp = UPLOAD_STATE_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(state, f, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, UPLOAD_STATE_FILE)
+        return True
+    except OSError:
+        return False
+
+
+def _load_upload_state():
+    try:
+        with open(UPLOAD_STATE_FILE, "r", encoding="utf-8") as f:
+            s = json.load(f)
+            return s if isinstance(s, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def _clear_upload_state():
+    try:
+        os.remove(UPLOAD_STATE_FILE)
+    except OSError:
+        pass
 
 
 def _ensure_head_mb(cfg):
@@ -797,8 +832,17 @@ def _check_existing(proj_id, hashes):
     summary = {}
     batches = [hashes[i:i + 2000] for i in range(0, len(hashes), 2000)] or [[]]
     for i, batch in enumerate(batches, 1):
-        resp, rc = _api("PATCH", "/records/hash_projects/" + proj_id,
-                        body={"check_hashes": batch})
+        resp, rc = None, 1
+        for attempt in range(1, 11):
+            resp, rc = _api("PATCH", "/records/hash_projects/" + proj_id,
+                            body={"check_hashes": batch})
+            if rc == 0 and isinstance(resp, dict):
+                break
+            if attempt < 10:
+                _wait = min(2 * attempt, 20)
+                print("服务端比对第 %d/%d 批失败，%d 秒后自动重试（第 %d 次）…"
+                      % (i, len(batches), _wait, attempt))
+                time.sleep(_wait)
         if rc != 0 or not isinstance(resp, dict):
             return None, None, 1
         existing.update(resp.get("existing") or {})
@@ -809,11 +853,13 @@ def _check_existing(proj_id, hashes):
     return existing, summary, 0
 
 
-def _upload_new_entries(proj_id, new_entries):
+def _upload_new_entries(proj_id, new_entries, state=None, state_key="new"):
     """分批上传新增 hash：每批至多 2000 条且载荷约 2MB 以内（服务端单请求
     上限 10MB，整批 35576 条曾超限 413 并被面板掩盖成 502）。
-    每批失败重试 3 次；已成功批次服务端按 hash 去重，重跑时已入库的不再
-    出现在新增清单里，只续传剩余批次。返回 (rc, 最后响应, 已成功条数)。"""
+    每批失败自动重试最多 30 次（退避 2s→30s，约 11 分钟），不用等用户
+    按 Enter 才继续；每批成功后把进度写进断点续传状态，进程被杀/退出后
+    重跑直接续传剩余批次，不再重新扫描。state 里 sent_<key> 是之前已传
+    条数（按同一清单顺序）。返回 (rc, 最后响应, 本轮新传条数)。"""
     batches = []
     cur, cur_bytes = [], 0
     for e in new_entries:
@@ -823,26 +869,38 @@ def _upload_new_entries(proj_id, new_entries):
         cur.append(e); cur_bytes += n
     if cur:
         batches.append(cur)
-    sent = 0
+    base = int((state or {}).get("sent_" + state_key) or 0) if state else 0
+    offset = 0
+    done = 0
     resp = None
     for i, batch in enumerate(batches, 1):
+        if offset + len(batch) <= base:
+            offset += len(batch)
+            continue
         ok = False
-        for attempt in range(1, 4):
+        for attempt in range(1, 31):
             resp, rc = _api("PATCH", "/records/hash_projects/" + proj_id,
                             body={"add_hashes": batch,
                                   "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
             if rc == 0:
                 ok = True
                 break
-            if attempt < 3:
-                print("上传第 %d/%d 批失败，%d 秒后重试（第 %d 次）…" % (i, len(batches), attempt * 2, attempt + 1))
-                time.sleep(attempt * 2)
+            wait = min(2 * attempt, 30)
+            print("上传第 %d/%d 批失败，%d 秒后自动重试（第 %d/30 次，不用等你按 Enter）…"
+                  % (i, len(batches), wait, attempt))
+            time.sleep(wait)
         if not ok:
-            print("上传中断：第 %d/%d 批失败，已成功 %d/%d 条。" % (i, len(batches), sent, len(new_entries)))
-            return 1, resp, sent
-        sent += len(batch)
-        print("上传进度：第 %d/%d 批完成（累计 %d/%d 条）" % (i, len(batches), sent, len(new_entries)))
-    return 0, resp, sent
+            print("上传中断：第 %d/%d 批失败，已成功 %d/%d 条。续传状态已保存，"
+                  "重跑同一目录同一项目将直接续传，不再重新扫描。"
+                  % (i, len(batches), base + done, len(new_entries)))
+            return 1, resp, done
+        offset += len(batch)
+        done += len(batch)
+        if state is not None:
+            state["sent_" + state_key] = base + done
+            _save_upload_state(state)
+        print("上传进度：第 %d/%d 批完成（累计 %d/%d 条）" % (i, len(batches), base + done, len(new_entries)))
+    return 0, resp, done
 
 
 def _cmd_scan(args):
@@ -973,6 +1031,30 @@ def _cmd_scan(args):
         if _rc != 0:
             return _rc
         proj_summary = _summary or {}
+        # 断点续传：上次上传中断留下的状态（同项目同根目录）直接续传剩余
+        # 批次，不再重新扫描/比对。
+        _ust = _load_upload_state()
+        if _ust and _ust.get("proj_id") == proj["id"] and \
+                os.path.abspath(_ust.get("root") or "") == root:
+            _rem_rep = (_ust.get("repath_entries") or [])[int(_ust.get("sent_repath") or 0):]
+            _rem_new = (_ust.get("new_entries") or [])[int(_ust.get("sent_new") or 0):]
+            if _rem_rep or _rem_new:
+                print("发现未完成的上传：%d 条路径更新、%d 条新增待续传，跳过重新扫描，直接续传…"
+                      % (len(_rem_rep), len(_rem_new)))
+                if _rem_rep:
+                    _rrc, _, _ = _upload_new_entries(proj["id"], _ust.get("repath_entries") or [],
+                                                       state=_ust, state_key="repath")
+                    if _rrc != 0:
+                        return _rrc
+                if _rem_new:
+                    _rrc, _rresp, _ = _upload_new_entries(proj["id"], _ust.get("new_entries") or [],
+                                                           state=_ust, state_key="new")
+                    if _rrc != 0:
+                        return _rrc
+                _clear_upload_state()
+                print("续传完成：项目 %s 已补齐。" % project)
+                return 0
+            _clear_upload_state()
 
     # 头部大小一致性提醒：不同头部大小算出的 hash 不可比
     if offline_data is not None:
@@ -1159,11 +1241,19 @@ def _cmd_scan(args):
         e.pop("_zip_path", None)
         e.pop("_member", None)
     # 搬移的文件：只更新库里的路径，不算新增、不算重复
+    # 上传前先把待传清单落盘为断点续传状态：失败自动重试，实在中断重跑直接续传。
+    _ustate = None
+    if offline_data is None and (repath or new_entries):
+        _ustate = {"project": project, "proj_id": proj["id"], "root": root,
+                   "new_entries": new_entries, "repath_entries": repath,
+                   "sent_new": 0, "sent_repath": 0}
+        _save_upload_state(_ustate)
     if repath and offline_data is None:
         print("已搬移 %d 个文件（旧路径已不存在，只更新库里的路径，不算重复）…" % len(repath))
-        rc, _resp, _sent = _upload_new_entries(proj["id"], repath)
+        rc, _resp, _sent = _upload_new_entries(proj["id"], repath,
+                                                state=_ustate, state_key="repath")
         if rc != 0:
-            print("警告：路径更新上传失败，下次重扫会再次认出搬移并重试，不影响本次去重结果。")
+            print("警告：路径更新上传失败，续传状态已保存，重跑将直接续传，不影响本次去重结果。")
     if offline_data is not None:
         if new_entries:
             out_path = _write_new_entries(project, new_entries)
@@ -1173,11 +1263,13 @@ def _cmd_scan(args):
             print("离线模式：没有新 hash，不生成文件。")
     elif new_entries:
         print("新增 %d 条，分批上传中…" % len(new_entries))
-        rc, resp, _sent = _upload_new_entries(proj["id"], new_entries)
+        rc, resp, _sent = _upload_new_entries(proj["id"], new_entries,
+                                               state=_ustate, state_key="new")
         if rc != 0:
             print("扫描结果已在本地缓存（%s），不要删除 cache.json；"
-                  "重跑同一目录同一项目将命中缓存跳过重算，只续传未入库的批次。" % CACHE_FILE)
+                  "续传状态已保存，重跑同一目录同一项目将直接续传剩余批次，不再重新扫描。" % CACHE_FILE)
             return rc
+        _clear_upload_state()
         if isinstance(resp, dict):
             if resp.get("file_count") is not None:
                 merged_count = int(resp["file_count"])
