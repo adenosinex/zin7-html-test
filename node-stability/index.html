@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>节点稳定性 · Mac 实测</title>
+<style>
+:root{--ok:#15803d;--slow:#b45309;--bad:#b91c1c;--mut:#64748b;--bd:#e2e8f0;--bg:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:#0f172a}
+header{padding:18px 20px 10px;max-width:1060px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13px;line-height:1.6}
+main{max-width:1060px;margin:0 auto;padding:10px 20px 40px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 18px}
+.kpi{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:10px 14px;min-width:130px}
+.kpi b{font-size:20px;display:block}
+.kpi span{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.card h2{font-size:15px;margin:0 0 2px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.badge{font-size:12px;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap}
+.ok{background:var(--ok)}.slow{background:var(--slow)}.bad{background:var(--bad)}.na{background:var(--mut)}
+.meta{font-size:12px;color:var(--mut);line-height:1.7}
+.nums{display:flex;gap:16px;margin:8px 0;font-size:13px}
+.nums b{font-size:16px}
+.spark{display:flex;gap:2px;align-items:flex-end;height:34px;margin-top:6px}
+.spark i{flex:1;background:#bbf7d0;border-radius:1px;min-height:3px}
+.spark i.slow{background:#fde68a}.spark i.bad{background:#fecaca}.spark i.na{background:#e2e8f0}
+.events{font-size:12px;color:#334155;margin-top:8px;line-height:1.7;max-height:88px;overflow:auto}
+.events .down{color:var(--bad)}.events .up{color:var(--ok)}
+.err{font-size:12px;color:var(--bad);word-break:break-all}
+footer{max-width:1060px;margin:0 auto;padding:0 20px 30px;color:var(--mut);font-size:12px;line-height:1.7}
+@media(max-width:640px){.nums{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+  <h1>节点稳定性 <span style="font-size:13px;color:#64748b;font-weight:400">Mac 实测 · 重庆移动视角</span></h1>
+  <div class="sub" id="updated">加载中…</div>
+  <div class="sub">每 30 分钟快测一轮（延迟+小流量下载），每 2 小时全速测一轮；单节点串行测，状态 ok/slow/failed 由 Mac 测速节点判定。在线率按最近 24 小时计。</div>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>
+  数据来源：Mac 测速节点接口（cpl.zin7.de/speedtest-api），shoc 定时调用；结果存 shoc 节点稳定性库，可回看最近 40 次。延迟为 Mac 到节点 generate_204 往返；速度为经代理下载测速。REALITY 节点在 Mac 视角常因路径问题失败，不代表盒侧挂了（盒侧 generate_204 另行正常）。
+</footer>
+<script>
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function badge(st){if(st==="ok")return '<span class="badge ok">在线</span>';if(st==="slow")return '<span class="badge slow">缓慢</span>';if(st==="failed")return '<span class="badge bad">掉线</span>';return '<span class="badge na">未知</span>'}
+function events(h){
+  // 状态变迁：ok/slow -> failed 记掉线，failed -> ok/slow 记恢复
+  let out=[],prev=null;
+  for(const r of h){
+    const cur=(r.status==="ok"||r.status==="slow")?"up":"down";
+    if(prev&&cur!==prev){
+      out.push({ts:r.ts_cst,up:cur==="up"});
+    }
+    prev=cur;
+  }
+  return out.slice(-5).reverse();
+}
+async function load(){
+  const res=await fetch("data/summary.json?"+Date.now());
+  const d=await res.json();
+  document.getElementById("updated").textContent="更新于 "+d.updated_cst+"（每 60 秒自动刷新）";
+  const nodes=Object.entries(d.nodes);
+  const up=nodes.filter(([,v])=>v.last&&v.last.status==="ok").length;
+  const slow=nodes.filter(([,v])=>v.last&&v.last.status==="slow").length;
+  const down=nodes.filter(([,v])=>v.last&&v.last.status==="failed").length;
+  document.getElementById("kpis").innerHTML=
+    '<div class="kpi"><b>'+up+' / '+nodes.length+'</b><span>当前在线节点</span></div>'+
+    '<div class="kpi"><b>'+slow+'</b><span>缓慢</span></div>'+
+    '<div class="kpi"><b>'+down+'</b><span>掉线</span></div>';
+  document.getElementById("grid").innerHTML=nodes.map(([name,v])=>{
+    const last=v.last||{};
+    const up24=v.uptime_24h==null?"—":(v.uptime_24h*100).toFixed(1)+"%";
+    const ev=events(v.history||[]);
+    const spark=(v.history||[]).map(r=>{
+      const h=r.latency_ms?Math.min(34,Math.max(4,r.latency_ms/40)):4;
+      const cls=r.status==="ok"?"":r.status==="slow"?"slow":r.status==="failed"?"bad":"na";
+      return '<i class="'+cls+'" style="height:'+h+'px" title="'+esc(r.ts_cst+" "+r.status+" "+(r.latency_ms||"")+"ms")+'"></i>';
+    }).join("");
+    return '<div class="card"><h2>'+esc(name)+' '+badge(last.status)+'</h2>'+
+      '<div class="meta">最近一次 '+esc(last.ts_cst||"—")+' · '+esc(last.mode||"")+' 轮次'+(last.error?' · <span class="err">'+esc(last.error)+'</span>':'')+'</div>'+
+      '<div class="nums"><span>延迟中位 <b>'+(v.latency_med_ms==null?"—":v.latency_med_ms+" ms")+'</b></span>'+
+      '<span>速度中位 <b>'+(v.speed_med_mbps==null?"—":v.speed_med_mbps+" Mbps")+'</b></span>'+
+      '<span>24h 在线率 <b>'+up24+'</b></span></div>'+
+      '<div class="meta">24h 检查 '+v.checks_24h+' 次 · 累计 '+v.total+' 次</div>'+
+      '<div class="spark">'+spark+'</div>'+
+      '<div class="events">'+(ev.length?ev.map(e=>'<div class="'+(e.up?"up":"down")+'">'+(e.up?"▲ 恢复 ":"▼ 掉线 ")+esc(e.ts)+'</div>').join(""):'<div>最近 40 次内无掉线/恢复变迁</div>')+'</div>'+
+      '</div>';
+  }).join("");
+}
+load().catch(e=>{document.getElementById("updated").textContent="数据加载失败："+e});
+setInterval(load,60000);
+</script>
+</body>
+</html>
