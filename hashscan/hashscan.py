@@ -4,11 +4,16 @@ r"""hashscan - 文件 Hash 去重客户端：扫描本地文件、上传 hash，
 
 功能说明：
   扫描一个目录，对每个文件算 hash，上传到服务端的指定项目；同一个项目里 hash
-  已存在的文件就是重复文件。重复判断只看 hash，不看文件名。
+  已存在的文件就是重复文件。重复判断以 hash 为准，路径只作定位信息：
+  同一文件重复扫描（路径相同）不算重复，是“已入库”，不再列出、不再移动；
+  文件夹整体换盘符/改路径搬移后重扫（旧路径已不存在、相对路径相同）也不算
+  重复，只更新库里的路径；只有内容相同、路径不同的两个文件才算真重复。
   导入且取重：扫描上传的同时，把重复文件移到目标文件夹的子文件夹 duplicates。
   移动前先列出清单、让你输入 y 确认，确认后才移动。
-  自体去重：同一批扫描里如果有内容相同的文件，也算重复，只保留第一个，
-  其余的一起移到重复文件夹。
+  自体去重：同一批扫描里内容相同、路径不同的文件也算重复，只保留第一个，
+  其余的一起移到重复文件夹；同一文件在本批里出现两次（不算重复）。
+  扫描默认跳过任何名为 duplicates 的子文件夹（那是上次移走的重复文件，
+  再扫会自己和自己重复）。
 
   重复文件夹默认是目标文件夹的子文件夹 duplicates（可用 --dup-dir 改）。
   zip 支持：递归发现目录内全部 .zip，逐个遍历成员流式算 hash（不解压落盘），
@@ -256,6 +261,118 @@ NESTED_ZIP_MAX = 256 * 1024 * 1024
 def _is_zip(name):
     return name.lower().endswith(".zip")
 
+def _norm_path(p):
+    """路径归一化（只用于比较，不改记录原文）：分隔符统一为 /，大小写折叠，
+    去掉末尾斜杠。Windows 上同一文件的不同写法（大小写、/ 与 \\ 混用）归一后相等。"""
+    p = (p or "").replace("\\", "/")
+    p = os.path.normpath(p).replace("\\", "/")
+    if os.name == "nt":
+        p = p.lower()
+    else:
+        p = os.path.normcase(p)
+    return p.rstrip("/") or p
+
+
+def _canon_root(root):
+    """扫描根的规范形式：绝对路径 + 解析符号链接 + 归一化。同一文件夹用
+    不同写法（大小写、末尾斜杠）输入时仍认作同一个根。"""
+    try:
+        r = os.path.realpath(os.path.abspath(root))
+    except OSError:
+        r = os.path.abspath(root)
+    return _norm_path(r)
+
+
+def _scan_roots(cfg):
+    roots = cfg.get("scan_roots")
+    return roots if isinstance(roots, dict) else {}
+
+
+def _record_scan_root(cfg, project, root):
+    """记下这个项目已索引过的扫描根（只记根路径，不记文件清单），
+    下次重扫同一文件夹、或文件夹搬家后重扫时用来认出“老文件”。"""
+    roots = _scan_roots(cfg)
+    lst = roots.get(project)
+    if not isinstance(lst, list):
+        lst = []
+    canon = _canon_root(root)
+    if canon not in lst:
+        lst.append(canon)
+    roots[project] = lst
+    cfg["scan_roots"] = roots
+
+
+def _is_relocated(local_path, root, kind, zip_path, member, stored_path, old_roots,
+                  digest=None, cache_norm=None):
+    """判断本地文件是不是库里那条记录搬了家（换盘符/改路径）：
+    库里存的路径恰好就是某个旧根下的同一相对路径、且那个旧位置的文件
+    已不在（旧根没了，或旧文件被移走了）=> 同一文件搬了家，不是重复。
+    原文件还在（旧位置能找到），或同一内容还活在别的已索引位置，
+    => 两份都在，是真复制，不算搬移。"""
+    if not stored_path or not old_roots:
+        return False
+    if kind == "zip":
+        rel = os.path.relpath(zip_path, root)
+        suffix = "/" + (member or "")
+    else:
+        rel = os.path.relpath(local_path, root)
+        suffix = ""
+    matched_dead = False
+    for old in old_roots:
+        if _norm_path(old) == _canon_root(root):
+            continue
+        cand = os.path.join(old, rel) + suffix
+        if _norm_path(cand) == _norm_path(stored_path):
+            # 找到库里那条的旧位置：原文件还在不在？
+            if os.path.exists(os.path.join(old, rel)):
+                return False
+            matched_dead = True
+            continue
+        # 同一相对位置在别的已索引根下还活着吗？活着且内容相同 => 是复制
+        other_file = os.path.join(old, rel)
+        if os.path.exists(other_file):
+            if cache_norm is not None:
+                ent = cache_norm.get(_norm_path(other_file + suffix))
+                if ent and digest and ent.get("hash") == digest:
+                    return False
+                # 缓存里没有这条、或内容不同：不能断定是复制，继续看别的根
+            else:
+                return False
+    return matched_dead
+
+
+def _classify_vs_library(firsts, existing, root, old_roots, cache_norm=None):
+    """本批首次出现的条目逐个对照库里记录，分四类：
+    - 已入库：库里路径与本地路径归一后相同 => 同一文件重扫，不是重复
+    - 已搬移：库里路径是旧根下的同一相对路径、且旧位置的文件已不在 => 同一文件
+      换盘符/改路径搬了家，不是重复，只需更新库里的路径（原文件还在则不算搬移）
+    - 与库重复：内容相同、路径不同、又不是搬移 => 真重复
+    - 新增：库里没有
+    返回 (new_entries, dups_lib, already_count, repath_entries)；
+    repath_entries 是待更新路径的记录（带 update_path 标记）。"""
+    new_entries, dups_lib, repath = [], [], []
+    already = 0
+    for e in firsts:
+        h = e["hash"]
+        if h not in existing:
+            new_entries.append(e)
+            continue
+        stored_path = (existing[h] or {}).get("path", "")
+        kind = e.get("_kind", "file")
+        if _norm_path(e["path"]) == _norm_path(stored_path):
+            already += 1
+        elif _is_relocated(e["path"], root, kind, e.get("_zip_path"),
+                           e.get("_member"), stored_path, old_roots,
+                           digest=h, cache_norm=cache_norm):
+            already += 1
+            repath.append({"hash": h, "path": e["path"],
+                           "size": e.get("size"), "mtime": e.get("mtime"),
+                           "head_mb": e.get("head_mb"), "update_path": True})
+        else:
+            dups_lib.append((h, e["path"], stored_path, kind))
+    return new_entries, dups_lib, already, repath
+
+
 def _collect_files(root, dup_abs):
     """收集扫描项：普通文件 + 全部 .zip 的成员（递归发现 zip、遍历成员，不解压）。
     返回 (items, zip_errors)；item 为 dict：kind=file|zip，path 为记录路径
@@ -266,13 +383,19 @@ def _collect_files(root, dup_abs):
         return items, errors
     for dirpath, dirnames, filenames in os.walk(root):
         adir = os.path.abspath(dirpath)
-        if dup_abs and (adir == dup_abs or adir.startswith(dup_abs + os.sep)):
+        if dup_abs and (_norm_path(adir) == _norm_path(dup_abs)
+                        or _norm_path(adir).startswith(_norm_path(dup_abs) + "/")):
             dirnames[:] = []
             continue
         if dup_abs:
             for d in list(dirnames):
-                if os.path.abspath(os.path.join(dirpath, d)) == dup_abs:
+                if _norm_path(os.path.join(dirpath, d)) == _norm_path(dup_abs):
                     dirnames.remove(d)
+        # 上次移走的重复文件住在名为 duplicates 的子文件夹里：不管它在哪一层，
+        # 默认都不扫，否则下次扫描会把已移走的文件再报一遍重复（自己和自己重复）。
+        for d in list(dirnames):
+            if d.lower() == "duplicates":
+                dirnames.remove(d)
         dirnames.sort()
         for fn in sorted(filenames):
             fpath = os.path.join(dirpath, fn)
@@ -882,14 +1005,29 @@ def _cmd_scan(args):
     for disp, err in zip_errors:
         print("跳过（zip）：%s（%s）" % (disp, err))
     cache = _load_cache()
+    cache_norm = {_norm_path(k): v for k, v in cache.items()}
     cache_hits = 0
     cache_dirty = False
     scanned = 0
     dups_lib = []
     dups_self = []
     added = 0
+    already_seen = 0  # 同路径重扫 / 已搬移：已入库，不算重复
+    repath = []  # 搬移后待更新库里路径的记录
+    roots_by_project = _scan_roots(cfg)
+    old_roots = list(roots_by_project.get(project) or [])
+    canon_root = _canon_root(root)
+    if canon_root in old_roots:
+        print("该文件夹之前已在项目 %s 中索引过，本次为增量复核：已入库的文件不再报重复。" % project)
+    else:
+        for other_proj, other_roots in roots_by_project.items():
+            if other_proj != project and canon_root in (other_roots or []):
+                print("注意：该文件夹之前已在项目 %s 中索引过，现在对照项目 %s；"
+                      "同一内容在不同项目里会各存一份。" % (other_proj, project))
+                break
     skipped = len(zip_errors)
     merged = dict(stored)
+    batch_first = {}  # 本批里每个 hash 首次出现的本地路径（归一后比较用）
     firsts = []  # 本批首次出现的条目（在线模式扫完后送服务端比对）
     last_pct = -1
     ckpt_at = time.time()
@@ -931,14 +1069,40 @@ def _cmd_scan(args):
                 cache_dirty = True
                 ckpt_count += 1
             scanned += 1
-            if digest in merged:
-                entry = (digest, fpath, merged[digest].get("path", ""), item["kind"])
-                (dups_lib if digest in stored else dups_self).append(entry)
+            if digest in batch_first:
+                # 本批里已出现过：路径相同是同一文件出现两次，不算重复；
+                # 路径不同是本批内真重复。
+                if _norm_path(fpath) == _norm_path(batch_first[digest]):
+                    already_seen += 1
+                else:
+                    dups_self.append((digest, fpath, batch_first[digest],
+                                      item["kind"]))
+            elif digest in merged:
+                first_path = merged[digest].get("path", "")
+                if _norm_path(fpath) == _norm_path(first_path):
+                    # 与库里路径相同：同一文件重扫，已入库，不算重复
+                    already_seen += 1
+                elif digest in stored and _is_relocated(
+                        fpath, root, item["kind"], item.get("zip_path"),
+                        item.get("member"), first_path, old_roots,
+                        digest=digest, cache_norm=cache_norm):
+                    # 离线模式：库里那条就是本文件搬家前的记录
+                    already_seen += 1
+                    repath.append({"hash": digest, "path": fpath,
+                                   "size": size, "mtime": int(st.st_mtime),
+                                   "head_mb": head_mb, "update_path": True})
+                else:
+                    entry = (digest, fpath, first_path, item["kind"])
+                    (dups_lib if digest in stored else dups_self).append(entry)
+                batch_first[digest] = fpath
             else:
                 merged[digest] = {"hash": digest, "path": fpath, "size": size,
                                   "mtime": int(st.st_mtime), "head_mb": head_mb,
-                                  "_kind": item["kind"]}
+                                  "_kind": item["kind"],
+                                  "_zip_path": item.get("zip_path"),
+                                  "_member": item.get("member")}
                 firsts.append(merged[digest])
+                batch_first[digest] = fpath
                 added += 1
             if total:
                 pct = scanned * 100 // total
@@ -980,20 +1144,26 @@ def _cmd_scan(args):
         if rc != 0:
             print("服务端比对失败，扫描结果已在本地缓存，重跑将命中缓存只重试比对/上传。")
             return rc
-        new_entries = []
-        for e in firsts:
-            if e["hash"] in existing:
-                dups_lib.append((e["hash"], e["path"],
-                                 existing[e["hash"]].get("path", ""),
-                                 e.get("_kind", "file")))
-            else:
-                new_entries.append(e)
+        # 去重以 hash 为准、路径只作定位：同路径重扫与搬移都不算重复
+        new_entries, lib_dups, lib_already, repath_lib = _classify_vs_library(
+            firsts, existing, root, old_roots, cache_norm=cache_norm)
+        dups_lib.extend(lib_dups)
+        already_seen += lib_already
+        repath.extend(repath_lib)
         added = len(new_entries)
         merged_count = int(summary.get("file_count") or 0) + added
         merged_total = int(summary.get("total_size") or 0) + sum(
             int(v.get("size") or 0) for v in new_entries)
     for e in new_entries:
         e.pop("_kind", None)
+        e.pop("_zip_path", None)
+        e.pop("_member", None)
+    # 搬移的文件：只更新库里的路径，不算新增、不算重复
+    if repath and offline_data is None:
+        print("已搬移 %d 个文件（旧路径已不存在，只更新库里的路径，不算重复）…" % len(repath))
+        rc, _resp, _sent = _upload_new_entries(proj["id"], repath)
+        if rc != 0:
+            print("警告：路径更新上传失败，下次重扫会再次认出搬移并重试，不影响本次去重结果。")
     if offline_data is not None:
         if new_entries:
             out_path = _write_new_entries(project, new_entries)
@@ -1016,9 +1186,13 @@ def _cmd_scan(args):
 
     dups = dups_lib + dups_self
     print("扫描完成：%s（头部 %s MB）" % (root, head_mb))
-    print("  本次扫描：%d 个文件，新增 %d 个，与库重复 %d 个，本批内重复 %d 个%s" % (
-        scanned, added, len(dups_lib), len(dups_self),
+    print("  本次扫描：%d 个文件，新增 %d 个，与库重复 %d 个，本批内重复 %d 个，"
+          "已入库 %d 个（同路径重扫/已搬移，不算重复）%s" % (
+        scanned, added, len(dups_lib), len(dups_self), already_seen,
         ("，跳过 %d 个" % skipped) if skipped else ""))
+    if repath and offline_data is not None:
+        print("  其中 %d 个是搬移文件：离线模式下路径更新不进 -new- 文件，"
+              "下次重新下载数据集后才刷新。" % len(repath))
     print("  项目 %s 现有：%d 个文件，共 %s" % (
         project, merged_count, _fmt_size(merged_total)))
     if dups_lib:
@@ -1062,6 +1236,7 @@ def _cmd_scan(args):
                 print("移动失败：%s (%s)" % (local, e))
                 failed += 1
         print("移动完成：%d 个已移入 %s，失败 %d 个。" % (moved, dup_abs, failed))
+    _record_scan_root(cfg, project, root)
     cfg["last_project"] = project
     _save_config(cfg)
     return 0
