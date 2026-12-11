@@ -685,6 +685,8 @@ function renderSheet() {
   const _n = $("#sh-note"); if (_n) st.note = _n.value;
   const _q = $("#sh-qnum"); if (_q && _q.value !== "") { const _qv = parseFloat(_q.value); if (!isNaN(_qv)) st.value = { type: "measure", v: _qv, unit: "" }; }
   const _m = $("#sh-num"); if (_m && _m.value !== "") { const _mv = parseFloat(_m.value); if (!isNaN(_mv)) st.value = { type: "measure", v: _mv, unit: ((VALUE_CONF[st.category] || {}).unit || "") }; }
+  const _ci = $("#sh-custom-item"); if (_ci) st._draftItem = _ci.value;
+  const _ct = $("#sh-custom-tag"); if (_ct) st._draftTag = _ct.value;
   const catChips = CAT_ORDER.map(c =>
     '<button class="chip' + (st.category === c ? " on" : "") + '" data-act="cat" data-v="' + c + '">' +
     esc(catLabel(c)) + "</button>").join("");
@@ -732,10 +734,12 @@ function renderSheet() {
   const noteLabel = st.category === "note" ? "备注" : (conf.kind === "none" ? "自由备注（这类记录只写一句话）" : "备注（可选）");
   const tagsBlock = st.category === "note" ? "" :
     '<div class="steplabel">标签（可多选）</div><div class="chips">' + tagChips + "</div>" +
-    '<div class="row2" style="margin-top:8px"><input type="text" id="sh-custom-tag" placeholder="或自建标签"><button class="btn ghost" data-act="custom-tag">添加</button></div>';
+    '<div class="row2" style="margin-top:8px"><input type="text" id="sh-custom-tag" placeholder="或自建标签" value="' + esc(st._draftTag || "") + '"><button class="btn ghost" data-act="custom-tag">添加</button></div>';
+  const customItemChip = (!NO_ITEM[st.category] && st.item && items.indexOf(st.item) < 0) ?
+    '<button class="chip on" data-act="item" data-v="' + esc(st.item) + '">' + esc(itemLabel(st.category, st.item)) + "</button>" : "";
   const itemBlock = NO_ITEM[st.category] ? "" :
-    '<div class="steplabel">项目</div><div class="chips">' + itemChips + "</div>" +
-    '<div class="row2" style="margin-top:8px"><input type="text" id="sh-custom-item" placeholder="或自建项目名"><button class="btn ghost" data-act="custom-item">使用</button></div>';
+    '<div class="steplabel">项目</div><div class="chips">' + itemChips + customItemChip + "</div>" +
+    '<div class="row2" style="margin-top:8px"><input type="text" id="sh-custom-item" placeholder="或自建项目名" value="' + esc(st._draftItem || "") + '"><button class="btn ghost" data-act="custom-item">使用</button></div>';
   const when = new Date((st.recTs || Date.now() / 1000) * 1000);
   const local = st.date + "T" + (st.timeStr || pad(new Date().getHours()) + ":" + pad(new Date().getMinutes()));
   el.innerHTML =
@@ -756,16 +760,26 @@ function renderSheet() {
 async function sheetAction(act, v) {
   const st = sheetState; if (!st) return;
   if (act === "close") { closeSheet(); return; }
-  if (act === "cat") { st.category = v; if (!PRESETS[v].includes(st.item)) st.item = sortedItems(v)[0] || ""; st.value = null; st.tags = []; renderSheet(); return; }
+  if (act === "cat") {
+    st.category = v;
+    if (!((PRESETS[v] || []).includes(st.item))) st.item = (st.customByCat && st.customByCat[v]) || sortedItems(v)[0] || "";
+    st.value = null; st.tags = []; renderSheet(); return;
+  }
   if (act === "item") { st.item = v; renderSheet(); return; }
   if (act === "custom-tag") {
     const t = $("#sh-custom-tag").value.trim();
     if (t && !st.tags.includes(t)) st.tags.push(t);
+    $("#sh-custom-tag").value = ""; st._draftTag = "";
     renderSheet(); return;
   }
   if (act === "custom-item") {
     const t = $("#sh-custom-item").value.trim();
-    if (t) { st.item = t; renderSheet(); }
+    if (t) {
+      st.item = t; st._draftItem = ""; $("#sh-custom-item").value = "";
+      st.customByCat = st.customByCat || {}; st.customByCat[st.category] = t;
+      try { await upsertPreset(st.category, t); } catch (e) {}
+      renderSheet();
+    }
     return;
   }
   if (act === "qnum") {
