@@ -42,10 +42,16 @@ footer{max-width:1060px;margin:0 auto;padding:0 20px 30px;color:var(--mut);font-
 </header>
 <main>
   <div class="kpis" id="kpis"></div>
+  <div class="card" style="margin-bottom:12px">
+    <h2 style="font-size:15px;margin:0 0 6px">端口级探测 <span style="font-size:12px;color:#64748b;font-weight:400">hwd 视角 · 每轮收尾测一次</span></h2>
+    <div class="sub" id="port-updated">端口数据加载中…</div>
+    <div id="port-table" style="font-size:13px;line-height:1.9;overflow-x:auto"></div>
+    <div class="sub">TCP open=端口活着、closed=端口已拒收（服务已死）、filtered=超时无法区分；UDP open=收到响应、closed=ICMP 端口不可达、open|filtered=无响应无法区分（Hy2 这类 UDP 服务不回包时只能得到该结论）。v6 节点 hwd 无路由，测同盒 v4 同端口代测（同一进程双栈监听）。</div>
+  </div>
   <div class="grid" id="grid"></div>
 </main>
 <footer>
-  数据来源：Mac 测速节点接口（cpl.zin7.de/speedtest-api），shoc 定时调用；结果存 shoc 节点稳定性库，可回看最近 40 次。延迟为 Mac 到节点 generate_204 往返；速度为经代理下载测速。REALITY 节点在 Mac 视角常因路径问题失败，不代表盒侧挂了（盒侧 generate_204 另行正常）。
+  数据来源：Mac 测速节点接口（cpl.zin7.de/speedtest-api），shoc 定时调用；结果存 shoc 节点稳定性库，可回看最近 40 次。延迟为 Mac 到节点 generate_204 往返；速度为经代理下载测速。REALITY 节点在 Mac 视角常因路径问题失败，不代表盒侧挂了（盒侧 generate_204 另行正常）。端口级探测走 hwd hw-ping（TCP 48443/443、UDP 50211/443），Mac 不通时端口 closed 即判彻底掉线、open 即判只是 Mac 路径问题。
 </footer>
 <script>
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -94,8 +100,29 @@ async function load(){
       '</div>';
   }).join("");
 }
+function portBadge(st){
+  if(st==="open")return '<span class="badge ok">open</span>';
+  if(st==="closed")return '<span class="badge bad">closed</span>';
+  if(st==="filtered")return '<span class="badge slow">filtered</span>';
+  return '<span class="badge na">'+esc(st||"—")+'</span>';
+}
+async function loadPorts(){
+  try{
+    const res=await fetch("data/port_results.json?"+Date.now());
+    const d=await res.json();
+    document.getElementById("port-updated").textContent="检查于 "+d.checked_cst+"（来源："+esc(d.source||"hwd hw-ping")+"）";
+    document.getElementById("port-table").innerHTML='<table style="border-collapse:collapse;width:100%"><tr style="color:#64748b;font-size:12px;text-align:left"><th>节点</th><th>协议/端口</th><th>状态</th><th>延迟</th><th>备注</th></tr>'+
+      Object.entries(d.nodes||{}).map(([name,p])=>{
+        const lat=p.latency_avg_ms==null?"—":p.latency_avg_ms+" ms";
+        const note=[p.proxy_via_v4?"v6经v4代测":"",p.banner?("banner: "+p.banner):"",p.detail||""].filter(Boolean).join(" · ");
+        return '<tr style="border-top:1px solid #e2e8f0"><td>'+esc(name)+'</td><td>'+esc(p.proto||"")+' '+esc(p.target||"")+':'+esc(p.port||"")+'</td><td>'+portBadge(p.status)+'</td><td>'+lat+'</td><td style="color:#64748b;font-size:12px">'+esc(note)+'</td></tr>';
+      }).join("")+'</table>';
+  }catch(e){document.getElementById("port-updated").textContent="端口数据暂无（下一轮 Mac 测完后自动补上）";}
+}
 load().catch(e=>{document.getElementById("updated").textContent="数据加载失败："+e});
+loadPorts();
 setInterval(load,60000);
+setInterval(loadPorts,60000);
 </script>
 </body>
 </html>
