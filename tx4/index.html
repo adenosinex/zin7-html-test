@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>四机硬件性能综合对比与测试方法论优化（tx / hwd / shoc / debi）</title>
+<style>
+  :root {
+    --bg: #f6f8fa;
+    --surface: #ffffff;
+    --surface-sub: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-faint: #64748b;
+    --tx: #2563eb;
+    --tx-soft: #eff6ff;
+    --hwd: #d97706;
+    --hwd-soft: #fffbeb;
+    --shoc: #059669;
+    --shoc-soft: #ecfdf5;
+    --debi: #64748b;
+    --debi-soft: #f1f5f9;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #b45309;
+    --warn-soft: #fef3c7;
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+  .meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+  .pill.warn {
+    background: var(--warn-soft);
+    border-color: #fde68a;
+    color: var(--warn);
+    font-family: var(--sans);
+    font-weight: 500;
+  }
+
+  /* Notice Banner */
+  .notice {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #78350f;
+  }
+  .notice strong { color: #92400e; }
+
+  /* Section */
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  h2 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h2 .sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--text);
+    color: #fff;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+  h3 {
+    margin: 18px 0 10px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .sec-desc {
+    margin: 0;
+    color: var(--text-faint);
+    font-size: 12.5px;
+  }
+
+  /* 4-Machine Summary Cards */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 980px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 580px) { .cards-grid { grid-template-columns: 1fr; } }
+
+  .m-card {
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 15px 16px;
+    background: var(--surface-sub);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .m-card.tx { border-top-color: var(--tx); }
+  .m-card.hwd { border-top-color: var(--hwd); }
+  .m-card.shoc { border-top-color: var(--shoc); }
+  .m-card.debi { border-top-color: var(--debi); }
+
+  .m-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .m-name {
+    font-size: 16px;
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .m-tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tx .m-tag { background: var(--tx-soft); color: var(--tx); }
+  .hwd .m-tag { background: var(--hwd-soft); color: var(--hwd); }
+  .shoc .m-tag { background: var(--shoc-soft); color: var(--shoc); }
+  .debi .m-tag { background: var(--debi-soft); color: var(--debi); }
+
+  .m-spec {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    line-height: 1.5;
+  }
+  .m-verdict {
+    font-size: 12.5px;
+    color: var(--text);
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+    margin-top: auto;
+  }
+
+  /* Tables */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-sub);
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  .num {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sub-val {
+    display: block;
+    font-size: 11.5px;
+    color: var(--text-faint);
+    font-family: var(--mono);
+    margin-top: 2px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+  .badge.ok { background: #dcfce7; color: #166534; }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.err { background: var(--danger-soft); color: var(--danger); }
+  .badge.info { background: var(--tx-soft); color: var(--tx); }
+
+  /* Toggle Controls */
+  .toggle-group {
+    display: inline-flex;
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .toggle-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 11px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .toggle-btn.active {
+    background: var(--text);
+    color: #fff;
+  }
+
+  /* Visual Horizontal Bar Charts */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 12px;
+  }
+  @media (max-width: 820px) { .chart-grid { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: var(--surface-sub);
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chart-unit {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-faint);
+    font-family: var(--mono);
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 56px 1fr 98px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-label {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  .bar-track {
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .bar-fill.tx { background: var(--tx); }
+  .bar-fill.hwd { background: var(--hwd); }
+  .bar-fill.shoc { background: var(--shoc); }
+  .bar-fill.debi { background: var(--debi); }
+  .bar-val {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  /* Split CPU Comparison */
+  .split-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 820px) { .split-grid { grid-template-columns: 1fr; } }
+
+  .group-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px 16px;
+    background: var(--surface-sub);
+  }
+  .group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--border-strong);
+  }
+  .group-title { font-weight: 700; font-size: 13.5px; }
+  .group-meta { font-family: var(--mono); font-size: 11px; color: var(--text-faint); }
+
+  /* Diagnosis Grid */
+  .diag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 820px) { .diag-grid { grid-template-columns: 1fr; } }
+  .diag-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px 16px;
+    background: var(--surface-sub);
+  }
+  .diag-card h4 {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .diag-card p, .diag-card ul {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .diag-card ul { padding-left: 18px; margin-top: 6px; }
+  .diag-card li { margin-bottom: 4px; }
+
+  /* Code / Script Block */
+  .code-wrap {
+    position: relative;
+    margin-top: 12px;
+  }
+  pre {
+    margin: 0;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #334155; }
+
+  /* Details Accordion */
+  details {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: var(--surface-sub);
+    margin-top: 10px;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text);
+    user-select: none;
+  }
+  details[open] summary { margin-bottom: 10px; }
+
+  .footnote {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0f172a;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>四机硬件实测综合对比 & 测试方法论优化</h1>
+        <p class="subtitle">覆盖国内云主机（tx / hwd）与海外 VPS（shoc / debi）两轮实测汇总；当前沿用旧口径对照，并给出标准化 V2 替代方案</p>
+      </div>
+    </div>
+    <div class="meta-pills">
+      <span class="pill">国内轮次: 2026-12-12 11:32–11:36 + 8G穿透补测</span>
+      <span class="pill">海外轮次: 2026-11-10 08:13–10:03 CST</span>
+      <span class="pill">测法纪律: nice -n 10 / 未停生产业务 / 测后即删</span>
+      <span class="pill warn">口径提示: CPU 两组参数不同不可跨组直比；内存/磁盘可横比</span>
+    </div>
+  </header>
+
+  <!-- Calibration Notice -->
+  <div class="notice">
+    <strong>旧口径比对边界说明：</strong>
+    ① <strong>可直接四机横比</strong>：内存读写带宽（sysbench memory）、磁盘 4K 随机与 1M 顺序 IO（fio 仅 runtime 15s vs 25s，不影响稳态/限速判断；<code>tx</code> 同时保留 8G 真实落盘与 1G 缓存双口径）。
+    ② <strong>仅限组内对照</strong>：CPU 单线程两项——国内组（<code>tx</code> vs <code>hwd</code>）使用 <code>prime=10000</code> 与 <code>sqrt 2×10⁷</code>，海外组（<code>shoc</code> vs <code>debi</code>）使用 <code>prime=20000</code> 与 <code>sqrt 3×10⁷</code>，下方已强制拆组展示，避免误读。
+  </div>
+
+  <!-- Section 1: Overview Cards -->
+  <section>
+    <div class="section-head">
+      <h2><span class="sec-num">1</span> 四机综合定位与速览</h2>
+      <p class="sec-desc">按综合算力、内存余量与真实落盘能力分级</p>
+    </div>
+    <div class="cards-grid">
+      <div class="m-card tx">
+        <div class="m-card-head">
+          <span class="m-name">tx</span>
+          <span class="m-tag">综合主力 · 无明显短板</span>
+        </div>
+        <div class="m-spec">
+          腾讯云上海 · 2 真核 (EPYC 7K62)<br>
+          内存 3.63 GiB · 磁盘 60G<br>
+          真实落盘: 25k IOPS / 256 MiB/s
+        </div>
+        <div class="m-verdict">
+          真双核 + 双倍内存 + 零抖动。热数据吃宿主机缓存（525k IOPS），穿透后仍稳在 25k IOPS，适合主力业务与数据库。
+        </div>
+      </div>
+
+      <div class="m-card shoc">
+        <div class="m-card-head">
+          <span class="m-name">shoc</span>
+          <span class="m-tag">海外均衡 · 真实 NVMe</span>
+        </div>
+        <div class="m-spec">
+          LA CoreSite · 1 核 (Xeon 4215R)<br>
+          内存 1.92 GiB · 磁盘 30G ($20/年)<br>
+          1G 实测: 127k IOPS / 920 MiB/s 写
+        </div>
+        <div class="m-verdict">
+          配置名实完全一致，steal=0 经 5 分钟满载与间隙复测验真。随机 IO 四机第一，适合海外多应用混合托管。
+        </div>
+      </div>
+
+      <div class="m-card hwd">
+        <div class="m-card-head">
+          <span class="m-name">hwd</span>
+          <span class="m-tag">新底座 · 配额锁死</span>
+        </div>
+        <div class="m-spec">
+          国内云 · 1 核 2 线程 (屏蔽 @2.0GHz)<br>
+          内存 1.73 GiB · 磁盘 40G<br>
+          前端限速: 5.1k IOPS / 108 MiB/s
+        </div>
+        <div class="m-verdict">
+          新平台整数/读内存带宽不弱，但 1C2T 抗干扰差、内存少约 200MB、盘锁死在 108 MiB/s。仅适合低 IO 转发或轻脚本。
+        </div>
+      </div>
+
+      <div class="m-card debi">
+        <div class="m-card-head">
+          <span class="m-name">debi</span>
+          <span class="m-tag">超低价 · 老架构缩水</span>
+        </div>
+        <div class="m-spec">
+          LA ColoCrossing · 1 核 (E5-2670 v2)<br>
+          内存 1.92 GiB · 磁盘 30G ($10.88/年)<br>
+          1G 实测: 13.4k IOPS / 1716 MiB/s 写
+        </div>
+        <div class="m-verdict">
+          名义 2C/40G 实给 1C/30G，硬件老且 swap/磁盘告急。唯一亮点是 1M 顺序写稳居 1.7 GB/s，适合存量轻 IO 宿主机。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Hardware Specs & Discrepancy Audit -->
+  <section>
+    <div class="section-head">
+      <h2><span class="sec-num">2</span> 硬件配置与名实核验清单</h2>
+      <p class="sec-desc">核对标称规格、物理拓扑、可用余量及虚拟化限流验证状态</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>核验维度</th>
+            <th>tx（腾讯云上海）</th>
+            <th>hwd</th>
+            <th>shoc（Shock Hosting）</th>
+            <th>debi（DediRock）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>机房 / 价格参考</strong></td>
+            <td>上海（国内公有云）</td>
+            <td>国内公有云</td>
+            <td>洛杉矶 CoreSite LA2 · AS395092<span class="sub-val">$20 / 年（续费同价）</span></td>
+            <td>洛杉矶 ColoCrossing · AS36352<span class="sub-val">$10.88 / 年</span></td>
+          </tr>
+          <tr>
+            <td><strong>CPU 型号与拓扑</strong></td>
+            <td>AMD EPYC 7K62<br><strong>2 核（1 线程/核）</strong> <span class="badge ok">真双核</span></td>
+            <td>型号屏蔽 @2.0GHz<br><strong>1 核 × 2 线程</strong> <span class="badge warn">SMT 超线程</span></td>
+            <td>Xeon Silver 4215R @3.20GHz<br>1 核（名义 1 核） <span class="badge ok">一致</span></td>
+            <td>Xeon E5-2670 v2 @2.50GHz<br><strong>实测 1 核</strong> <span class="badge err">名义2核缩水</span></td>
+          </tr>
+          <tr>
+            <td><strong>内存总量 / 余量</strong></td>
+            <td class="num">3.63 GiB<span class="sub-val">名义 4G</span></td>
+            <td class="num">1.73 GiB <span class="badge warn">少 ~200MB</span><span class="sub-val">名义 2G（疑 crashkernel 占用）</span></td>
+            <td class="num">1,968 MB (1.92 GiB)<span class="sub-val">可用 1,538 MB · swap ~0</span></td>
+            <td class="num">1,967 MB (1.92 GiB)<span class="sub-val">可用 710 MB · swap 已用 965M</span></td>
+          </tr>
+          <tr>
+            <td><strong>磁盘容量 / 核验</strong></td>
+            <td class="num">60G 云盘</td>
+            <td class="num">40G 云盘</td>
+            <td class="num">30G <span class="badge ok">一致</span><span class="sub-val">可用 25.4G (已用 14%)</span></td>
+            <td class="num">30G <span class="badge err">名义40G少10G</span><span class="sub-val">可用 13.1G (已用 56%)</span></td>
+          </tr>
+          <tr>
+            <td><strong>测试时业务背景</strong></td>
+            <td>在产，未停业务<span class="sub-val">轮间波动极小</span></td>
+            <td>在产，未停业务<span class="sub-val">业务干扰明显可见</span></td>
+            <td>轻载生产（代理 + apirelay）<span class="sub-val">load 0.02–0.27</span></td>
+            <td>满载生产（30+ 服务）<span class="sub-val">load 0.10–0.27 / busy 4–25%</span></td>
+          </tr>
+          <tr>
+            <td><strong>Steal 与限流核验</strong></td>
+            <td>vmstat st 全 0<span class="sub-val">未做长满载/间隙复测</span></td>
+            <td>vmstat st 全 0<span class="sub-val">未做长满载/间隙复测</span></td>
+            <td>0% <span class="badge ok">旁证验真</span><span class="sub-val">间隙检测 + 5min 满载无跌速</span></td>
+            <td>0% <span class="badge ok">间隙验真</span><span class="sub-val">无周期指纹；8天生产史代偿</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 3: Cross-comparable Memory & Disk (Old Methodology) -->
+  <section>
+    <div class="section-head">
+      <div>
+        <h2><span class="sec-num">3</span> 内存与磁盘横向对比（旧口径 · 可直接横比）</h2>
+        <p class="sec-desc">默认按 <code>tx 8G 穿透落盘</code> 对比真实底线；可切换查看 <code>tx 1G 缓存口径</code></p>
+      </div>
+      <div class="toggle-group" role="group" aria-label="tx 磁盘口径切换">
+        <button class="toggle-btn active" id="btn-real" onclick="setDiskMode('real')">tx 8G 真实落盘（推荐）</button>
+        <button class="toggle-btn" id="btn-cache" onclick="setDiskMode('cache')">tx 1G 缓存口径</button>
+      </div>
+    </div>
+
+    <div class="chart-grid" id="visual-charts">
+      <!-- Populated by JS -->
+    </div>
+
+    <h3>旧口径实测数值汇总表（中位数）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>测试项目（旧口径）</th>
+            <th>tx（8G 真实落盘）</th>
+            <th>tx（1G 缓存口径）</th>
+            <th>hwd（1G 即撞墙）</th>
+            <th>shoc（1G 实测）</th>
+            <th>debi（1G 实测）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>内存读带宽</strong><span class="sub-val">sysbench memory 1M 块</span></td>
+            <td class="num" colspan="2" style="text-align:center; background:#f8fafc;"><strong>45,156 MiB/s</strong> <span class="badge info">四机最高</span></td>
+            <td class="num">30,824 MiB/s</td>
+            <td class="num">20,699 MiB/s</td>
+            <td class="num">13,873 MiB/s</td>
+          </tr>
+          <tr>
+            <td><strong>内存写带宽</strong><span class="sub-val">sysbench memory 1M 块</span></td>
+            <td class="num" colspan="2" style="text-align:center; background:#f8fafc;"><strong>20,487 MiB/s</strong></td>
+            <td class="num">13,003 MiB/s</td>
+            <td class="num">16,581 MiB/s</td>
+            <td class="num">11,605 MiB/s</td>
+          </tr>
+          <tr>
+            <td><strong>4K 随机读 IOPS</strong><span class="sub-val">fio libaio direct=1 QD32</span></td>
+            <td class="num"><strong>25.0k</strong> <span class="badge warn">后端限速</span></td>
+            <td class="num">525k <span class="badge info">命中缓存</span></td>
+            <td class="num">5,093 <span class="badge err">前端锁死</span></td>
+            <td class="num"><strong>127k</strong> <span class="badge ok">本地 NVMe</span></td>
+            <td class="num">13.4k</td>
+          </tr>
+          <tr>
+            <td><strong>4K 随机写 IOPS</strong><span class="sub-val">fio libaio direct=1 QD32</span></td>
+            <td class="num"><strong>25.0k</strong> <span class="badge warn">后端限速</span></td>
+            <td class="num">449k <span class="badge info">命中缓存</span></td>
+            <td class="num">5,094 <span class="badge err">前端锁死</span></td>
+            <td class="num"><strong>112k</strong></td>
+            <td class="num">12.1k</td>
+          </tr>
+          <tr>
+            <td><strong>1M 顺序读</strong><span class="sub-val">fio libaio direct=1 QD8</span></td>
+            <td class="num"><strong>256 MiB/s</strong> <span class="badge warn">后端限速</span></td>
+            <td class="num">8,860 MiB/s</td>
+            <td class="num">108 MiB/s <span class="badge err">前端锁死</span></td>
+            <td class="num">4,835 MiB/s<span class="sub-val">逐轮爬升(预热)</span></td>
+            <td class="num">2,017 MiB/s</td>
+          </tr>
+          <tr>
+            <td><strong>1M 顺序写</strong><span class="sub-val">fio libaio direct=1 QD8</span></td>
+            <td class="num"><strong>256 MiB/s</strong> <span class="badge warn">后端限速</span></td>
+            <td class="num">5,350 MiB/s</td>
+            <td class="num">108 MiB/s <span class="badge err">前端锁死</span></td>
+            <td class="num">920 MiB/s<span class="sub-val">写缓存节流形态</span></td>
+            <td class="num"><strong>1,716 MiB/s</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 4: CPU Split Comparison -->
+  <section>
+    <div class="section-head">
+      <h2><span class="sec-num">4</span> CPU 单线程分组对比（旧口径 · 禁止跨组直比）</h2>
+      <p class="sec-desc">因两轮 <code>max-prime</code> 与循环次数不同，严格按原口径拆组呈现</p>
+    </div>
+
+    <div class="split-grid">
+      <!-- Group A -->
+      <div class="group-box">
+        <div class="group-head">
+          <span class="group-title">国内组：tx vs hwd</span>
+          <span class="group-meta">2026-12-12 · prime=10000 / sqrt 2×10⁷</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>指标</th>
+                <th>tx（EPYC 7K62）</th>
+                <th>hwd（屏蔽 @2.0G）</th>
+                <th>差异</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>sysbench cpu</strong><span class="sub-val">events/s，越高越好</span></td>
+                <td class="num">1,467<span class="sub-val">1465–1469 (极稳)</span></td>
+                <td class="num"><strong>2,994</strong><span class="sub-val">2937–3057</span></td>
+                <td>hwd +104%</td>
+              </tr>
+              <tr>
+                <td><strong>Python sqrt</strong><span class="sub-val">秒，越低越好</span></td>
+                <td class="num"><strong>1.63 s</strong><span class="sub-val">1.62–1.63 (极稳)</span></td>
+                <td class="num">2.51 s<span class="sub-val">2.03–2.59 (波动28%)</span></td>
+                <td>tx 快 35%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote">
+          <strong>矛盾归因：</strong><code>sysbench</code> 核心是 64 位整数取模除法（<code>DIV</code>），偏袒 Intel 新微架构除法器（Zen 2 偏慢）；<code>Python sqrt</code> 90%+ 耗时在 CPython 解释器循环，受高睿频、SMT 兄弟核争抢及潜在 <code>python3</code> 版本差影响更大。
+        </p>
+      </div>
+
+      <!-- Group B -->
+      <div class="group-box">
+        <div class="group-head">
+          <span class="group-title">海外组：shoc vs debi</span>
+          <span class="group-meta">2026-11-10 · prime=20000 / sqrt 3×10⁷</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>指标</th>
+                <th>shoc（4215R）</th>
+                <th>debi（E5-2670 v2）</th>
+                <th>差异</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>sysbench cpu</strong><span class="sub-val">events/s，越高越好</span></td>
+                <td class="num"><strong>408</strong><span class="sub-val">405–412 (±0.9%)</span></td>
+                <td class="num">273<span class="sub-val">267–275 (±1.5%)</span></td>
+                <td>shoc +49%</td>
+              </tr>
+              <tr>
+                <td><strong>Python sqrt</strong><span class="sub-val">秒，越低越好</span></td>
+                <td class="num"><strong>5.66 s</strong><span class="sub-val">5.57–5.89</span></td>
+                <td class="num">8.46 s<span class="sub-val">8.09–8.88</span></td>
+                <td>shoc 快 33%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote">
+          <strong>量级粗锚定（仅供参考）：</strong>试除法从 <code>prime=10000</code> 增至 <code>20000</code> 计算量约放大 2.6–2.8×，折算 <code>shoc ≈ 1100</code>、<code>debi ≈ 740</code>。可见 <code>tx</code> 与 <code>hwd</code> 的硬件底座均显著新于 <code>shoc</code>（2019）与 <code>debi</code>（2013）。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Deep Technical Findings -->
+  <section>
+    <div class="section-head">
+      <h2><span class="sec-num">5</span> 关键异常与底层机制拆解</h2>
+      <p class="sec-desc">透过跑分表象识别虚拟化策略与硬件瓶颈</p>
+    </div>
+    <div class="diag-grid">
+      <div class="diag-card">
+        <h4>1. 磁盘限速挂载点：前端死掐 vs 缓存后置</h4>
+        <ul>
+          <li><strong>hwd（前端 virtio-blk 入口限流）</strong>：1G 文件直接锁死 5.1k IOPS / 108 MiB/s，完全吃不到宿主机缓存，随机 IO 仅为 <code>shoc</code> 的 4%、<code>tx</code> 真实落盘的 20%。</li>
+          <li><strong>tx（缓存后置 + 后端云盘配额）</strong>：热数据（≤1–2G）在宿主机缓存层闭环（525k IOPS）；8G 穿透后稳在 <strong>25.0k IOPS / 256 MiB/s</strong>，随机 IO 实超 <code>debi</code> 近 2 倍。</li>
+          <li><strong>shoc / debi（本地盘形态）</strong>：高顺序吞吐（920–1716 MiB/s 写），但 1G 读口径已含预热效应（<code>shoc</code> 三轮 4.0→4.8→6.6 GB/s）。</li>
+        </ul>
+      </div>
+
+      <div class="diag-card">
+        <h4>2. 内存高读写比指纹 & hwd 神秘消失的 200MB</h4>
+        <ul>
+          <li><strong>2.2×–2.4× 读写比</strong>：<code>tx</code>（45.1 vs 20.5 GB/s）与 <code>hwd</code>（30.8 vs 13.0 GB/s）读远高于写，说明 1M 测试块大量命中现代 CPU 的大 L3 缓存，并未测出纯 DRAM 带宽。</li>
+          <li><strong>1.73 GiB 损耗</strong>：标准 KVM 2G 实例实得 ~1.92 GiB（如 <code>shoc</code>/<code>debi</code>），<code>hwd</code> 少约 200 MB，公有云常见原因为内核默认预留 <code>crashkernel=</code>（kdump），需查 <code>/proc/cmdline</code> 确认是否可关闭释放。</li>
+        </ul>
+      </div>
+
+      <div class="diag-card">
+        <h4>3. 真双核 vs 超线程（1C2T）的并发落差</h4>
+        <ul>
+          <li><code>tx</code> 是 <strong>2 物理核（1T/核）</strong>，满载多线程算力接近单核 1.9×，在产业务几乎不互相抢占（轮间极差仅 0.01s）。</li>
+          <li><code>hwd</code> 是 <strong>1 物理核 × 2 线程</strong>，多线程上限仅比单核多 25%–35%，且在产业务活跃时兄弟线程直接争抢执行单元与 L1/L2，导致 <code>sqrt</code> 耗时在 2.03s–2.59s 剧烈摆动。</li>
+        </ul>
+      </div>
+
+      <div class="diag-card">
+        <h4>4. vmstat st=0 的证明力边界</h4>
+        <ul>
+          <li>国内入门云主机较少通过 <code>steal</code> 暴露争抢，更常见的是<strong>宿主机动态降频、CPU 积分耗尽或 cgroup quota 静默限流</strong>。</li>
+          <li><code>shoc</code>/<code>debi</code> 已通过 2ms 间隙检测（排除 100ms 周期限流）及 <code>shoc</code> 5 分钟连续满载验真；<code>tx</code>/<code>hwd</code> 若后续承担持续重算任务，需补跑长时满载曲线确认无阶梯降频。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Methodology Optimization (V2 Scheme) -->
+  <section>
+    <div class="section-head">
+      <h2><span class="sec-num">6</span> 测试方法论优化：旧口径缺陷与更合理的 V2 方案</h2>
+      <p class="sec-desc">明确旧口径为何会“测歪”，以及后续跨机对比应采用的统一基准</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:14%">测试维度</th>
+            <th style="width:36%">当前旧口径的主要缺陷</th>
+            <th style="width:50%">更合理的 V2 标准化方案（为什么更科学）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>0. 基线与版本</strong></td>
+            <td>未锁工具/解释器版本，跨轮参数漂移（<code>prime 10000</code> vs <code>20000</code>，<code>runtime 15s</code> vs <code>25s</code>），导致新老机器无法直接拼表。</td>
+            <td><strong>固化单一脚本与版本指纹</strong>：开测前强制采集 <code>lscpu</code> 拓扑、<code>/proc/cmdline</code>、内核、工具版本号；所有参数写入脚本常量，确保半年后重测仍可纵向对齐。</td>
+          </tr>
+          <tr>
+            <td><strong>1. CPU 算力</strong></td>
+            <td>
+              ① <code>sysbench cpu</code> 仅测 64 位整数除法，严重偏向特定微架构（造成 <code>hwd</code> 虚高 2×）；<br>
+              ② <code>Python sqrt</code> 实质测 CPython 字节码循环，受 Python 3.10 vs 3.12 版本差污染高达 30%；<br>
+              ③ 只测单线程，完全测不出<strong>真双核 vs 超线程</strong>的并发鸿沟。
+            </td>
+            <td>
+              <strong>真实综合负载 + 单/全核双跑</strong>：<br>
+              ① 用 <code>7z b -mmt1</code> 与 <code>7z b</code>（LZMA 压缩/解压，覆盖整数、分支预测、缓存与多线程扩展），或 <code>openssl speed -evp aes-256-gcm</code>（直击代理/TLS 加密场景）；<br>
+              ② 用 <code>全核成绩 / 单核成绩</code> 计算<strong>多核扩展比</strong>（真双核 ≈ 1.85–1.95×，1C2T 超线程 ≈ 1.25–1.35×）；<br>
+              ③ 旧版 <code>sysbench --cpu-max-prime=20000</code> 仅作历史兼容附项，不作主裁决。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>2. 内存带宽</strong></td>
+            <td><code>sysbench memory</code> 1M 块太小，容易全部落在现代 CPU 的大 L3 缓存内（如 EPYC 7K62），测成“L3 缓存读速”而非真实主存带宽。</td>
+            <td>
+              <strong>穿透 L3 缓存测真实 DRAM</strong>：<br>
+              改用 <strong>STREAM</strong>（或 <code>mbw -n 5 256</code> / 数组总规模 ≥ 4×L3 缓存，通常 ≥ 256MB），重点记录 <code>Copy</code> 与 <code>Triad</code>（真实读写混合），剥离缓存幻觉。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>3. 磁盘 IO</strong></td>
+            <td>
+              ① 1G 文件易被宿主机缓存吃掉（如 <code>tx</code> 虚标 8.8 GB/s，<code>shoc</code> 逐轮爬升）；<br>
+              ② 仅测高并发 <code>QD32</code>，忽略个人建站/SQLite 最敏感的 <strong>QD1 单队列同步延迟</strong>；<br>
+              ③ 看均速不看尾延迟与时序曲线，难分辨“突发积分盘”。
+            </td>
+            <td>
+              <strong>双口径 + 低队列延迟（QD1）</strong>：<br>
+              ① <strong>热口径（1G）</strong>：评估小数据库/热文件在宿主机缓存内的体感上限；<br>
+              ② <strong>冷穿透口径（≥ max(4G, 2×RAM)，小盘机取 4G–8G）</strong>：<code>direct=1</code> 测真实落盘墙，runtime 延长至 30–60s 并按 5s 采样观察是否出现突发积分耗尽跌速；<br>
+              ③ <strong>补测 4K QD1 随机读/写 + P99 延迟（ms）</strong>：直接对应 SQLite 事务、小文件访问与容器启动体感。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>4. 隐性限流与稳态</strong></td>
+            <td>国内组仅采 <code>vmstat st=0</code>，测不出宿主机降频、CPU 积分池耗尽及晚高峰邻居争抢。</td>
+            <td>
+              <strong>固化“三步旁证法”</strong>：<br>
+              ① 必跑 <strong>2ms 间隙检测（30s×3轮）</strong>，抓 cgroup 100ms 周期限流指纹；<br>
+              ② 非敏感在产机跑 <strong>3–5 分钟有界满载曲线</strong>（每 15s 输出分段吞吐），抓阶梯降频；<br>
+              ③ 抽样对比<strong>上午空闲 vs 晚高峰（20:00–22:00）</strong>两次轻测。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>5. 在产机安全纪律</strong></td>
+            <td>仅加 <code>nice -n 10</code> 约束了 CPU 调度，未限制磁盘 IO 优先级；8G 穿透测试若在低余量机器误跑易打满根分区。</td>
+            <td>
+              <strong>双优先级隔离 + 空间熔断</strong>：<br>
+              全程叠加 <code>nice -n 10 ionice -c 3</code>（空闲 IO 类，不抢线上盘）；脚本启动前自动校验 <code>df</code> 剩余空间（必须 ≥ 测试文件 + 3G 安全缓冲），用 <code>trap</code> 保证 Ctrl+C 或异常中止时必删临时文件。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>V2 统一采样命令骨架（可直接复用，严格遵循在产安全纪律）</h3>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyScript(this)">复制脚本骨架</button>
+<pre><code id="v2-script">#!/usr/bin/env bash
+# V2 标准化硬件摸底骨架（全项 nice -n 10 + ionice -c 3，测后 trap 自动清理）
+set -euo pipefail
+
+WORKDIR=$(mktemp -d /tmp/bench_v2.XXXXXX)
+trap 'rm -rf "$WORKDIR"' EXIT
+
+echo "=== [0] 环境与基线指纹 ==="
+date -Is
+uname -a
+systemd-detect-virt || true
+lscpu | grep -E "Model name|CPU\(s\):|Thread|Core|Socket|MHz|L3"
+free -m
+cat /proc/cmdline   # 检查是否含 crashkernel= 吞噬内存
+df -h /
+python3 --version 2>/dev/null || true
+
+echo "=== [1] CPU 真实负载（单线程 vs 全线程扩展比） ==="
+# 若已装 p7zip-full：测压缩/解压综合算力与真核/超线程扩展比
+command -v 7z >/dev/null && nice -n 10 7z b -mmt1 && nice -n 10 7z b
+# 代理/TLS 加密算力（单核 vs 全核）
+nice -n 10 openssl speed -seconds 5 -evp aes-256-gcm
+nice -n 10 openssl speed -seconds 5 -multi "$(nproc)" -evp aes-256-gcm
+# 历史兼容项（统一固定 prime=20000，不再用默认 10000）
+command -v sysbench >/dev/null && nice -n 10 sysbench cpu --cpu-max-prime=20000 --threads=1 --time=15 run
+
+echo "=== [2] 内存真实带宽（穿透 L3 缓存） ==="
+# 优先 mbw 256MiB；若无 mbw 则至少保证 sysbench 块大小远离 L3
+command -v mbw >/dev/null && nice -n 10 mbw -n 5 256 || echo "建议临时解包 mbw 或编译 stream 测 DRAM 带宽"
+
+echo "=== [3] 磁盘双口径（先校剩余空间，再测 QD1 延迟 + 穿透落盘） ==="
+AVAIL_GB=$(df -BG --output=avail /tmp | tail -1 | tr -dc '0-9')
+FILE_SIZE="1G"
+if [ "${AVAIL_GB:-0}" -ge 12 ]; then FILE_SIZE="8G"
+elif [ "${AVAIL_GB:-0}" -ge 7 ]; then FILE_SIZE="4G"
+fi
+echo "可用空间 ${AVAIL_GB}G -> 穿透口径选用文件大小: ${FILE_SIZE}"
+
+# A. 4K QD1 单队列同步随机读（直击 SQLite/Web 真实延迟与 P99）
+nice -n 10 ionice -c 3 fio --name=randr_qd1 --filename="$WORKDIR/t.bin" --size="$FILE_SIZE" \
+  --ioengine=libaio --direct=1 --rw=randread --bs=4k --iodepth=1 --numjobs=1 \
+  --runtime=20 --time_based --group_reporting
+
+# B. 4K QD32 随机读写（饱和 IOPS 上限）
+nice -n 10 ionice -c 3 fio --name=randrw_qd32 --filename="$WORKDIR/t.bin" --size="$FILE_SIZE" \
+  --ioengine=libaio --direct=1 --rw=randrw --rwmixread=70 --bs=4k --iodepth=32 --numjobs=1 \
+  --runtime=30 --time_based --group_reporting
+
+# C. 1M QD8 顺序读/写（真实落盘带宽墙）
+nice -n 10 ionice -c 3 fio --name=seqw --filename="$WORKDIR/t.bin" --size="$FILE_SIZE" \
+  --ioengine=libaio --direct=1 --rw=write --bs=1m --iodepth=8 --numjobs=1 \
+  --runtime=30 --time_based --group_reporting
+nice -n 10 ionice -c 3 fio --name=seqr --filename="$WORKDIR/t.bin" --size="$FILE_SIZE" \
+  --ioengine=libaio --direct=1 --rw=read --bs=1m --iodepth=8 --numjobs=1 \
+  --runtime=30 --time_based --group_reporting</code></pre>
+    </div>
+  </section>
+
+  <!-- Section 7: Appendix & Checklist -->
+  <section>
+    <div class="section-head">
+      <h2><span class="sec-num">7</span> 待补查核验清单与原始轮次附录</h2>
+      <p class="sec-desc">零成本排查遗留疑点，并留存可复核原值</p>
+    </div>
+
+    <div class="diag-card" style="margin-bottom:12px;">
+      <h4>当前优先补查的三项轻量核验</h4>
+      <ul>
+        <li><strong>排查 <code>hwd</code> 缺失的 ~200MB 内存</strong>：运行 <code>cat /proc/cmdline</code> 与 <code>dmesg | grep -i crashkernel</code>，若为 kdump 预留且无需内核转储，关闭可白捡 ~10% 可用内存。</li>
+        <li><strong>对齐 <code>tx</code> 与 <code>hwd</code> 的 Python 版本</strong>：运行 <code>python3 --version</code>，确认 1.63s vs 2.51s 是否混入了 CPython 3.10 与 3.11/3.12 的解释器代差。</li>
+        <li><strong>评估是否需要为 <code>shoc</code> 补做 4G/8G 读穿透</strong>：<code>shoc</code> 当前 1G 顺序读呈 4008 → 4835 → 6589 MiB/s 缓存预热攀升，仅顺序写（920 MiB/s）接近物理盘写速，如在意冷大文件读取上限可按 4G 补测一次。</li>
+      </ul>
+    </div>
+
+    <details>
+      <summary>展开查看两轮实测原始轮次明细（用于中位数复核）</summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>机器</th>
+              <th>项目与原始各轮数值</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>tx</strong></td>
+              <td class="num" style="white-space:normal;">
+                sysbench(10000): 1465–1469 (中位 1467) · Python sqrt(2e7): 1.62–1.63s (中位 1.63s)<br>
+                内存写/读: 20,487 / 45,156 MiB/s · vmstat st: 全 0<br>
+                fio 1G(15s 缓存): 4K R 525k / W 449k IOPS · 1M R 8,860 / W 5,350 MiB/s<br>
+                fio 8G(穿透落盘): 4K R/W 双向锁 25.0k IOPS · 1M R/W 双向锁 256 MiB/s
+              </td>
+            </tr>
+            <tr>
+              <td><strong>hwd</strong></td>
+              <td class="num" style="white-space:normal;">
+                sysbench(10000): 2937–3057 (中位 2994) · Python sqrt(2e7): 2.03–2.59s (中位 2.51s)<br>
+                内存写/读: 13,003 / 30,824 MiB/s · vmstat st: 全 0<br>
+                fio 1G(15s 限速): 4K R 5,093 / W 5,094 IOPS · 1M R 108 / W 108 MiB/s
+              </td>
+            </tr>
+            <tr>
+              <td><strong>shoc</strong></td>
+              <td class="num" style="white-space:normal;">
+                sysbench(20000, 5轮): 411.24 / 411.86 / 406.48 / 404.51 / 408.42 (中位 408)<br>
+                Python sqrt(3e7, 3轮): 5.89 / 5.57 / 5.66 s (中位 5.66s)<br>
+                内存写: 16581.14 / 17373.38 / 16058.71 · 内存读: 20926.25 / 20698.52 / 19488.99 MiB/s<br>
+                fio 1G(25s): 4K R 127k/127k/127k · 4K W 112k/113k/112k · 1M R 4008/4835/6589 · 1M W 795/920/1130<br>
+                steal 复测: 间隙 >2ms 共 63次/90s (0.13–0.32%) · 5分钟满载 61段 4.69–5.20s (前10均值 4.92s vs 后10均值 4.82s)
+              </td>
+            </tr>
+            <tr>
+              <td><strong>debi</strong></td>
+              <td class="num" style="white-space:normal;">
+                sysbench(20000, 5轮): 274.07 / 273.03 / 272.40 / 275.47 / 266.64 (中位 273)<br>
+                Python sqrt(3e7, 3轮): 8.09 / 8.46 / 8.88 s (中位 8.46s)<br>
+                内存写: 12249.06 / 11543.79 / 11604.92 · 内存读: 14144.09 / 13872.53 / 13104.64 MiB/s<br>
+                fio 1G(25s): 4K R 13.5k/13.4k/13.4k · 4K W 12.0k/12.2k/12.1k · 1M R 1873/2017/2092 · 1M W 1863/1604/1716<br>
+                steal 复测: 间隙 261/431/1347次 (95%+ 在 2–5ms 生产抖动，≥25ms 为 0，无周期指纹)<br>
+                机间互通(debi↔shoc, 2026-11-09): iperf3 双向 ≈930 Mbps，RTT 1.3 ms
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+</div>
+
+<script>
+  const DATA = {
+    real: [
+      {
+        title: "内存读带宽（sysbench 1M 块）",
+        unit: "MiB/s · 越高越好",
+        items: [
+          { id: "tx", label: "tx", val: 45156, text: "45,156" },
+          { id: "hwd", label: "hwd", val: 30824, text: "30,824" },
+          { id: "shoc", label: "shoc", val: 20699, text: "20,699" },
+          { id: "debi", label: "debi", val: 13873, text: "13,873" }
+        ]
+      },
+      {
+        title: "内存写带宽（sysbench 1M 块）",
+        unit: "MiB/s · 越高越好",
+        items: [
+          { id: "tx", label: "tx", val: 20487, text: "20,487" },
+          { id: "shoc", label: "shoc", val: 16581, text: "16,581" },
+          { id: "hwd", label: "hwd", val: 13003, text: "13,003" },
+          { id: "debi", label: "debi", val: 11605, text: "11,605" }
+        ]
+      },
+      {
+        title: "磁盘 4K 随机读（tx 为 8G 真实落盘）",
+        unit: "IOPS · QD32",
+        items: [
+          { id: "shoc", label: "shoc", val: 127000, text: "127.0k" },
+          { id: "tx", label: "tx", val: 25000, text: "25.0k" },
+          { id: "debi", label: "debi", val: 13400, text: "13.4k" },
+          { id: "hwd", label: "hwd", val: 5093, text: "5.1k" }
+        ]
+      },
+      {
+        title: "磁盘 4K 随机写（tx 为 8G 真实落盘）",
+        unit: "IOPS · QD32",
+        items: [
+          { id: "shoc", label: "shoc", val: 112000, text: "112.0k" },
+          { id: "tx", label: "tx", val: 25000, text: "25.0k" },
+          { id: "debi", label: "debi", val: 12100, text: "12.1k" },
+          { id: "hwd", label: "hwd", val: 5094, text: "5.1k" }
+        ]
+      },
+      {
+        title: "磁盘 1M 顺序读（tx 为 8G 真实落盘）",
+        unit: "MiB/s · QD8",
+        items: [
+          { id: "shoc", label: "shoc*", val: 4835, text: "4,835*" },
+          { id: "debi", label: "debi", val: 2017, text: "2,017" },
+          { id: "tx", label: "tx", val: 256, text: "256" },
+          { id: "hwd", label: "hwd", val: 108, text: "108" }
+        ]
+      },
+      {
+        title: "磁盘 1M 顺序写（tx 为 8G 真实落盘）",
+        unit: "MiB/s · QD8",
+        items: [
+          { id: "debi", label: "debi", val: 1716, text: "1,716" },
+          { id: "shoc", label: "shoc", val: 920, text: "920" },
+          { id: "tx", label: "tx", val: 256, text: "256" },
+          { id: "hwd", label: "hwd", val: 108, text: "108" }
+        ]
+      }
+    ],
+    cache: [
+      {
+        title: "内存读带宽（sysbench 1M 块）",
+        unit: "MiB/s · 越高越好",
+        items: [
+          { id: "tx", label: "tx", val: 45156, text: "45,156" },
+          { id: "hwd", label: "hwd", val: 30824, text: "30,824" },
+          { id: "shoc", label: "shoc", val: 20699, text: "20,699" },
+          { id: "debi", label: "debi", val: 13873, text: "13,873" }
+        ]
+      },
+      {
+        title: "内存写带宽（sysbench 1M 块）",
+        unit: "MiB/s · 越高越好",
+        items: [
+          { id: "tx", label: "tx", val: 20487, text: "20,487" },
+          { id: "shoc", label: "shoc", val: 16581, text: "16,581" },
+          { id: "hwd", label: "hwd", val: 13003, text: "13,003" },
+          { id: "debi", label: "debi", val: 11605, text: "11,605" }
+        ]
+      },
+      {
+        title: "磁盘 4K 随机读（全 1G 口径 · tx 命中缓存）",
+        unit: "IOPS · QD32",
+        items: [
+          { id: "tx", label: "tx*", val: 525000, text: "525.0k*" },
+          { id: "shoc", label: "shoc", val: 127000, text: "127.0k" },
+          { id: "debi", label: "debi", val: 13400, text: "13.4k" },
+          { id: "hwd", label: "hwd", val: 5093, text: "5.1k" }
+        ]
+      },
+      {
+        title: "磁盘 4K 随机写（全 1G 口径 · tx 命中缓存）",
+        unit: "IOPS · QD32",
+        items: [
+          { id: "tx", label: "tx*", val: 449000, text: "449.0k*" },
+          { id: "shoc", label: "shoc", val: 112000, text: "112.0k" },
+          { id: "debi", label: "debi", val: 12100, text: "12.1k" },
+          { id: "hwd", label: "hwd", val: 5094, text: "5.1k" }
+        ]
+      },
+      {
+        title: "磁盘 1M 顺序读（全 1G 口径 · 含缓存预热）",
+        unit: "MiB/s · QD8",
+        items: [
+          { id: "tx", label: "tx*", val: 8860, text: "8,860*" },
+          { id: "shoc", label: "shoc*", val: 4835, text: "4,835*" },
+          { id: "debi", label: "debi", val: 2017, text: "2,017" },
+          { id: "hwd", label: "hwd", val: 108, text: "108" }
+        ]
+      },
+      {
+        title: "磁盘 1M 顺序写（全 1G 口径 · tx 命中缓存）",
+        unit: "MiB/s · QD8",
+        items: [
+          { id: "tx", label: "tx*", val: 5350, text: "5,350*" },
+          { id: "debi", label: "debi", val: 1716, text: "1,716" },
+          { id: "shoc", label: "shoc", val: 920, text: "920" },
+          { id: "hwd", label: "hwd", val: 108, text: "108" }
+        ]
+      }
+    ]
+  };
+
+  function renderCharts(mode) {
+    const container = document.getElementById("visual-charts");
+    const groups = DATA[mode];
+    container.innerHTML = groups.map(g => {
+      const maxVal = Math.max(...g.items.map(i => i.val));
+      const rows = g.items.map(i => {
+        const pct = Math.max(2, (i.val / maxVal) * 100).toFixed(1);
+        return `
+          <div class="bar-row">
+            <span class="bar-label">${i.label}</span>
+            <div class="bar-track"><div class="bar-fill ${i.id}" style="width:${pct}%"></div></div>
+            <span class="bar-val">${i.text}</span>
+          </div>
+        `;
+      }).join("");
+      return `
+        <div class="chart-card">
+          <div class="chart-title">
+            <span>${g.title}</span>
+            <span class="chart-unit">${g.unit}</span>
+          </div>
+          ${rows}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function setDiskMode(mode) {
+    document.getElementById("btn-real").classList.toggle("active", mode === "real");
+    document.getElementById("btn-cache").classList.toggle("active", mode === "cache");
+    renderCharts(mode);
+  }
+
+  function copyScript(btn) {
+    const text = document.getElementById("v2-script").textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = "已复制";
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    });
+  }
+
+  renderCharts("real");
+</script>
+</body>
+</html>
