@@ -559,6 +559,74 @@ tr:hover td { background: rgba(0,0,0,.01); }
   .prog-row { grid-template-columns: 100px 1fr 60px; }
   .hero-meta { flex-direction: column; gap: .6rem; }
 }
+
+:root { color-scheme: light dark; --sum-bg: #eef8f2; --sum-acc: #2a7c4f; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101316; --bg2: #171b20; --surface: #1b2026; --card: #1b2026; --card-border: #2c343e;
+    --accent: #4cc984; --accent2: #64a4f5; --accent3: #ebb44c;
+    --red: #f06c6c; --red-light: #2d1717;
+    --green: #4cc984; --green-light: #132a1d;
+    --blue: #64a4f5; --blue-light: #152336;
+    --gold: #ebb44c; --gold-light: #2b2212;
+    --purple: #b08ef5; --purple-light: #231b33;
+    --text: #eceff4; --t2: #c2c8d2; --t3: #929aa8; --t4: #6e7685; --border: #2c343e;
+    --sum-bg: #13281d; --sum-acc: #4cc984;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+.hero, section { overflow-x: clip; }
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
+  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-acc, #b45309);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 16px auto 22px;
+  max-width: 1000px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-acc, #b45309);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: var(--text, var(--text-primary, var(--text-dark, inherit)));
+  padding: 3px 0 3px 16px;
+  position: relative;
+  text-align: left;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-acc, #b45309);
+  font-weight: 900;
+}
+html, body { max-width: 100%; overflow-x: hidden; overflow-wrap: break-word; }
+body { font-size: 16px !important; line-height: 1.68 !important; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .tag[onclick] {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+a[href] { display: inline-flex; align-items: center; }
+svg, img, canvas, pre { max-width: 100%; }
+.rv, .reveal, .fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+@media (max-width: 640px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .metric-card, .visual-panel, .data-panel { min-width: 0 !important; max-width: 100% !important; }
+  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
+  nav { overflow-x: auto; max-width: 100%; }
+}
+
 </style>
 </head>
 <body>
@@ -568,7 +636,7 @@ tr:hover td { background: rgba(0,0,0,.01); }
   <div class="hero-c">
     <div class="hero-tag"><span class="dot"></span>Network Forensics · 连接跟踪分析</div>
     <h1 class="hero-t">路由器 nf_conntrack<br><em>连接跟踪报告</em></h1>
-    <p class="hero-s">基于 Padavan 固件 /proc/net/nf_conntrack 输出，还原家庭网络拓扑、识别全部在线设备、定位网络异常。结论：整体健康，无入侵迹象，主要问题集中在 DNS/IPv6/DoH 路由不统一。</p>
+    <p class="hero-s">核心结论：网络整体健康、无木马入侵或连接风暴，主要问题集中在 DNS / IPv6 / DoH 路由分流不统一（基于 Padavan 固件 /proc/net/nf_conntrack 实测）。</p>
     <div class="hero-meta">
       <div class="hero-meta-item">DEVICE <span>Redmi AC2100 · Padavan 3.4.3.9</span></div>
       <div class="hero-meta-item">TIME <span>2026-05-23 21:19:36</span></div>
@@ -577,6 +645,13 @@ tr:hover td { background: rgba(0,0,0,.01); }
     </div>
   </div>
 </section>
+<div style="max-width:1060px;margin:0 auto;padding:0 16px;"><div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">NAT表仅占约<span class="nw">3%</span>（<span class="nw">472</span>/<span class="nw">16384</span>），无入侵迹象。</div>
+  <div class="sum-item">WAN口处双重NAT环境，IPv6直连绕过上层限制。</div>
+  <div class="sum-item">主要隐患集中在DNS、IPv6与DoH分流不统一。</div>
+</div>
+</div>
 
 <!-- ═══════════════ 整体健康状态 ═══════════════ -->
 <section class="sec">
