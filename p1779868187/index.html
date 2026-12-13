@@ -755,6 +755,74 @@
     .conclusion-hero { padding: 28px 22px; }
     .header-meta { gap: 16px; }
   }
+
+:root { color-scheme: light dark; --sum-bg: #faf2e8; --sum-acc: #b87333; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12110f; --bg-warm: #191714; --surface: #1d1b17; --surface-alt: #26231e;
+    --accent: #e09652; --accent-light: #f0ad6d; --accent-deep: #f5ba82;
+    --text-primary: #f0ece6; --text-body: #d4cdc3; --text-muted: #9e9488; --text-subtle: #7d7468;
+    --border: #332e28; --border-light: #292520;
+    --green: #68b880; --green-bg: #14291b; --blue: #6aa8d4; --blue-bg: #142330;
+    --red: #e07070; --red-bg: #2e1717; --yellow: #e0be5e; --yellow-bg: #2b2412;
+    --purple: #a892d4; --purple-bg: #231d30;
+    --sum-bg: #291e12; --sum-acc: #e09652;
+  }
+}
+@media (max-width: 640px) {
+  .page-wrapper { padding-left: 14px !important; padding-right: 14px !important; }
+}
+
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
+  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-acc, #b45309);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 16px 0 22px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-acc, #b45309);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  padding: 3px 0 3px 16px;
+  position: relative;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-acc, #b45309);
+  font-weight: 900;
+}
+html, body { max-width: 100%; overflow-wrap: break-word; }
+body { font-size: 16px !important; line-height: 1.68 !important; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+a[href] { display: inline-flex; align-items: center; }
+input[type="checkbox"], input[type="radio"] {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  flex-shrink: 0 !important;
+}
+svg, img, canvas, pre { max-width: 100%; }
+@media (max-width: 640px) {
+  table { display: block; overflow-x: auto; max-width: 100%; }
+}
+
 </style>
 </head>
 <body>
@@ -764,13 +832,20 @@
   <header class="report-header">
     <span class="header-label">Multi-Model Synthesis Report</span>
     <h1 class="header-title">训练计划 · 深度研判</h1>
-    <p class="header-subtitle">基于多份 AI 分析的系统性整合：两种训练策略的科学评估、个性化匹配与最终路径选择</p>
+    <p class="header-subtitle">核心结论：不选单一极端方案，将大重量突破与高频技术巩固做混合周期化整合最优。</p>
     <div class="header-meta">
       <span class="meta-item"><strong>输入</strong> 计划A（低频大强度）vs 计划B（高频中强度）</span>
       <span class="meta-item"><strong>模型</strong> DeepSeek · GLM · Qwen · MiMo</span>
       <span class="meta-item"><strong>结论</strong> 混合周期化策略</span>
     </div>
   </header>
+<div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">纯增力选高频中强度计划B（每周<span class="nw">3–4次</span>强化神经适应）。</div>
+  <div class="sum-item">计划A低频大强度契合突破心理，但伤病与波动风险高。</div>
+  <div class="sum-item">最优解非二选一，而是大重量与高频巩固混合周期化。</div>
+</div>
+
 
   <!-- ═══════════════ 1. CONSENSUS ═══════════════ -->
   <section class="section">
