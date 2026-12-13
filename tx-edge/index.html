@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 
 <h2>热备通道：docs / 健康 / 运动（tx 主写，shoc 拉取热备）</h2>
 <div class="card">
-<p>docs、健康记录、运动记录在国内主写后，shoc 每日拉取只读快照作热备，单写主、禁双向同步。shoc 侧拉取程序、定时（每日 02:30 CST）、校验与告警已建好，tx 只需按本节暴露只读接口即可接通。</p>
+<p>docs、健康记录、运动记录在国内主写后，shoc 每 15 分钟拉取只读快照作热备，单写主、禁双向同步。shoc 侧拉取程序、定时（每 15 分钟）、校验与告警已建好，tx 只需按本节暴露只读接口即可接通。</p>
 <h3>接口（tx 暴露，只读）</h3>
 <table>
 <tr><th>路径</th><th>方法</th><th>说明</th></tr>
@@ -87,14 +87,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <ul>
 <li>docsnew：语料目录整包（md 文件与索引），打包时点一致即可。</li>
 <li>health / exercise：PocketBase/SQLite 必须一致性快照（<code>VACUUM INTO</code> 或停写拷贝），禁止热拷贝正在写的 db 主文件；包内放 db 文件本体，shoc 拉后跑 <code>PRAGMA integrity_check</code>，不过不切换。</li>
-<li>每日生成一版快照，tx 侧保留最近 7 天；生成失败 manifest 不更新 sha256，shoc 自动跳过。</li>
+<li>每小时生成一版快照（健康/运动有新写入时尽快生成），tx 侧保留最近 7 天；生成失败 manifest 不更新 sha256，shoc 自动跳过。</li>
 <li>包内不放真实 secret 与凭据文件；配置只给样例。</li>
 </ul>
 <h3>shoc 侧行为（已建）</h3>
 <ul>
-<li>每日 02:30 CST 定时拉 manifest，比 sha256 只下变化包，校验哈希与 db 完整性后原子切换 <code>current/&lt;project&gt;</code>，保留 7 份快照。</li>
+<li>每 15 分钟定时拉 manifest，比 sha256 只下变化包，校验哈希与 db 完整性后原子切换 <code>current/&lt;project&gt;</code>，保留 7 份快照。</li>
 <li>拉取失败走 ntf alerts 告警；接口未就绪（401/404）记日志不覆盖现有热备。</li>
-<li>状态槽：tx 已认统一 token，manifest 对象格式实测 200（2026-12-13 11:43 清单 15 项目）；shoc 今晚 02:30 首轮定时拉取。注：health 与 exercise 两包大小与 sha256 相同，待 tx 核对是否误打包同一内容。</li>
+<li>状态槽：tx 已认统一 token，manifest 对象格式实测 200（2026-12-13 11:43 清单 15 项目）；shoc 已手动拉取验证并改每 15 分钟定时拉取；tx 快照生成频率须同步提到每小时，否则今日记录要等次日。注：health 与 exercise 两包大小与 sha256 相同，待 tx 核对是否误打包同一内容。</li>
 </ul>
 </div>
 
