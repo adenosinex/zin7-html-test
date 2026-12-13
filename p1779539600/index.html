@@ -172,6 +172,75 @@ body{background:var(--bg);color:var(--text);font-family:var(--fb);font-weight:40
 .d3{transition-delay:.24s}
 .d4{transition-delay:.32s}
 .d5{transition-delay:.4s}
+
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9; --bg2: #eef1f5; --surface: #ffffff; --card: #ffffff; --card-border: #dce2ea;
+  --accent: #0f8a58; --accent2: #5b4ae0; --accent3: #c47608; --red: #d4382c; --cyan: #0b8a86;
+  --text: #161a22; --t2: #4b5362; --t3: #6a7385; --t4: #8d96a6; --border: #dce2ea;
+  --sum-bg: #eaf8f1; --sum-acc: #0f8a58;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0d0f; --bg2: #121519; --surface: #181c22; --card: #1c2028; --card-border: #282e38;
+    --accent: #3ecf8e; --accent2: #8c7ff7; --accent3: #f39c12; --red: #ef6456; --cyan: #22ded9;
+    --text: #e8eaed; --t2: #b4bac4; --t3: #88919e; --t4: #5e6673; --border: #252b35;
+    --sum-bg: #122920; --sum-acc: #3ecf8e;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+.hero, section { overflow-x: clip; }
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
+  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-acc, #b45309);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 16px auto 22px;
+  max-width: 1000px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-acc, #b45309);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: var(--text, var(--text-primary, var(--text-dark, inherit)));
+  padding: 3px 0 3px 16px;
+  position: relative;
+  text-align: left;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-acc, #b45309);
+  font-weight: 900;
+}
+html, body { max-width: 100%; overflow-x: hidden; overflow-wrap: break-word; }
+body { font-size: 16px !important; line-height: 1.68 !important; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .tag[onclick] {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+a[href] { display: inline-flex; align-items: center; }
+svg, img, canvas, pre { max-width: 100%; }
+.rv, .reveal, .fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+@media (max-width: 640px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .metric-card, .visual-panel, .data-panel { min-width: 0 !important; max-width: 100% !important; }
+  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
+  nav { overflow-x: auto; max-width: 100%; }
+}
+
 </style>
 </head>
 <body>
@@ -181,7 +250,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--fb);font-weight:40
   <div class="hero-c">
     <div class="hero-tag"><span class="dot"></span>LLM Business Ecology</div>
     <h1 class="hero-t">大模型商业生态的<br><em>底层秘密</em></h1>
-    <p class="hero-s">关于算力转售、开源生态和定价权的博弈。当 DeepSeek 官方打到 2.5 折，第三方平台为什么不敢跟？</p>
+    <p class="hero-s">核心结论：第三方 MaaS 平台靠独立部署与极限吞吐赚算力差价；当 DeepSeek 官方打到 <span class="nw">2.5 折</span>时，受硬件折旧与电费硬成本约束难以跟进。</p>
     <div class="hero-meta">
       <div class="hero-meta-item">TYPE <span>· 行业拆解</span></div>
       <div class="hero-meta-item">DEPTH <span>· 三层深度</span></div>
@@ -189,6 +258,13 @@ body{background:var(--bg);color:var(--text);font-family:var(--fb);font-weight:40
     </div>
   </div>
 </section>
+<div style="max-width:1000px;margin:0 auto;padding:0 16px;"><div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">算力市场分云巨头、MaaS调度商与垂直黑马三层。</div>
+  <div class="sum-item">第三方平台独立部署开源权重，靠榨干单卡吞吐盈利。</div>
+  <div class="sum-item">DeepSeek打<span class="nw">2.5折</span>时，第三方受硬成本约束难跟进。</div>
+</div>
+</div>
 
 <!-- ═══════════════ SECTION 1: 谁在背后 ═══════════════ -->
 <section class="sec">
@@ -367,7 +443,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--fb);font-weight:40
       <div class="adv-row">
         <div class="adv-label">第三方平台</div>
         <div class="adv-track"><div class="adv-fill red" data-width="75"></div></div>
-        <div class="adv-val">$2-3/h</div>
+        <div class="adv-val"><span class="nw">2 美元</span>-3/h</div>
       </div>
       <div style="margin-top:1.5rem;font-family:var(--fm);font-size:.65rem;color:var(--t3);letter-spacing:.06em;margin-bottom:1rem">定价策略</div>
       <div class="adv-row">
@@ -424,7 +500,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--fb);font-weight:40
       <div class="compare-cell" style="border-color:rgba(62,207,142,.2)">
         <div class="cc-label" style="color:var(--accent)">DeepSeek 官方 API</div>
         <div class="price-callout" style="background:transparent;border:none;padding:0;margin:0">
-          <div class="pc-price">$0.1-0.3 <span class="pc-unit">/百万 Token</span></div>
+          <div class="pc-price"><span class="nw">0.1 美元</span>-0.3 <span class="pc-unit">/百万 Token</span></div>
         </div>
         <div class="cc-body" style="margin-top:.8rem">
           直接调用 DeepSeek 服务器。<br>性价比高到恐怖。<br>但偶尔会<strong>断网、宕机</strong>。<br>隐私隔离取决于你对 DeepSeek 的信任。
@@ -433,7 +509,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--fb);font-weight:40
       <div class="compare-cell" style="border-color:rgba(231,76,60,.2)">
         <div class="cc-label" style="color:var(--red)">OpenRouter 第三方平台</div>
         <div class="price-callout" style="background:transparent;border:none;padding:0;margin:0">
-          <div class="pc-price" style="color:var(--red)">$1.5-2.4 <span class="pc-unit">/百万 Token</span></div>
+          <div class="pc-price" style="color:var(--red)"><span class="nw">1.5 美元</span>-2.4 <span class="pc-unit">/百万 Token</span></div>
         </div>
         <div class="cc-body" style="margin-top:.8rem">
           通过 OpenRouter 路由。<br>价格是官方的 <strong>5-10 倍</strong>。<br>但提供免翻墙、合规节点、<br>多路由高可用。
