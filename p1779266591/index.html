@@ -330,6 +330,76 @@
     .plan-items { grid-template-columns: 1fr 1fr; }
     .nav { padding: 0 1rem; }
   }
+
+:root { color-scheme: light dark; --sum-bg: #fcf6e8; --sum-acc: #b8860b; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12110e; --surface: #1b1915; --surface-alt: #23201b;
+    --border: #332f28; --border-strong: #453f36;
+    --accent: #e5b33d; --accent-light: #f0c55e;
+    --text: #f0ece4; --text-secondary: #c4bdb2; --text-muted: #968e82;
+    --green: #5ec276; --red: #eb6b6b; --blue: #6aa8e0; --purple: #b08ee0; --orange: #e09b58;
+    --sum-bg: #2b2310; --sum-acc: #e5b33d;
+  }
+}
+.nav { overflow-x: auto; max-width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.nav a, .nav-brand { white-space: nowrap; padding: 8px 12px !important; }
+@media (max-width: 640px) {
+  .wrapper { padding-left: 14px !important; padding-right: 14px !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+.hero, section { overflow-x: clip; }
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
+  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-acc, #b45309);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 16px auto 22px;
+  max-width: 1000px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-acc, #b45309);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: var(--text, var(--text-primary, var(--text-dark, inherit)));
+  padding: 3px 0 3px 16px;
+  position: relative;
+  text-align: left;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-acc, #b45309);
+  font-weight: 900;
+}
+html, body { max-width: 100%; overflow-x: hidden; overflow-wrap: break-word; }
+body { font-size: 16px !important; line-height: 1.68 !important; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .tag[onclick] {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+a[href] { display: inline-flex; align-items: center; }
+svg, img, canvas, pre { max-width: 100%; }
+.rv, .reveal, .fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+@media (max-width: 640px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .metric-card, .visual-panel, .data-panel { min-width: 0 !important; max-width: 100% !important; }
+  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
+  nav { overflow-x: auto; max-width: 100%; }
+}
+
 </style>
 </head>
 <body>
@@ -350,11 +420,17 @@
   <section class="hero">
     <h1>豆干 · 鸡蛋 · 米饭<br>蛋白质搭配与热量效率</h1>
     <p class="lead">
-      大豆 + 谷物互补是否真的热量爆炸？不同热量预算下如何调整蛋白来源？
+      核心结论：大米配大豆在 <span class="nw">2100 大卡</span>内拿足蛋白完全不超热量，真正的瓶颈是适口性与消化负担；控热量须按每百大卡蛋白效率选食材。
     </p>
   </section>
 
-  <div class="divider"></div>
+  <div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">大米配大豆在<span class="nw">2100大卡</span>内可获<span class="nw">80-90g</span>蛋白。</div>
+  <div class="sum-item">纯吃黄豆痛点是<span class="nw">340g</span>熟豆胀气难咽，而非热量超标。</div>
+  <div class="sum-item">控热量优先选鸡胸肉、北豆腐、豆干与鸡蛋提效率。</div>
+</div>
+<div class="divider"></div>
 
   <!-- ═══ 01 验证 ═══ -->
   <section class="section" id="verify">
