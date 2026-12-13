@@ -56,14 +56,25 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 
 <h2>热备通道：docs / 健康 / 运动（tx 主写，shoc 拉取热备）</h2>
 <div class="card">
-<p>docs、健康记录、运动记录在国内主写后，shoc 每 15 分钟拉取只读快照作热备，单写主、禁双向同步。shoc 侧拉取程序、定时（每 15 分钟）、校验与告警已建好，tx 只需按本节暴露只读接口即可接通。</p>
+<p>docs、健康记录、运动记录在国内主写后，shoc 每 1 分钟增量拉取作接近实时热备（写入后约 1 分钟内同步），单写主、禁双向同步。shoc 侧拉取程序、定时（每 1 分钟）、校验与告警已建好，tx 只需按本节暴露只读接口即可接通。</p>
 <h3>接口（tx 暴露，只读）</h3>
 <table>
 <tr><th>路径</th><th>方法</th><th>说明</th></tr>
 <tr><td><code>GET /sync/health</code></td><td>GET</td><td>无鉴权，返回 <code>ok</code>。状态：已通（2026-12-13 实测 200）</td></tr>
 <tr><td><code>GET /sync/manifest.json</code></td><td>GET/HEAD</td><td>快照清单，Bearer 鉴权。状态：已通（2026-12-13 实测 Bearer 200，?token= 查询串 401）</td></tr>
 <tr><td><code>GET /sync/blobs/{{project}}.tar.zst</code></td><td>GET/HEAD，支持 Range</td><td>按项目快照包，Bearer 鉴权；也接受 .tar.gz</td></tr>
+<tr><td><code>GET /sync/changes.json?since=&lt;cursor&gt;</code></td><td>GET</td><td><b>增量接口（接近实时主力，待 tx 实现）</b>，Bearer 鉴权，见下节。状态：2026-12-13 实测 404，shoc 已兼容、自动回退整包</td></tr>
+<tr><td><code>GET /sync/blobs/files/&lt;sha256&gt;</code></td><td>GET/HEAD，支持 Range</td><td>docsnew 变化文件按内容哈希取本体，Bearer 鉴权</td></tr>
 </table>
+<h3>增量接口（只传变化，不膨胀）</h3>
+<ul>
+<li>原则：流量接近实际数据变化。健康一条记录整包 217KB、单行 JSON gzip 约 70B；docs 一篇笔记整包 7.0MB、文件本体数 KB。整包只作每日基线与兜底，日常走增量。</li>
+<li><code>changes.json</code> 请求时由 tx 直接查库生成，不需周期生成快照：health/exercise 按 <code>updated_ms</code>/<code>updated</code> 水位取变化行（删除用 tombstone 或 <code>deleted</code> 标记行），docsnew 按文件哈希清单比对取变化文件。无变化返回 <code>{"cursor":"&lt;head&gt;","projects":{}}</code> 约 100B。</li>
+<li>响应格式：<code>{"cursor":"&lt;不透明游标&gt;","projects":{"health":{"tables":{"health_records":{"upserts":[&lt;整行&gt;],"deletes":["&lt;id&gt;"]}}},"docsnew":{"files":[{"path":"docsnew/data/x.md","sha256":"...","size":123}],"deleted":["docsnew/data/y.md"]}}}</code>。health 与 exercise 同一 PocketBase 实例，表可合并在 health 下一并返回，不再两包重复打包。</li>
+<li><code>since</code> 为空或 0 返回基线游标加空 projects；游标超出 tx 保留期（建议保留 7 天变化）返回 410，shoc 自动拉整包基线后重新对齐游标。</li>
+<li>频率与流量：shoc 每 1 分钟轮询，空响应约 100B 加请求头，每天轮询流量约 1MB 以内；实际变化按行/文件本体计，日常健康加运动加数篇笔记每天合计通常不足 100KB。最低可到 30 秒轮询（单次请求实测约 5 秒、CPU 可忽略），1 分钟已接近实时且不给 tx 压力，不必写入触发 webhook。</li>
+<li>整包基线：每日生成一版即可；<b>只在数据变化时重新打包</b>，打包须确定性（文件名排序、固定 mtime/owner），无变化 manifest sha256 必须稳定，否则 shoc 每轮误下整包。manifest 请支持 ETag/304（已实测支持）。</li>
+</ul>
 <h3>统一 token</h3>
 <ul>
 <li>与 vidlib/magnet 同一个统一 token，不另设同步 token。请求头：<code>Authorization: Bearer &lt;统一token&gt;</code>。</li>
@@ -87,14 +98,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <ul>
 <li>docsnew：语料目录整包（md 文件与索引），打包时点一致即可。</li>
 <li>health / exercise：PocketBase/SQLite 必须一致性快照（<code>VACUUM INTO</code> 或停写拷贝），禁止热拷贝正在写的 db 主文件；包内放 db 文件本体，shoc 拉后跑 <code>PRAGMA integrity_check</code>，不过不切换。</li>
-<li>每小时生成一版快照（健康/运动有新写入时尽快生成），tx 侧保留最近 7 天；生成失败 manifest 不更新 sha256，shoc 自动跳过。</li>
+<li>整包每日生成一版基线（或数据变化后生成），tx 侧保留最近 7 天；生成失败 manifest 不更新 sha256，shoc 自动跳过。分钟级同步靠增量接口，不靠整包频率。</li>
 <li>包内不放真实 secret 与凭据文件；配置只给样例。</li>
 </ul>
 <h3>shoc 侧行为（已建）</h3>
 <ul>
-<li>每 15 分钟定时拉 manifest，比 sha256 只下变化包，校验哈希与 db 完整性后原子切换 <code>current/&lt;project&gt;</code>，保留 7 份快照。</li>
+<li>每 1 分钟轮询增量接口，变化行 upsert 进热备 db、变化文件按哈希落盘，校验完整性后原子切换 <code>current/&lt;project&gt;</code>，保留 20 份快照（增量快照硬链接克隆，不膨胀磁盘）；增量接口未就绪时自动回退 manifest 整包（ETag 条件请求，只下 sha 变化包），每小时整包对账一次。告警节流每小时至多一条。</li>
 <li>拉取失败走 ntf alerts 告警；接口未就绪（401/404）记日志不覆盖现有热备。</li>
-<li>状态槽：tx 已认统一 token，manifest 对象格式实测 200（2026-12-13 11:43 清单 15 项目）；shoc 已手动拉取验证并改每 15 分钟定时拉取；tx 快照生成频率须同步提到每小时，否则今日记录要等次日。注：health 与 exercise 两包大小与 sha256 相同，待 tx 核对是否误打包同一内容。</li>
+<li>状态槽：tx 已认统一 token，manifest 对象格式实测 200（2026-12-13 11:43 清单 15 项目）；shoc 已改每 1 分钟轮询并兼容增量接口（本地模拟全链路验证）；tx 待实现 changes.json 增量接口，在此之前整包回退、同步速度取决于 tx 快照生成频率。注：health 与 exercise 两包同大小同 sha256 已定性为同一 PocketBase 实例重复打包，非数据丢失，增量接口合并返回即可消除。</li>
 </ul>
 </div>
 
