@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中文 ASR 语音转写横向评测：火山豆包 vs Mac ASR vs 阿里云</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --text: #0f172a;
+    --text-2: #334155;
+    --text-3: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+
+    --good: #15803d;
+    --good-bg: #dcfce7;
+    --good-bd: #86efac;
+
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --warn-bd: #fcd34d;
+
+    --bad: #b91c1c;
+    --bad-bg: #fee2e2;
+    --bad-bd: #fca5a5;
+
+    --info: #3730a3;
+    --info-bg: #e0e7ff;
+    --info-bd: #a5b4fc;
+
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+    --radius: 10px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --text: #f1f5f9;
+    --text-2: #cbd5e1;
+    --text-3: #94a3b8;
+    --border: #1f2937;
+    --accent: #60a5fa;
+    --accent-bg: #172554;
+
+    --good: #86efac;
+    --good-bg: #052e16;
+    --good-bd: #166534;
+
+    --warn: #fde68a;
+    --warn-bg: #451a03;
+    --warn-bd: #b45309;
+
+    --bad: #fecaca;
+    --bad-bg: #450a0a;
+    --bad-bd: #991b1b;
+
+    --info: #c7d2fe;
+    --info-bg: #1e1b4b;
+    --info-bd: #4338ca;
+
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.68;
+    font-size: 14.5px;
+  }
+
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 26px 20px 64px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    font-size: 12px;
+    color: var(--text-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Sticky Nav */
+  nav.toc {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  nav.toc a {
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 7px;
+  }
+  nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+  section { margin-bottom: 36px; }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 6px;
+    font-size: 18.5px;
+    font-weight: 700;
+  }
+  .sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .sec-sub {
+    margin: 0 0 16px;
+    font-size: 13.8px;
+    color: var(--text-3);
+  }
+
+  /* Grid & Cards */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .rank-1 { border-top: 4px solid #16a34a; }
+  .rank-2 { border-top: 4px solid #d97706; }
+  .rank-3 { border-top: 4px solid #dc2626; }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .card-title { font-size: 16px; font-weight: 700; margin: 0; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge.good { background: var(--good-bg); color: var(--good); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.bad  { background: var(--bad-bg); color: var(--bad); }
+  .badge.info { background: var(--info-bg); color: var(--info); }
+
+  .kpi-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 6px 0 10px;
+  }
+  .kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .kpi-lbl { font-size: 12px; color: var(--text-3); }
+
+  .list-clean {
+    margin: 0;
+    padding-left: 17px;
+    font-size: 13.4px;
+    color: var(--text-2);
+  }
+  .list-clean li { margin-bottom: 5px; }
+  .list-clean li:last-child { margin-bottom: 0; }
+
+  /* Chart panel */
+  .chart-card {
+    margin-top: 16px;
+    margin-bottom: 16px;
+  }
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+  .chart-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: var(--text);
+  }
+  .bar-item { margin-bottom: 11px; }
+  .bar-item:last-child { margin-bottom: 0; }
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.8px;
+    margin-bottom: 4px;
+    color: var(--text-2);
+  }
+  .bar-bg {
+    height: 10px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+  }
+  .seg-bad  { background: #dc2626; }
+  .seg-warn { background: #f59e0b; }
+  .seg-good { background: #16a34a; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  th, td {
+    padding: 10px 13px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-2);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface-2); }
+
+  /* Diff Section */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .dot.good { background: var(--good-bg); border: 1px solid var(--good-bd); }
+  .dot.warn { background: var(--warn-bg); border: 1px solid var(--warn-bd); }
+  .dot.bad  { background: var(--bad-bg); border: 1px solid var(--bad-bd); }
+  .dot.info { background: var(--info-bg); border: 1px solid var(--info-bd); }
+
+  .transcript {
+    font-size: 14px;
+    line-height: 1.92;
+    color: var(--text);
+  }
+  .transcript p { margin: 0 0 10px; }
+  .transcript p:last-child { margin-bottom: 0; }
+
+  mark {
+    padding: 1px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  mark.good { background: var(--good-bg); color: var(--good); border-bottom: 1.5px solid var(--good-bd); }
+  mark.warn { background: var(--warn-bg); color: var(--warn); border-bottom: 1.5px solid var(--warn-bd); }
+  mark.bad  { background: var(--bad-bg); color: var(--bad); border-bottom: 1.5px solid var(--bad-bd); }
+  mark.info { background: var(--info-bg); color: var(--info); border-bottom: 1.5px solid var(--info-bd); }
+
+  .callout {
+    margin-top: 14px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    background: var(--accent-bg);
+    border-left: 4px solid var(--accent);
+    font-size: 13.4px;
+    color: var(--text);
+  }
+
+  /* Reason cards */
+  .tag-num {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-bg);
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+  .reason-p {
+    margin: 8px 0;
+    font-size: 13.5px;
+    color: var(--text-2);
+  }
+
+  /* Scenario selector */
+  .selector-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-top: 16px;
+    box-shadow: var(--shadow);
+  }
+  .scenario-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .scenario-out {
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 13.8px;
+  }
+  .flow-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .step-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .arrow { color: var(--accent); font-weight: 700; }
+
+  .hidden { display: none !important; }
+
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 90vw;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-size: 13.3px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    display: none;
+    align-items: center;
+    gap: 12px;
+    z-index: 100;
+  }
+  #toast button {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  footer {
+    margin-top: 38px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.2px;
+    color: var(--text-3);
+  }
+
+  @media (max-width: 920px) {
+    .grid-3, .grid-2, .chart-grid { grid-template-columns: 1fr; }
+  }
+  @media print {
+    nav.toc, .actions, .scenario-tabs, #toast { display: none !important; }
+    body { background: #fff; color: #000; }
+    .card, .table-wrap, .selector-box { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>中文 ASR 语音转写效果对比、原因分析与用途指南</h1>
+      <div class="meta-row">
+        <span class="pill">样本：张异宾老讲座抖音切片（约 470 字）</span>
+        <span class="pill">声学条件：历史底噪 + 教室混响 + 南方口音 + 政经专词</span>
+        <span class="pill">参评引擎：火山豆包 / Mac ASR / 阿里云</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="themeBtn" type="button">深色模式</button>
+      <button class="btn" onclick="window.print()" type="button">打印 / 导出 PDF</button>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#s1">1. 效果总览与误差结构</a>
+    <a href="#s2">2. 全文高亮与 12 处节点对照</a>
+    <a href="#s3">3. 底层原因分析（为何阿里垫底）</a>
+    <a href="#s4">4. 用途介绍与选型流水线</a>
+  </nav>
+
+  <!-- Section 1 -->
+  <section id="s1">
+    <h2 class="sec-head"><span class="sec-num">1</span>效果总览与误差结构</h2>
+    <p class="sec-sub">在脏音频压力测试下，单纯看字错误率（CER）不足以评估可用性；决定能否直接进入下游（尤其是喂给 LLM 摘要分析）的核心指标，是错误属于<strong>显性可自愈错字</strong>还是<strong>隐性语义破坏</strong>。</p>
+
+    <div class="grid-3">
+      <div class="card rank-1">
+        <div class="card-top">
+          <h3 class="card-title">第 1 名：火山豆包</h3>
+          <span class="badge good">信息零损 / 工程首选</span>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-val">~1% – 2%</span>
+          <span class="kpi-lbl">估算字错误率 (CER)</span>
+        </div>
+        <ul class="list-clean">
+          <li><strong>实体保真最佳：</strong>完整保住“权力、美色”“报纸”“南京街上宝马已经”及两次“布尔乔亚”。</li>
+          <li><strong>断句符合逻辑：</strong>未劈开偏正定语，如实保留说话人“学术衔头、头衔”的自我修正。</li>
+          <li><strong>错字一眼可纠：</strong>仅“人的撒豆”“怀恋”两处显性硬错，LLM 可直接还原近 100% 原意。</li>
+        </ul>
+      </div>
+
+      <div class="card rank-2">
+        <div class="card-top">
+          <h3 class="card-title">第 2 名：Mac ASR（端侧）</h3>
+          <span class="badge warn">本地惊艳 / 局部幻觉</span>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-val">~2.5% – 3.5%</span>
+          <span class="kpi-lbl">估算字错误率 (CER)</span>
+        </div>
+        <ul class="list-clean">
+          <li><strong>唯一全对“沙漏”：</strong>4 次“沙漏”零失误，同时准确拿下“权力、美色”和“怀里还揣着”。</li>
+          <li><strong>幻觉风险突出：</strong>凭空插入“日本”，并将“南京街上宝马已经”脑补成“南街的宝马营”。</li>
+          <li><strong>机械分段断层：</strong>将“青年人”与“膜拜的对象”硬劈为两个自然段。</li>
+        </ul>
+      </div>
+
+      <div class="card rank-3">
+        <div class="card-top">
+          <h3 class="card-title">第 3 名：阿里云</h3>
+          <span class="badge bad">语义损耗高 / 慎裸用</span>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-val">~3% – 5%</span>
+          <span class="kpi-lbl">估算字错误率 (CER)</span>
+        </div>
+        <ul class="list-clean">
+          <li><strong>隐性错词杀伤大：</strong>“权力、美色”→“权利。每次”，“报纸”→“报酬”，“南京街上”→“满街跑”。</li>
+          <li><strong>短时记忆断档：</strong>同词 15 字内漂移（沙漏→沙头，布尔乔亚→过尔乔亚）。</li>
+          <li><strong>局部亮点：</strong>准确落地“怀里还揣着”与“学术衔头、头衔”，自动过滤“嗯”等语气词。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="chart-grid">
+        <div>
+          <p class="chart-title">估算字错误率区间对比（越低越好）</p>
+          <div class="bar-item">
+            <div class="bar-meta"><span>火山豆包</span><strong>1% – 2%</strong></div>
+            <div class="bar-bg"><div class="seg-good" style="width: 28%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span>Mac ASR（端侧）</span><strong>2.5% – 3.5%</strong></div>
+            <div class="bar-bg"><div class="seg-warn" style="width: 56%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span>阿里云</span><strong>3% – 5%</strong></div>
+            <div class="bar-bg"><div class="seg-bad" style="width: 86%;"></div></div>
+          </div>
+        </div>
+
+        <div>
+          <p class="chart-title">12 处关键测试节点失误构成（红=语义破坏/幻觉，黄=显性瑕疵）</p>
+          <div class="bar-item">
+            <div class="bar-meta"><span>火山豆包（0 严重 / 2 显性）</span><strong>共 2 处</strong></div>
+            <div class="bar-bg">
+              <div class="seg-warn" style="width: 17%;"></div>
+            </div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span>Mac ASR（6 严重 / 2 显性）</span><strong>共 8 处</strong></div>
+            <div class="bar-bg">
+              <div class="seg-bad" style="width: 50%;"></div>
+              <div class="seg-warn" style="width: 17%;"></div>
+            </div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta"><span>阿里云（6 严重 / 2 显性）</span><strong>共 8 处</strong></div>
+            <div class="bar-bg">
+              <div class="seg-bad" style="width: 50%;"></div>
+              <div class="seg-warn" style="width: 17%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>评估维度</th>
+            <th>火山豆包（云端）</th>
+            <th>Mac ASR（本地端侧）</th>
+            <th>阿里云（云端）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>估算字错误率 (CER)</strong></td>
+            <td><span class="badge good">~1% – 2%</span></td>
+            <td><span class="badge warn">~2.5% – 3.5%</span></td>
+            <td><span class="badge bad">~3% – 5%</span></td>
+          </tr>
+          <tr>
+            <td><strong>核心意象保真度</strong></td>
+            <td>极稳（权力美色、报纸、南京全在）</td>
+            <td>较稳（沙漏、布尔乔亚、怀里全在）</td>
+            <td>偏弱（丢失美色、报纸、南京坐标）</td>
+          </tr>
+          <tr>
+            <td><strong>跨句上下文一致性</strong></td>
+            <td>良好（仅 1 次“沙漏”漏成“撒豆”）</td>
+            <td>较好（“沙漏”“布尔乔亚”全保持）</td>
+            <td>较差（“沙漏/布尔乔亚”均前后漂移）</td>
+          </tr>
+          <tr>
+            <td><strong>断句与标点质量</strong></td>
+            <td>贴合自然语义停顿</td>
+            <td>书面标点丰富，但跨段劈开定语</td>
+            <td>多次在短语/从句中间强行句号</td>
+          </tr>
+          <tr>
+            <td><strong>错误指纹特征</strong></td>
+            <td>显性错字（撒豆、怀恋）</td>
+            <td>凭空脑补（日本、宝马营、方向）</td>
+            <td>高频合法词覆盖（权利、每次、报酬、满街跑）</td>
+          </tr>
+          <tr>
+            <td><strong>直接喂给 LLM 风险</strong></td>
+            <td><span class="badge good">极低</span>（自动纠偏，事实零损）</td>
+            <td><span class="badge warn">中等</span>（“日本”“报酬”无法文本自愈）</td>
+            <td><span class="badge bad">较高</span>（核心论据和实体已被洗掉）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 2 -->
+  <section id="s2">
+    <h2 class="sec-head"><span class="sec-num">2</span>全文高亮与 12 处节点对照</h2>
+    <p class="sec-sub">悬停或点击任意彩色词条可查看单点诊断；支持切换至“12 处关键节点对照表”并按引擎筛选失误。</p>
+
+    <div class="toolbar">
+      <div class="legend">
+        <span><i class="dot good"></i>精准命中 / 亮点</span>
+        <span><i class="dot warn"></i>显性错字 / 轻瑕疵</span>
+        <span><i class="dot bad"></i>语义破坏 / 幻觉 / 错切</span>
+        <span><i class="dot info"></i>三方交叉验证焦点</span>
+      </div>
+      <div class="actions">
+        <button class="btn active" id="btnParallel" type="button">三栏全文对照</button>
+        <button class="btn" id="btnTable" type="button">12 节点明细表</button>
+      </div>
+    </div>
+
+    <div id="viewParallel" class="grid-3">
+      <!-- Doubao -->
+      <div class="card">
+        <div class="card-top">
+          <h3 class="card-title">火山豆包</h3>
+          <span class="badge good">第 1 名</span>
+        </div>
+        <div class="transcript">
+          <p>说了一个意思，就是在今天中国这个社会里，实际上生活呢，从来没有过。当然我想说从来没有过，是我们经历的这个生活啊，从来没有像这样子被剧烈的撕裂，撕裂开。也就是在这个物化市场的，嗯，这种生存过程当中，我说呢，实际上人的生存被断裂为两截。有一种人呢，是在这个竞争的沙漏世界当中，市场经济<mark class="warn" data-tip="轻微瑕疵：‘上’疑似原话‘实际上’或‘像’的谐音/漏字，不影响理解。">上</mark>是个沙漏模型，就是他永远是最具能力的人在市场的最高点，获得<mark class="good" data-tip="核心意象保真：完整保住‘金钱、权力、美色’。">金钱、权力、美色</mark>。绝大部分<mark class="warn" data-tip="显性错字：前句刚认出‘沙漏’，此处错成‘人的撒豆’（应为‘人在沙漏’），一眼可纠偏。">人的撒豆</mark>社会里面是沦落到社会底层的。因此在这个社会里面第一部分人我们现在不叫资本家，不叫资产阶级，现在叫成功人士。所有的<mark class="good" data-tip="独家胜出：三家中唯一准确识别‘报纸’，另两家均翻车为‘报酬’。">报纸</mark>都是这样讲，过去叫<mark class="good" data-tip="专词稳定：首次‘布尔乔亚’准确。">布尔乔亚</mark>，中国的30年代的，上一世纪30年的<mark class="good" data-tip="专词稳定：二次‘布尔乔亚’保持一致。">布尔乔亚</mark>。另一种人就是跌落到沙漏底层的，现在叫弱势群体，而不叫被压迫阶级。这个话语的转换是非常的微妙的。你看，换一种话语，就变成另外一种东西了。<mark class="good" data-tip="断句胜出：完整保住偏正短语‘青年人膜拜的对象’，未被硬切。">成功人士变成我们每一个青年人膜拜的对象</mark>。我自己认为这是非常<mark class="info" data-tip="三方声学悬案：豆包=可恶，Mac=可耻，阿里云=可悲。老录音+南方口音下三词语义均通，属模型先验盲猜。">可恶</mark>的。在第一种人那里，可能银行里有着无数的金钱，他可能开着宝马、奔驰，<mark class="good" data-tip="独家胜出：完整保住关键地域与时代坐标‘南京街上宝马已经’。">南京街上宝马已经</mark>慢慢多起来了。拥着美人。我们班上最漂亮最最那个好看的那些<mark class="info" data-tip="三方实锤：三款独立引擎均输出‘演员’，基本证实原音频发音即为此词。">演员</mark>都嫁给百万富翁了。甚至现在最新的中国现象是，甚至<mark class="warn" data-tip="显性错字：应为‘怀里’，‘怀恋+揣着’语法冲突，纯声学拼词未触发常识校验，但极易自动修复。">怀恋</mark>还揣着博士学位，南京大学毕业，并拥有众多令人羡慕的<mark class="good" data-tip="逐字还原：如实保留说话人先说‘衔头’再更正为‘头衔’的痕迹。">学术衔头、头衔</mark>和官品。</p>
+        </div>
+      </div>
+
+      <!-- Mac ASR -->
+      <div class="card">
+        <div class="card-top">
+          <h3 class="card-title">Mac ASR（端侧）</h3>
+          <span class="badge warn">第 2 名</span>
+        </div>
+        <div class="transcript">
+          <p>说了一个意思，就是在今天中国这个社会，实际上生活呢，从来没有过。当然，我讲过从来没有过，是我们经历的这种生活啊，从来没有像这样子被剧烈的撕裂撕裂开。也就是在这个物化市场的这种生存过程当中，我说呢，<mark class="bad" data-tip="音近压缩病句：‘实际上人的生存’被缩成‘是将人自身’，导致句式不通。">是将人自身</mark>被断裂为两截。有一种人呢，是在这个竞争的沙漏世界当中，市场经济上的沙漏模型，就是他永远是最具能力的人在市场的最高顶，获得<mark class="good" data-tip="核心意象保真：准确保住‘金钱、权力、美色’。">金钱、权力、美色</mark>。</p>
+          <p><mark class="good" data-tip="独家全胜：三家中唯一 4 次‘沙漏’全部命中且无语病。">绝大部分人在沙漏社会里面是沦落到社会底层的。</mark>因此，在这个社会里面，第一部分人，我们现在不叫资本家，不叫资产阶级，现在叫成功人士。所有的<mark class="bad" data-tip="隐性错词：把‘报纸’误听成‘报酬’，在政经语境下极易误导读者。">报酬</mark>是这样叫：过去叫布尔乔亚，中国的三十年代，<mark class="bad" data-tip="严重幻觉：无中生有插出‘日本’，彻底扭曲历史语境且下游无法靠文本纠偏。">日本</mark>上世纪三十年代，布尔乔亚。另一种人就是跌落到沙漏底层的，现在叫弱势群体，而不叫被压迫阶级。这个话语的转换是非常的微妙。<mark class="bad" data-tip="语义漂移：原话‘你看…另外一种东西’变为‘其他…另外一个方向’，削弱了批判锋芒。">其他换一种话语，就变另外一个方向</mark>，成功人士变成我们每一个<mark class="bad" data-tip="断句+分段双重车祸：将定语‘青年人’与中心语‘膜拜的对象’硬劈为两段。">青年人。</mark></p>
+          <p><mark class="bad" data-tip="接上句：被机械换行切到下段开头的中心语。">膜拜的对象</mark>，我自己认为是非常<mark class="info" data-tip="三方声学悬案：豆包=可恶，Mac=可耻，阿里云=可悲。">可耻</mark>。在第一种人那里，可能银行里有着无数的金钱，他可能开着宝马奔驰，<mark class="bad" data-tip="专名脑补：‘南京街上宝马已经’被硬拼成‘南街的宝马营’。">南街的宝马营</mark>慢慢多起来，拥着美人。<mark class="warn" data-tip="高频词覆盖：原话‘我们班上’被更常见的‘我们发现’抢答覆盖。">我们发现</mark>最漂亮、最最那个好看的那些<mark class="info" data-tip="三方实锤：三家独立引擎均输出‘演员’。">演员</mark>都嫁给百万富翁了。甚至现在最新的中国现象是，甚至<mark class="good" data-tip="动宾搭配准确：正确识别‘怀里还揣着’，胜过豆包的‘怀恋’。">怀里还揣着</mark>博士学位，南京大学毕业，并拥有众多令人羡慕的<mark class="warn" data-tip="未识别倒装口误：将‘学术衔头、头衔’强行拼成‘学术、显功头衔’。">学术、显功</mark>头衔和官品。</p>
+        </div>
+      </div>
+
+      <!-- Aliyun -->
+      <div class="card">
+        <div class="card-top">
+          <h3 class="card-title">阿里云</h3>
+          <span class="badge bad">第 3 名</span>
+        </div>
+        <div class="transcript">
+          <p>说了一个意思，就是在今天中国这个社会里，实际上生活呢，从来没有过。当然我讲过，从来没有过，是我们经历的这个生活啊，从来没有像这样子被剧烈的撕裂、撕裂开，<mark class="warn" data-tip="句界错位：将状语从句硬切给上一句，导致前句残缺、后句冗余。">也就是在这个物化市场的这种生存过程当中。</mark>我说的是说人的生存被断裂为两截，有一种人呢是在这个竞争的沙漏世界当中，市场经济上是个沙漏模型，就是他永远是最具能力的人在市场的最高点获得金钱<mark class="bad" data-tip="严重语义崩坏：同音异义‘权利’替代‘权力’，且‘美色’错听为‘每次’并划给下句，直接丢失核心意象。">权利。每次</mark>绝大部分人在<mark class="bad" data-tip="短时记忆缺失：前两句刚认出‘沙漏’，此处退化成‘沙头’，且‘沦落到’听成‘沦落了’。">沙头社会里面是沦落了</mark>社会底层的，因此在这个社会里面，第一部分人我们现在不叫资本家，不叫资产阶级，现在叫成功人士，所有的<mark class="bad" data-tip="隐性错词：将‘报纸’误听为‘报酬’，极易误导以为在讨论薪酬分配。">报酬</mark>是这样讲，过去叫布尔乔亚。中国的30年代，上世纪30年代，<mark class="bad" data-tip="同词漂移：相隔不到 15 字，首次对、二次变成‘过尔乔亚’，暴露无状态/短窗口解码短板。">过尔乔亚</mark>。另一种人就是跌落到沙漏底层的，现在叫弱势群体，而不叫被压迫阶级。这个话语的转换是非常的微妙，给他换一种话语，就变成另外一种东西。而成功人士变成我们每一个<mark class="bad" data-tip="VAD 停顿硬切：把完整的偏正短语‘青年人膜拜的对象’从中间劈开。">青年人。膜拜的对象</mark>，我自己认为是非常<mark class="info" data-tip="三方声学悬案：豆包=可恶，Mac=可耻，阿里云=可悲。">可悲</mark>的。在第一种人那里，可能银行里有着无数的金钱，他可能开着宝马、奔驰，<mark class="bad" data-tip="高频俗语脑补：将‘南京街上宝马已经’脑补为‘满街跑，宝马也能’，彻底丢失南京坐标。">满街跑，宝马也能</mark>慢慢多起来，拥着美人。我们班上最漂亮、最最那个好看的那些<mark class="info" data-tip="三方实锤：三家独立引擎均输出‘演员’。">演员</mark>都嫁给百万富翁了，甚至现在最新的中国现象是，甚至<mark class="good" data-tip="准确落地：正确识别‘怀里还揣着’，优于豆包。">怀里还揣着</mark>博士学位，南京大学毕业，并拥有众多令人羡慕的<mark class="good" data-tip="准确还原：如实保留‘学术衔头、头衔’。">学术衔头、头衔</mark>和官品。</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewTable" class="hidden">
+      <div class="actions" style="margin-bottom: 10px;" id="filterBar">
+        <button class="btn active" data-f="all" type="button">全部 (12)</button>
+        <button class="btn" data-f="ali" type="button">阿里云失误</button>
+        <button class="btn" data-f="mac" type="button">Mac ASR 失误</button>
+        <button class="btn" data-f="doubao" type="button">火山豆包失误</button>
+        <button class="btn" data-f="cross" type="button">交叉验证焦点</button>
+      </div>
+      <div class="table-wrap">
+        <table id="nodeTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>推测原话</th>
+              <th>火山豆包</th>
+              <th>Mac ASR</th>
+              <th>阿里云</th>
+              <th>诊断与影响</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-t="mac">
+              <td>1</td><td>实际上人的生存被断裂为两截</td><td>实际上人的生存被断裂为两截</td><td><span class="badge bad">是将人自身</span>被断裂</td><td>人的生存被断裂为两截</td><td>Mac 音近压缩成病句</td>
+            </tr>
+            <tr data-t="ali">
+              <td>2</td><td>获得金钱、权力、美色。绝大部分人</td><td><span class="badge good">金钱、权力、美色</span></td><td><span class="badge good">金钱、权力、美色</span></td><td>金钱<span class="badge bad">权利。每次</span>绝大部分</td><td>阿里丢掉“权力/美色”并错切句界</td>
+            </tr>
+            <tr data-t="doubao ali">
+              <td>3</td><td>绝大部分人在沙漏社会里面是沦落到</td><td>绝大部分<span class="badge warn">人的撒豆</span>…沦落到</td><td><span class="badge good">绝大部分人在沙漏…沦落到</span></td><td>绝大部分人在<span class="badge bad">沙头</span>…<span class="badge warn">沦落了</span></td><td>Mac 唯一全对；云端两家缺短时记忆</td>
+            </tr>
+            <tr data-t="mac ali">
+              <td>4</td><td>所有的报纸都是这样讲</td><td><span class="badge good">所有的报纸都是这样讲</span></td><td>所有的<span class="badge bad">报酬</span>是这样叫</td><td>所有的<span class="badge bad">报酬</span>是这样讲</td><td>豆包独家保住“报纸”；“报酬”具强误导性</td>
+            </tr>
+            <tr data-t="mac ali">
+              <td>5</td><td>中国的30年代的，上一世纪30年代的布尔乔亚</td><td><span class="badge good">上一世纪30年的布尔乔亚</span></td><td><span class="badge bad">日本</span>上世纪三十年代，布尔乔亚</td><td>上世纪30年代，<span class="badge bad">过尔乔亚</span></td><td>Mac 幻觉插词；阿里 15 字内同词漂移</td>
+            </tr>
+            <tr data-t="mac">
+              <td>6</td><td>你看，换一种话语，就变成另外一种东西</td><td>你看…另外一种东西</td><td><span class="badge bad">其他</span>…另外一个<span class="badge bad">方向</span></td><td>给他…另外一种东西</td><td>Mac 语义漂移，削弱批判力度</td>
+            </tr>
+            <tr data-t="mac ali">
+              <td>7</td><td>变成我们每一个青年人膜拜的对象</td><td><span class="badge good">青年人膜拜的对象</span></td><td><span class="badge bad">青年人。[换行]膜拜的对象</span></td><td><span class="badge bad">青年人。膜拜的对象</span></td><td>VAD 停顿硬切劈开定语，Mac 叠加分段</td>
+            </tr>
+            <tr data-t="cross">
+              <td>8</td><td>我自己认为这是非常[可恶/可耻/可悲]的</td><td><span class="badge info">可恶</span></td><td><span class="badge info">可耻</span></td><td><span class="badge info">可悲</span></td><td>三方声学悬案：模糊音下按语言先验盲猜</td>
+            </tr>
+            <tr data-t="mac ali">
+              <td>9</td><td>南京街上宝马已经慢慢多起来</td><td><span class="badge good">南京街上宝马已经</span></td><td><span class="badge bad">南街的宝马营</span></td><td><span class="badge bad">满街跑，宝马也能</span></td><td>豆包独家保住南京地域与时代坐标</td>
+            </tr>
+            <tr data-t="mac cross">
+              <td>10</td><td>我们班上最漂亮…那些演员</td><td>我们班上…<span class="badge info">演员</span></td><td><span class="badge warn">我们发现</span>…<span class="badge info">演员</span></td><td>我们班上…<span class="badge info">演员</span></td><td>三家独立输出“演员”，交叉证实原话发音</td>
+            </tr>
+            <tr data-t="doubao">
+              <td>11</td><td>甚至怀里还揣着博士学位</td><td>甚至<span class="badge warn">怀恋</span>还揣着</td><td><span class="badge good">怀里还揣着</span></td><td><span class="badge good">怀里还揣着</span></td><td>豆包少数落败处，但“怀恋+揣着”一眼可纠</td>
+            </tr>
+            <tr data-t="mac">
+              <td>12</td><td>学术衔头、头衔和官品</td><td><span class="badge good">学术衔头、头衔</span></td><td><span class="badge warn">学术、显功头衔</span></td><td><span class="badge good">学术衔头、头衔</span></td><td>倒装口误自纠，Mac 硬凑成“显功”</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>三方交叉验证结论：</strong> 单独看豆包样本时容易怀疑“那些演员”是把“女生/学员”听错，但豆包、Mac ASR、阿里云三款独立架构引擎<strong>无一例外都输出了“演员”</strong>，基本锁定原话发音；而“可恶 / 可耻 / 可悲”的三方分歧，则直接反映了声学模糊时不同语言模型的默认概率偏好。
+    </div>
+  </section>
+
+  <!-- Section 3 -->
+  <section id="s3">
+    <h2 class="sec-head"><span class="sec-num">3</span>底层原因分析：为何云端大厂阿里云反而垫底？</h2>
+    <p class="sec-sub">服务器集群总算力强，不代表分摊到单条音频上的<strong>单次推理算力预算</strong>高。阿里云落后并非“硬件不够”，而是低价商业定位、切片工程取舍与语料分布错位叠加的结果。</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-top">
+          <h3 class="card-title">单次算力压榨：商业低价档的成本取舍</h3>
+          <span class="tag-num">原因 01</span>
+        </div>
+        <p class="reason-p">云端低价 ASR（如 ~0.1 元/小时量级的 Flash 档或高并发接口）核心考核的是<strong>单张 GPU 每小时吞吐量与单位毛利</strong>，而非不计成本将单条脏音频做到极限。</p>
+        <ul class="list-clean">
+          <li><strong>极限压榨手段：</strong>INT8/FP8 量化、小尺寸蒸馏底座、降低声学帧率，并砍掉耗算力的宽束搜索（Beam Search）与重量级 LM 二次重打分（Rescoring）。</li>
+          <li><strong>端侧反超原理：</strong>Mac ASR 没有多租户成本压力，转写这 1 分钟音频时，本地芯片的 NPU/GPU 100% 独占服务单请求，单条音频吃到的有效算力反而可能高于云端廉价档。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h3 class="card-title">错误指纹暴露：VAD 硬切与短时记忆断档</h3>
+          <span class="tag-num">原因 02</span>
+        </div>
+        <p class="reason-p">阿里云文本留下的错处高度一致，直接指向“短切片并行 + 弱长程语义校验”的底层解码流水线：</p>
+        <ul class="list-clean">
+          <li><strong>VAD 强行短切片：</strong>为防长序列占满显存，按声学停顿硬切数秒小段并行跑，缺少跨段语义拼接——导致“青年人。膜拜的对象”在定语中间被劈开。</li>
+          <li><strong>无状态/短窗口解码：</strong>相隔不到 15 字，“沙漏→沙头”“布尔乔亚→过尔乔亚”接连退化，说明缺少全局高频实体记忆（传统非自回归小模型或截断上下文的轻量版通病）。</li>
+          <li><strong>局部高频词抢答：</strong>老录音糊掉音素后未动用深度语境推理，直接抓日常高频词塞入（南京街上→满街跑、报纸→报酬、权力美色→权利每次）。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h3 class="card-title">剪枝量化最先牺牲的是“抗噪冗余”</h3>
+          <span class="tag-num">原因 03</span>
+        </div>
+        <p class="reason-p">即便底层是新版闭源语音大模型，将其压缩做成低价高速版时，会触发典型的<strong>分布外（OOD）边缘雪崩</strong>：</p>
+        <ul class="list-clean">
+          <li><strong>标准测试集无感：</strong>在 AIShell、WenetSpeech 等相对清晰的普通话基准集上，量化与剪枝可能只让 CER 从 1.5% 掉到 2.0%，商业上完全划算。</li>
+          <li><strong>极限脏音频击穿：</strong>一旦遇上“20 年前教室混响 + 底噪 + 强南方口音 + 政经哲学专词”，被裁掉的模型冗余表征容量立刻暴露，错误率成倍放大。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h3 class="card-title">字节的数据护城河：抖音脏音频天然主场</h3>
+          <span class="tag-num">原因 04</span>
+        </div>
+        <p class="reason-p">同样是云端服务，火山豆包明显甩开阿里一个身位，核心差在<strong>训练语料分布</strong>与<strong>定价预算空间</strong>：</p>
+        <ul class="list-clean">
+          <li><strong>语料完全同源：</strong>字节握有中文互联网最大规模的“脏音频—人工校准字幕”对齐语料（抖音、西瓜、头条上亿小时带混响、BGM、口音及人文社科剪辑视频）。本次样本本身来自抖音，正中豆包主场。</li>
+          <li><strong>算力预算更充裕：</strong>豆包单价（约 0.8 元/小时量级）远高于阿里低价 Flash 档，留出了更重的解码和语义纠偏空间；而阿里历史语料更偏客服电话、标准会议、电商及通用多语种，对怀旧讲座切片容易水土不服。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4 -->
+  <section id="s4">
+    <h2 class="sec-head"><span class="sec-num">4</span>用途介绍与工程选型流水线</h2>
+    <p class="sec-sub">三款引擎各有明确的成本与能力边界。下表总结各自最佳落点，并通过下方场景选择器给出直接可执行的组合方案。</p>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-top">
+          <h3 class="card-title">火山豆包</h3>
+          <span class="badge good">高精度脏音频主力</span>
+        </div>
+        <ul class="list-clean">
+          <li><strong>最佳用途：</strong>抖音/B站短视频切片、历史讲座、播客访谈、带明显方言或底噪的高价值内容归档。</li>
+          <li><strong>LLM 下游适配：</strong>首选上游源。仅剩少量显性错字，直接喂给大模型总结/分析几乎零信息损耗。</li>
+          <li><strong>落地注意：</strong>单价偏高且保留“嗯”等口语原貌；对外发布或精读前建议串一个低价轻量 LLM 做“去口癖 + 上下文纠错”。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h3 class="card-title">Mac ASR（端侧本地）</h3>
+          <span class="badge warn">零成本隐私主力</span>
+        </div>
+        <ul class="list-clean">
+          <li><strong>最佳用途：</strong>本地音视频库大批量零成本转写、隐私敏感的内部会议/谈话、离线语音笔记与快速出草稿。</li>
+          <li><strong>能力边界：</strong>清晰普通话下性价比特高；面对老录音需警惕<strong>凭空插词幻觉</strong>（如“日本”）和机械换行。</li>
+          <li><strong>落地注意：</strong>不适合未经复核直接用于严谨文献引用、政经深度剖析或公开字幕。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h3 class="card-title">阿里云（低价 / 通用档）</h3>
+          <span class="badge info">极低成本走量粗筛</span>
+        </div>
+        <ul class="list-clean">
+          <li><strong>最佳用途：</strong>清晰普通话的在线会议、标准网课、客服录音，以及需要 ~0.1 元/小时极致单价吞吐海量音频的关键词检索与粗筛。</li>
+          <li><strong>避坑红线：</strong>避免裸用于高底噪、强口音讲座的深度语义分析——一旦实体被洗成合法高频词，后续 LLM 无法还原。</li>
+          <li><strong>提质方式：</strong>脏音频若必用阿里生态，应切至非 Flash 高精度档位，并配合业务热词表使用。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="selector-box">
+      <div class="card-top" style="margin-bottom: 4px;">
+        <h3 class="card-title">按业务场景快速选型（点击切换推荐流水线）</h3>
+        <span class="badge info">实战组合建议</span>
+      </div>
+      <div class="scenario-tabs" id="scenarioTabs">
+        <button class="btn active" data-sc="deep" type="button">高价值讲座 / 播客深度分析</button>
+        <button class="btn" data-sc="bulk" type="button">海量本地音视频低成本筛选</button>
+        <button class="btn" data-sc="privacy" type="button">涉密会议 / 个人离线记录</button>
+        <button class="btn" data-sc="clean" type="button">清晰普通话网课 / 客服批处理</button>
+      </div>
+      <div class="scenario-out" id="scenarioOut"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>评测基线：张异宾老讲座抖音音频切片（三款 ASR 独立转写原始输出对比）</span>
+    <span>单文件离线 HTML · 零外部依赖 · 支持深色模式与直接打印</span>
+  </footer>
+</div>
+
+<div id="toast">
+  <span id="toastText"></span>
+  <button id="toastClose" type="button" aria-label="关闭">&times;</button>
+</div>
+
+<script>
+  // Theme toggle
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', () => {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (dark) {
+      document.documentElement.removeAttribute('data-theme');
+      themeBtn.textContent = '深色模式';
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      themeBtn.textContent = '浅色模式';
+    }
+  });
+
+  // View toggle
+  const btnParallel = document.getElementById('btnParallel');
+  const btnTable = document.getElementById('btnTable');
+  const viewParallel = document.getElementById('viewParallel');
+  const viewTable = document.getElementById('viewTable');
+
+  btnParallel.addEventListener('click', () => {
+    btnParallel.classList.add('active');
+    btnTable.classList.remove('active');
+    viewParallel.classList.remove('hidden');
+    viewTable.classList.add('hidden');
+  });
+  btnTable.addEventListener('click', () => {
+    btnTable.classList.add('active');
+    btnParallel.classList.remove('active');
+    viewTable.classList.remove('hidden');
+    viewParallel.classList.add('hidden');
+  });
+
+  // Table row filter
+  const filterBtns = document.querySelectorAll('#filterBar .btn');
+  const rows = document.querySelectorAll('#nodeTable tbody tr');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.f;
+      rows.forEach(r => {
+        const t = r.dataset.t || '';
+        r.classList.toggle('hidden', f !== 'all' && !t.includes(f));
+      });
+    });
+  });
+
+  // Highlight inspection
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  const toastClose = document.getElementById('toastClose');
+  let timer = null;
+
+  document.querySelectorAll('mark[data-tip]').forEach(m => {
+    m.setAttribute('title', m.dataset.tip);
+    m.addEventListener('click', () => {
+      toastText.textContent = '【诊断】' + m.dataset.tip;
+      toast.style.display = 'flex';
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => { toast.style.display = 'none'; }, 7000);
+    });
+  });
+  toastClose.addEventListener('click', () => { toast.style.display = 'none'; });
+
+  // Scenario selector
+  const scenarios = {
+    deep: {
+      title: '推荐方案：火山豆包 + 轻量 LLM 二次顺滑校对',
+      desc: '单条时长适中但信息密度高、音质差或专词多时，绝不能在 ASR 源头丢实体。豆包保住“报纸/南京/权力美色”等关键坐标后，用极低成本轻量 LLM 消除“撒豆/怀恋”类显性错字并去口癖，成品即可直接归档或深度分析。',
+      steps: ['原始脏音频', '火山豆包 ASR（保底实体与断句）', '轻量 LLM（去口癖 + 上下文纠错）', '知识库归档 / 深度分析']
+    },
+    bulk: {
+      title: '推荐方案：两级漏斗（本地 Mac ASR / 阿里低价初筛 → 命中回退豆包）',
+      desc: '面对成百上千小时的批量视频库，全量跑豆包成本偏高。先用零成本 Mac ASR 或 ~0.1元/小时的阿里云低价档全量跑出索引文本，命中高价值主题后再仅对音质差的少量片段回退豆包精转，兼顾 90% 成本节约与核心精度。',
+      steps: ['海量音频池', 'Mac ASR（0成本）或 阿里 Flash 初筛', '关键词 / LLM 粗筛锁定高价值切片', '仅对脏音频命中项回退豆包精转']
+    },
+    privacy: {
+      title: '推荐方案：纯本地 Mac ASR + 本地/人工复核关键专词',
+      desc: '涉及内部工作沟通、敏感谈话或无外网环境时，数据不出本地是硬约束。Mac ASR 在清晰录音下准确度已足够出纪要，只需重点复核专有名词、数字与段落硬切处，防范类似“日本”的偶发幻觉词。',
+      steps: ['本地录音文件', 'Mac ASR 端侧离线转写', '合并机械换行 + 复核专词/数字', '内部纪要归档']
+    },
+    clean: {
+      title: '推荐方案：阿里云低价档（~0.1 元/小时）直出 + 业务热词',
+      desc: '标准普通话、近场麦克风、底噪极低的网课、播音或客服场景，正是阿里云低价 Flash 档性价比最高的主场。配合热词表即可把 CER 压在很低水平，单小时成本仅为豆包八分之一左右。',
+      steps: ['清晰近场音频', '阿里云低价档 + 热词表', '基础标点/分段清洗', '全文检索 / 批量质检']
+    }
+  };
+
+  const out = document.getElementById('scenarioOut');
+  const scBtns = document.querySelectorAll('#scenarioTabs .btn');
+
+  function renderScenario(key) {
+    const sc = scenarios[key];
+    const flowHtml = sc.steps.map((s, i) =>
+      `<span class="step-chip">${s}</span>` + (i < sc.steps.length - 1 ? '<span class="arrow">→</span>' : '')
+    ).join('');
+    out.innerHTML = `<strong>${sc.title}</strong><p style="margin:6px 0 0;color:var(--text-2);">${sc.desc}</p><div class="flow-line">${flowHtml}</div>`;
+  }
+
+  scBtns.forEach(b => {
+    b.addEventListener('click', () => {
+      scBtns.forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderScenario(b.dataset.sc);
+    });
+  });
+  renderScenario('deep');
+</script>
+</body>
+</html>

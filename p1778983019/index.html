@@ -339,7 +339,81 @@
         /* ANIMATIONS */
         @keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
         @keyframes pulse{0%,100%{opacity:.3}50%{opacity:.7}}
-    </style>
+    
+:root {
+  color-scheme: light dark;
+  --bg: #f5f7f3; --bg-alt: #ebf0e8; --surface: #ffffff; --surface-2: #f0f4ed;
+  --accent: #9c6f10; --accent-bright: #b58316; --accent-dim: #78560d;
+  --green: #266b22; --green-light: #358a2e;
+  --text: #182016; --text-2: #485444; --text-muted: #6c7868;
+  --danger: #c03526; --info: #1d6d94;
+  --sum-bg: #fbf5e6; --sum-acc: #9c6f10;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0e08; --bg-alt: #0f150c; --surface: #151e11; --surface-2: #1c2717;
+    --accent: #e0b44c; --accent-bright: #f2cb68; --accent-dim: #a8893c;
+    --green: #4c8c46; --green-light: #6cb862;
+    --text: #eae6dc; --text-2: #b8b4a0; --text-muted: #888578;
+    --danger: #e85848; --info: #5ca8cc;
+    --sum-bg: #262010; --sum-acc: #e0b44c;
+  }
+}
+nav ul li a { padding: 8px 12px !important; white-space: nowrap; }
+
+*, *::before, *::after { box-sizing: border-box; }
+.hero, section { overflow-x: clip; }
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
+  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-acc, #b45309);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 16px auto 22px;
+  max-width: 1000px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-acc, #b45309);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: var(--text, var(--text-primary, var(--text-dark, inherit)));
+  padding: 3px 0 3px 16px;
+  position: relative;
+  text-align: left;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-acc, #b45309);
+  font-weight: 900;
+}
+html, body { max-width: 100%; overflow-x: hidden; overflow-wrap: break-word; }
+body { font-size: 16px !important; line-height: 1.68 !important; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .tag[onclick] {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+a[href] { display: inline-flex; align-items: center; }
+svg, img, canvas, pre { max-width: 100%; }
+.rv, .reveal, .fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+@media (max-width: 640px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .metric-card, .visual-panel, .data-panel { min-width: 0 !important; max-width: 100% !important; }
+  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
+  nav { overflow-x: auto; max-width: 100%; }
+}
+
+</style>
 </head>
 <body>
 
@@ -366,6 +440,13 @@
 </div>
 
 <main>
+<div style="max-width:1000px;margin:0 auto;padding:0 16px;"><div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">装备选配唯一优先级：保命＞安全防护＞舒适体验。</div>
+  <div class="sum-item">徒步鞋排第<span class="nw">1</span>位，须买大半码至一码并磨合<span class="nw">2-3周</span>。</div>
+  <div class="sum-item">背包腰带须卡在髋骨，让胯部承担<span class="nw">80%</span>重量护肩膝。</div>
+</div>
+</div>
 
 <!-- CORE LOGIC -->
 <section>

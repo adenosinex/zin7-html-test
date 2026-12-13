@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>医疗险风控</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f6f3;
+  --card: #ffffff;
+  --sum-bg: #fdf6ec;
+  --tx: #181c24;
+  --mut: #525a66;
+  --line: #dfddd4;
+  --m: #1d5bd6;
+  --f: #cf206c;
+  --acc: #b45309;
+  --g: #8c95a4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121419;
+    --card: #1b1f27;
+    --sum-bg: #251f15;
+    --tx: #eceff5;
+    --mut: #9ba4b4;
+    --line: #2e3440;
+    --m: #60a5fa;
+    --f: #f472b6;
+    --acc: #f59e0b;
+    --g: #6b7280;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.68;
+  overflow-wrap: break-word;
+}
+main { max-width: 840px; margin: 0 auto; padding: 24px 16px 56px; }
+h1 { font-size: clamp(1.38rem, 4.8vw, 1.75rem); line-height: 1.3; margin: 0 0 8px; font-weight: 800; }
+h2 { font-size: 1.2rem; line-height: 1.38; margin: 30px 0 10px; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; line-height: 1.45; margin: 20px 0 6px; font-weight: 700; }
+p, li { font-size: 15.5px; line-height: 1.68; }
+p { margin: 10px 0; }
+ul, ol { padding-left: 20px; margin: 10px 0; }
+li { margin: 6px 0; }
+.lead { color: var(--mut); font-size: 15.5px; line-height: 1.68; margin: 0 0 14px; }
+small { color: var(--mut); font-size: 15px; line-height: 1.65; display: inline-block; }
+.nw { white-space: nowrap; }
+
+.sum-card {
+  background: var(--sum-bg);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--acc);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 18px;
+}
+.sum-title { font-size: 15px; font-weight: 800; color: var(--acc); margin-bottom: 8px; letter-spacing: 0.02em; }
+.sum-item { font-size: 15.5px; line-height: 1.65; font-weight: 600; padding: 3px 0 3px 16px; position: relative; }
+.sum-item::before { content: "•"; position: absolute; left: 2px; color: var(--acc); font-weight: 900; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 14px 0; overflow-x: auto; }
+svg { width: 100%; max-width: 100%; height: auto; display: block; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.grid.v { stroke-dasharray: 3 4; }
+.axis { stroke: var(--mut); stroke-width: 2; }
+.line { fill: none; stroke-width: 2.5; }
+.line.m { stroke: var(--m); }
+.line.f { stroke: var(--f); }
+.dot.m { fill: var(--m); }
+.dot.f { fill: var(--f); }
+.bar.m { fill: var(--m); opacity: .8; }
+.bar.m.dim { opacity: .35; }
+.bar.f { fill: var(--f); opacity: .75; }
+.bar.a { fill: var(--acc); opacity: .8; }
+.bar.g { fill: var(--g); opacity: .65; }
+.cross { stroke: var(--acc); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.band.a { fill: var(--acc); opacity: .25; }
+.band.b { fill: var(--m); opacity: .12; }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.box.focal { stroke: var(--acc); stroke-width: 2; }
+.arr { stroke: var(--mut); stroke-width: 1.6; fill: none; }
+text { font-size: 12px; fill: var(--mut); }
+.val { fill: var(--tx); font-weight: 600; }
+.val.m { fill: var(--m); font-weight: 600; }
+.val.f { fill: var(--f); font-weight: 600; }
+.ttl { fill: var(--tx); font-size: 13px; font-weight: 700; }
+.note { fill: var(--acc); font-weight: 600; }
+.bt { fill: var(--tx); font-size: 14px; font-weight: 700; }
+.bs { fill: var(--mut); font-size: 12.5px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+th { font-weight: 700; background: rgba(127,127,127,0.05); }
+@media (max-width: 600px) {
+  main > table { display: block; overflow-x: auto; max-width: 100%; }
+}
+
+.judge {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--acc);
+  padding: 12px 16px;
+  background: var(--sum-bg);
+  border-radius: 0 12px 12px 0;
+  margin: 16px 0;
+  font-size: 15.5px;
+  line-height: 1.68;
+}
+.badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin: 0 4px; white-space: nowrap; }
+.badge.hard { background: #e0e7ff; color: #3730a3; }
+.badge.choice { background: #fef3c7; color: #92400e; }
+@media (prefers-color-scheme: dark) {
+  .badge.hard { background: #312e81; color: #c7d2fe; }
+  .badge.choice { background: #451a03; color: #fcd34d; }
+}
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+@media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+.col { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); }
+.col.blue { background: #eff6ff; }
+.col.amber { background: #fffbeb; }
+@media (prefers-color-scheme: dark) {
+  .col.blue { background: #172554; }
+  .col.amber { background: #3b2306; }
+}
+details { margin-top: 16px; color: var(--mut); font-size: 15px; line-height: 1.65; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px 10px; }
+summary { min-height: 44px; min-width: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--tx); font-size: 15px; }
+button, a[href], select, input { min-height: 44px; min-width: 44px; }
+</style></head><body><main>
+<h1>医疗险风控：给自掏腰包设封顶线</h1>
+<p class="lead">核心结论：商业险应给看病自掏金额设止损封顶，而非报销几百几千的小病。备好 <span class="nw">3,000–10,000 元</span>应急金且有国家医保时，<span class="nw">25–35 岁</span>每月 <span class="nw">20–35 元</span>即可锁死医疗底线，<span class="nw">200–300 元</span>可覆盖大病停工收入补偿。</p>
+<div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">拒保高发小病，用百万医疗锁死自掏上限≤<span class="nw">1万元</span>。</div>
+  <div class="sum-item">25–35岁有医保时，每月<span class="nw">25–40元</span>守住大病底线。</div>
+  <div class="sum-item">每月<span class="nw">180–280元</span>配<span class="nw">30–50万</span>重疾补停工损失。</div>
+</div>
+
+
+<h2>1. 一眼看穿医疗险：先看它保不保小病</h2>
+<div class="card"><svg viewBox="0 0 720 250" role="img" aria-label="保费效率对比"><text x="100" y="64" class="val">保小病的保险：交 1000 元保费</text><rect x="100" y="76" width="364.0" height="30" class="bar f"/><rect x="464.0" y="76" width="196.0" height="30" class="bar g"/><text x="282.0" y="96" text-anchor="middle" class="val">期望报销约 650</text><text x="562.0" y="96" text-anchor="middle" class="val">运营+佣金约 350</text><text x="100" y="144" class="val">保灭顶之灾的保险：交约 300 元/年</text><rect x="100" y="156" width="168.0" height="30" class="bar m"/><text x="278.0" y="176" class="val m">换 400万保额极端兜底（省下85%以上小额理赔成本）</text><text x="60" y="20" class="ttl">为什么越保小病越不划算</text></svg></div>
+<ul>
+<li><b>保小病必亏期望值</b>：保单约 <span class="nw">35%</span> 为运营与佣金成本，<span class="nw">0</span> 免赔门诊/小病险本质是花 <span class="nw">1000 元</span>保费换约 <span class="nw">650 元</span>报销期望。</li>
+<li><b>保灭顶之灾杠杆最高</b>：<span class="nw">1 万元</span>免赔额省去保司 <span class="nw">85%</span> 以上小额理赔成本，年交两三百元即可撬动 <span class="nw">400 万</span>兜底保额。</li>
+</ul>
+<div class="card"><svg viewBox="0 0 720 170" role="img" aria-label="三道防线">
+<rect x="10" y="45" width="200" height="80" rx="14" class="box"/><text x="110" y="78" text-anchor="middle" class="bt">1. 国家基本医保</text><text x="110" y="102" text-anchor="middle" class="bs">报目录内 60%–85%</text>
+<path d="M218 85 L242 85" class="arr"/><path d="M236 79 L244 85 L236 91" class="arr"/>
+<rect x="250" y="45" width="220" height="80" rx="14" class="box focal"/><text x="360" y="78" text-anchor="middle" class="bt">2. 全病种百万医疗</text><text x="360" y="102" text-anchor="middle" class="bs">自付封顶锁死 ≤1万元</text>
+<path d="M478 85 L502 85" class="arr"/><path d="M496 79 L504 85 L496 91" class="arr"/>
+<rect x="510" y="45" width="200" height="80" rx="14" class="box"/><text x="610" y="78" text-anchor="middle" class="bt">3. 重疾险 / 特需险</text><text x="610" y="102" text-anchor="middle" class="bs">补停工收入 / 升舱单人间</text>
+<text x="10" y="24" class="ttl">风险控制三道防线（递进）</text></svg></div>
+<ul>
+<li><b>全病种普通百万医疗</b>（如悠臻保2025款）：风险控制主力。公立普通部住院 + 癌症院外特药，全年自掏上限锁在 1 万元内；带「1万内报30%」时降至 7,000 元。必买。</li>
+<li><b>特定疾病特需医疗</b>（如悠福保A款）：就医体验升级包，解决癌症时特需单人间与床位效率，不解决看不起病。35 岁前每月 20–30 元，可选。</li>
+<li><b>定期重疾 + 综合意外</b>：医疗险只报交给医院的钱；重疾险确诊赔 30–50 万现金补停工 1–2 年的收入与房贷；百元意外险把摔伤、骨折、猫抓狗咬变 0 免赔报销。</li>
+</ul>
+
+<h2>2. 封顶线长什么样</h2>
+<div class="card"><svg viewBox="0 0 720 340" role="img" aria-label="自掏腰包封顶曲线"><line x1="70" y1="266.1" x2="700" y2="266.1" class="grid"/><text x="62" y="270.1" text-anchor="end" class="ax">1000</text><line x1="70" y1="202.5" x2="700" y2="202.5" class="grid"/><text x="62" y="206.5" text-anchor="end" class="ax">1万</text><line x1="70" y1="119.7" x2="700" y2="119.7" class="grid"/><text x="62" y="123.7" text-anchor="end" class="ax">10万</text><line x1="70" y1="34.0" x2="700" y2="34.0" class="grid"/><text x="62" y="38.0" text-anchor="end" class="ax">100万</text><text x="196.4" y="312" text-anchor="middle" class="ax">账单3000</text><text x="288.7" y="312" text-anchor="middle" class="ax">账单1万</text><text x="490.8" y="312" text-anchor="middle" class="ax">账单10万</text><text x="700.0" y="312" text-anchor="end" class="ax">账单100万</text><polyline points="70.0,292.0 196.4,240.2 233.4,225.1 288.7,202.5 347.6,178.3 428.5,145.2 490.8,119.7 590.4,78.9 700.0,34.0" class="line f"/><text x="82" y="52" text-anchor="start" class="val f">无保险：账单全自掏（斜线）</text><polyline points="70.0,292.0 196.4,240.2 233.4,225.1 288.7,202.5 347.6,202.5 428.5,202.5 490.8,202.5 590.4,202.5 700.0,202.5" class="line m"/><circle cx="70.0" cy="292.0" r="3.5" class="dot m"/><circle cx="196.4" cy="240.2" r="3.5" class="dot m"/><circle cx="233.4" cy="225.1" r="3.5" class="dot m"/><circle cx="288.7" cy="202.5" r="3.5" class="dot m"/><circle cx="347.6" cy="202.5" r="3.5" class="dot m"/><circle cx="428.5" cy="202.5" r="3.5" class="dot m"/><circle cx="490.8" cy="202.5" r="3.5" class="dot m"/><circle cx="590.4" cy="202.5" r="3.5" class="dot m"/><circle cx="700.0" cy="202.5" r="3.5" class="dot m"/><text x="490.8" y="190.5" text-anchor="middle" class="val m">百万医疗：自掏封顶 1万</text><text x="70" y="20" class="ttl">医保后账单 vs 自己掏多少（对数轴）</text></svg></div>
+<p><b>结论：账单超 <span class="nw">1 万</span>后自掏金额锁死为水平线，彻底截断爆仓风险。</b>医保后 <span class="nw">2,500–5,000 元</span>的小病靠应急金自付；无此封顶线则账单多大、自掏多大。</p>
+
+<h2>3. 每月要花多少钱</h2>
+<div class="card"><svg viewBox="0 0 720 300" role="img" aria-label="三套方案月支出对比"><line x1="170.0" y1="36" x2="170.0" y2="256" class="grid v"/><text x="170.0" y="276" text-anchor="middle" class="ax">0元/月</text><line x1="303.3" y1="36" x2="303.3" y2="256" class="grid v"/><text x="303.3" y="276" text-anchor="middle" class="ax">100元/月</text><line x1="436.7" y1="36" x2="436.7" y2="256" class="grid v"/><text x="436.7" y="276" text-anchor="middle" class="ax">200元/月</text><line x1="570.0" y1="36" x2="570.0" y2="256" class="grid v"/><text x="570.0" y="276" text-anchor="middle" class="ax">300元/月</text><text x="160" y="88" text-anchor="end" class="val">方案一 极简底线</text><rect x="203.3" y="66" width="20.0" height="26" rx="5" class="bar m"/><text x="231.3" y="84" class="val">25–40 元/月</text><text x="203.3" y="114" class="note">大病自掏封顶 0.7–1万</text><text x="160" y="160" text-anchor="end" class="val">方案二 特需升舱</text><rect x="230.0" y="138" width="40.0" height="26" rx="5" class="bar f"/><text x="278.0" y="156" class="val">45–75 元/月</text><text x="230.0" y="186" class="note">癌症特需 0免赔</text><text x="160" y="232" text-anchor="end" class="val">方案三 完整闭环</text><rect x="410.0" y="210" width="133.3" height="26" rx="5" class="bar a"/><text x="551.3" y="228" class="val">180–280 元/月</text><text x="410.0" y="258" class="note">另赔停工现金 30–50万</text><text x="170" y="20" class="ttl">25–35岁三套风控方案的月支出（已有医保）</text></svg></div>
+<div class="card"><table><thead><tr><th>方案</th><th>组合</th><th>每月支出</th><th>生病最多自掏</th></tr></thead><tbody>
+<tr><td>一 极简底线</td><td>医保 + 百万医疗 + 1年期意外险</td><td>25–40 元</td><td>意外 0 元；小住院 2,500–5,000 元；大病封顶 7,000–10,000 元</td></tr>
+<tr><td>二 特需升舱</td><td>方案一 + 特需医疗（如悠福保A款）</td><td>45–75 元</td><td>普通病封顶 7,000–10,000 元；癌症及11种心脏大手术 0 免赔，可去特需/国际部</td></tr>
+<tr><td>三 完整闭环</td><td>方案一 + 30–50万定期重疾（保至70岁）</td><td>180–280 元</td><td>医疗封顶 7,000–10,000 元；停工2年另获赔 30–50 万现金</td></tr>
+</tbody></table>
+<small>无职工医保者先缴城乡居民医保（2025–2026 年个人约 400 元/年，折合每月约 33 元）：可带病终身参保，且有医保身份买商业医疗险每年省 400–1,000 元保费，不要跳过医保买「无医保版」。</small></div>
+
+<h2>4. 极简行动法则</h2>
+<ol>
+<li><b>每月约 30 元完成 85% 风控</b>：医保不断缴 + 保证续保 20 年的全病种百万医疗 + 80–100 元/年的综合意外险。公立医院任何大病自掏极限锁死 1 万元内。</li>
+<li><b>留 1 万元活期应急金</b>代替贵价小额医疗险：几千块小手术自己付，省下的保费还能生息。</li>
+<li><b>每月多拿 150–200 元做深度风控</b>：优先买 30–50 万消费型定期重疾解决停工收入；有余钱且住一二线城市，再加特需险给癌症治疗升舱。</li>
+</ol>
+<div class="judge"><b>判断尺</b>：选医疗险首问「自掏上限锁死在多少」，次看保额与比例。封顶越低且保费越省，风控效率越高；为小病报销多花的每一元都在买打折期望。</div>
+<p><small>数据来源：用户提供的产品条款与费率分析（悠臻保2025款、悠福保A款等）；封顶曲线为机制示意，实际报销以合同条款与医保结算为准。</small></p>
+</main></body></html>

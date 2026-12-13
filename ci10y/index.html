@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>十年重疾险机制</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f6f3;
+  --card: #ffffff;
+  --sum-bg: #fdf6ec;
+  --tx: #181c24;
+  --mut: #525a66;
+  --line: #dfddd4;
+  --m: #1d5bd6;
+  --f: #cf206c;
+  --acc: #b45309;
+  --g: #8c95a4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121419;
+    --card: #1b1f27;
+    --sum-bg: #251f15;
+    --tx: #eceff5;
+    --mut: #9ba4b4;
+    --line: #2e3440;
+    --m: #60a5fa;
+    --f: #f472b6;
+    --acc: #f59e0b;
+    --g: #6b7280;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.68;
+  overflow-wrap: break-word;
+}
+main { max-width: 840px; margin: 0 auto; padding: 24px 16px 56px; }
+h1 { font-size: clamp(1.38rem, 4.8vw, 1.75rem); line-height: 1.3; margin: 0 0 8px; font-weight: 800; }
+h2 { font-size: 1.2rem; line-height: 1.38; margin: 30px 0 10px; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; line-height: 1.45; margin: 20px 0 6px; font-weight: 700; }
+p, li { font-size: 15.5px; line-height: 1.68; }
+p { margin: 10px 0; }
+ul, ol { padding-left: 20px; margin: 10px 0; }
+li { margin: 6px 0; }
+.lead { color: var(--mut); font-size: 15.5px; line-height: 1.68; margin: 0 0 14px; }
+small { color: var(--mut); font-size: 15px; line-height: 1.65; display: inline-block; }
+.nw { white-space: nowrap; }
+
+.sum-card {
+  background: var(--sum-bg);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--acc);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 18px;
+}
+.sum-title { font-size: 15px; font-weight: 800; color: var(--acc); margin-bottom: 8px; letter-spacing: 0.02em; }
+.sum-item { font-size: 15.5px; line-height: 1.65; font-weight: 600; padding: 3px 0 3px 16px; position: relative; }
+.sum-item::before { content: "•"; position: absolute; left: 2px; color: var(--acc); font-weight: 900; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 14px 0; overflow-x: auto; }
+svg { width: 100%; max-width: 100%; height: auto; display: block; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.grid.v { stroke-dasharray: 3 4; }
+.axis { stroke: var(--mut); stroke-width: 2; }
+.line { fill: none; stroke-width: 2.5; }
+.line.m { stroke: var(--m); }
+.line.f { stroke: var(--f); }
+.dot.m { fill: var(--m); }
+.dot.f { fill: var(--f); }
+.bar.m { fill: var(--m); opacity: .8; }
+.bar.m.dim { opacity: .35; }
+.bar.f { fill: var(--f); opacity: .75; }
+.bar.a { fill: var(--acc); opacity: .8; }
+.bar.g { fill: var(--g); opacity: .65; }
+.cross { stroke: var(--acc); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.band.a { fill: var(--acc); opacity: .25; }
+.band.b { fill: var(--m); opacity: .12; }
+.box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.box.focal { stroke: var(--acc); stroke-width: 2; }
+.arr { stroke: var(--mut); stroke-width: 1.6; fill: none; }
+text { font-size: 12px; fill: var(--mut); }
+.val { fill: var(--tx); font-weight: 600; }
+.val.m { fill: var(--m); font-weight: 600; }
+.val.f { fill: var(--f); font-weight: 600; }
+.ttl { fill: var(--tx); font-size: 13px; font-weight: 700; }
+.note { fill: var(--acc); font-weight: 600; }
+.bt { fill: var(--tx); font-size: 14px; font-weight: 700; }
+.bs { fill: var(--mut); font-size: 12.5px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+th { font-weight: 700; background: rgba(127,127,127,0.05); }
+@media (max-width: 600px) {
+  main > table { display: block; overflow-x: auto; max-width: 100%; }
+}
+
+.judge {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--acc);
+  padding: 12px 16px;
+  background: var(--sum-bg);
+  border-radius: 0 12px 12px 0;
+  margin: 16px 0;
+  font-size: 15.5px;
+  line-height: 1.68;
+}
+.badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin: 0 4px; white-space: nowrap; }
+.badge.hard { background: #e0e7ff; color: #3730a3; }
+.badge.choice { background: #fef3c7; color: #92400e; }
+@media (prefers-color-scheme: dark) {
+  .badge.hard { background: #312e81; color: #c7d2fe; }
+  .badge.choice { background: #451a03; color: #fcd34d; }
+}
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+@media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+.col { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); }
+.col.blue { background: #eff6ff; }
+.col.amber { background: #fffbeb; }
+@media (prefers-color-scheme: dark) {
+  .col.blue { background: #172554; }
+  .col.amber { background: #3b2306; }
+}
+details { margin-top: 16px; color: var(--mut); font-size: 15px; line-height: 1.65; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px 10px; }
+summary { min-height: 44px; min-width: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--tx); font-size: 15px; }
+button, a[href], select, input { min-height: 44px; min-width: 44px; }
+</style></head><body><main>
+<h1>十年重疾险：便宜的机制与代价</h1>
+<p class="lead">核心结论：<span class="nw">10 年期</span>自然费率重疾险在 <span class="nw">25–35 岁</span>杠杆极高、<span class="nw">50 岁</span>后失去意义；它以「只保年轻段 + 无现金价值 + 期满终止」换低价，投保即接受 <span class="nw">10 年</span>后重新核保风险。</p>
+<div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">25–35岁杠杆极高，50岁后年交破<span class="nw">4,699元</span>失意义。</div>
+  <div class="sum-item">第2年取消<span class="nw">90天</span>等待期折让，保费跳涨<span class="nw">22%–28%</span>。</div>
+  <div class="sum-item">期满保额归零无保证续保，须担<span class="nw">10年</span>后重核保风险。</div>
+</div>
+
+
+<h2>1. 保费随年龄指数爬坡</h2>
+<div class="card"><svg viewBox="0 0 720 360" role="img" aria-label="各年龄年交保费曲线"><line x1="70" y1="282.5" x2="700" y2="282.5" class="grid"/><text x="62" y="286.5" text-anchor="end" class="ax">500</text><line x1="70" y1="239.8" x2="700" y2="239.8" class="grid"/><text x="62" y="243.8" text-anchor="end" class="ax">1,000</text><line x1="70" y1="197.0" x2="700" y2="197.0" class="grid"/><text x="62" y="201.0" text-anchor="end" class="ax">2,000</text><line x1="70" y1="140.5" x2="700" y2="140.5" class="grid"/><text x="62" y="144.5" text-anchor="end" class="ax">5,000</text><line x1="70" y1="97.8" x2="700" y2="97.8" class="grid"/><text x="62" y="101.8" text-anchor="end" class="ax">10,000</text><line x1="70" y1="55.0" x2="700" y2="55.0" class="grid"/><text x="62" y="59.0" text-anchor="end" class="ax">20,000</text><line x1="70.0" y1="30" x2="70.0" y2="314" class="grid v"/><text x="70.0" y="334" text-anchor="middle" class="ax">25岁</text><line x1="140.0" y1="30" x2="140.0" y2="314" class="grid v"/><text x="140.0" y="334" text-anchor="middle" class="ax">30岁</text><line x1="210.0" y1="30" x2="210.0" y2="314" class="grid v"/><text x="210.0" y="334" text-anchor="middle" class="ax">35岁</text><line x1="280.0" y1="30" x2="280.0" y2="314" class="grid v"/><text x="280.0" y="334" text-anchor="middle" class="ax">40岁</text><line x1="420.0" y1="30" x2="420.0" y2="314" class="grid v"/><text x="420.0" y="334" text-anchor="middle" class="ax">50岁</text><line x1="560.0" y1="30" x2="560.0" y2="314" class="grid v"/><text x="560.0" y="334" text-anchor="middle" class="ax">60岁</text><line x1="700.0" y1="30" x2="700.0" y2="314" class="grid v"/><text x="700.0" y="334" text-anchor="middle" class="ax">70岁</text><polyline points="70.0,290.2 140.0,269.4 210.0,236.7 280.0,203.9 420.0,141.5 560.0,86.2 700.0,38.2" class="line m"/><circle cx="70.0" cy="290.2" r="4" class="dot m"/><circle cx="140.0" cy="269.4" r="4" class="dot m"/><circle cx="210.0" cy="236.7" r="4" class="dot m"/><circle cx="280.0" cy="203.9" r="4" class="dot m"/><circle cx="420.0" cy="141.5" r="4" class="dot m"/><circle cx="560.0" cy="86.2" r="4" class="dot m"/><circle cx="700.0" cy="38.2" r="4" class="dot m"/><polyline points="70.0,292.4 140.0,263.4 210.0,224.2 280.0,193.8 420.0,144.3 560.0,103.8 700.0,60.5" class="line f"/><circle cx="70.0" cy="292.4" r="4" class="dot f"/><circle cx="140.0" cy="263.4" r="4" class="dot f"/><circle cx="210.0" cy="224.2" r="4" class="dot f"/><circle cx="280.0" cy="193.8" r="4" class="dot f"/><circle cx="420.0" cy="144.3" r="4" class="dot f"/><circle cx="560.0" cy="103.8" r="4" class="dot f"/><circle cx="700.0" cy="60.5" r="4" class="dot f"/><text x="76.0" y="280.2" text-anchor="start" class="val m">441</text><text x="76.0" y="310.4" text-anchor="start" class="val f">426</text><text x="136.0" y="259.4" text-anchor="end" class="val m">618</text><text x="144.0" y="281.4" text-anchor="start" class="val f">682</text><text x="206.0" y="226.7" text-anchor="end" class="val m">1,050</text><text x="214.0" y="242.2" text-anchor="start" class="val f">1,287</text><text x="276.0" y="193.9" text-anchor="end" class="val m">1,789</text><text x="284.0" y="211.8" text-anchor="start" class="val f">2,108</text><text x="416.0" y="131.5" text-anchor="end" class="val m">4,919</text><text x="424.0" y="162.3" text-anchor="start" class="val f">4,699</text><text x="556.0" y="76.2" text-anchor="end" class="val m">12,061</text><text x="564.0" y="121.8" text-anchor="start" class="val f">9,062</text><text x="694.0" y="28.2" text-anchor="end" class="val m">26,246</text><text x="694.0" y="78.5" text-anchor="end" class="val f">18,308</text><line x1="406.0" y1="30" x2="406.0" y2="314" class="cross"/><text x="412.0" y="46" class="note">约50岁性别交叉</text><text x="70" y="18" class="ttl">年交保费（元，对数轴）· 25万保额 · 基本责任 · 非首年</text><text x="220" y="46" class="val m">— 男性</text><text x="275" y="46" class="val f">— 女性</text></svg></div>
+<div class="card"><svg viewBox="0 0 720 300" role="img" aria-label="相对25岁保费倍数"><line x1="70" y1="254.0" x2="700" y2="254.0" class="grid"/><text x="62" y="258.0" text-anchor="end" class="ax">1×</text><line x1="70" y1="216.1" x2="700" y2="216.1" class="grid"/><text x="62" y="220.1" text-anchor="end" class="ax">2×</text><line x1="70" y1="165.9" x2="700" y2="165.9" class="grid"/><text x="62" y="169.9" text-anchor="end" class="ax">5×</text><line x1="70" y1="128.0" x2="700" y2="128.0" class="grid"/><text x="62" y="132.0" text-anchor="end" class="ax">10×</text><line x1="70" y1="90.1" x2="700" y2="90.1" class="grid"/><text x="62" y="94.1" text-anchor="end" class="ax">20×</text><line x1="70" y1="40.0" x2="700" y2="40.0" class="grid"/><text x="62" y="44.0" text-anchor="end" class="ax">50×</text><text x="70.0" y="274" text-anchor="middle" class="ax">25岁</text><text x="140.0" y="274" text-anchor="middle" class="ax">30岁</text><text x="210.0" y="274" text-anchor="middle" class="ax">35岁</text><text x="280.0" y="274" text-anchor="middle" class="ax">40岁</text><text x="420.0" y="274" text-anchor="middle" class="ax">50岁</text><text x="560.0" y="274" text-anchor="middle" class="ax">60岁</text><text x="700.0" y="274" text-anchor="middle" class="ax">70岁</text><rect x="53.0" y="254.0" width="16" height="0.0" class="bar m"/><rect x="71.0" y="254.0" width="16" height="0.0" class="bar f"/><text x="70.0" y="236.0" text-anchor="middle" class="val m">1.0×</text><text x="70.0" y="249.0" text-anchor="middle" class="val f">1.0×</text><rect x="123.0" y="235.5" width="16" height="18.5" class="bar m"/><rect x="141.0" y="228.3" width="16" height="25.7" class="bar f"/><text x="140.0" y="210.3" text-anchor="middle" class="val m">1.4×</text><text x="140.0" y="223.3" text-anchor="middle" class="val f">1.6×</text><rect x="193.0" y="206.5" width="16" height="47.5" class="bar m"/><rect x="211.0" y="193.5" width="16" height="60.5" class="bar f"/><text x="210.0" y="175.5" text-anchor="middle" class="val m">2.4×</text><text x="210.0" y="188.5" text-anchor="middle" class="val f">3.0×</text><rect x="263.0" y="177.4" width="16" height="76.6" class="bar m"/><rect x="281.0" y="166.5" width="16" height="87.5" class="bar f"/><text x="280.0" y="148.5" text-anchor="middle" class="val m">4.1×</text><text x="280.0" y="161.5" text-anchor="middle" class="val f">4.9×</text><rect x="403.0" y="122.1" width="16" height="131.9" class="bar m"/><rect x="421.0" y="122.7" width="16" height="131.3" class="bar f"/><text x="420.0" y="104.1" text-anchor="middle" class="val m">11.2×</text><text x="420.0" y="117.1" text-anchor="middle" class="val f">11.0×</text><rect x="543.0" y="73.0" width="16" height="181.0" class="bar m"/><rect x="561.0" y="86.7" width="16" height="167.3" class="bar f"/><text x="560.0" y="55.0" text-anchor="middle" class="val m">27.3×</text><text x="560.0" y="68.0" text-anchor="middle" class="val f">21.3×</text><rect x="683.0" y="30.4" width="16" height="223.6" class="bar m"/><rect x="701.0" y="48.3" width="16" height="205.7" class="bar f"/><text x="700.0" y="12.4" text-anchor="middle" class="val m">59.5×</text><text x="700.0" y="25.4" text-anchor="middle" class="val f">43.0×</text><text x="70" y="18" class="ttl">相对25岁的保费倍数（对数轴）</text></svg></div>
+<p><b>结论：<span class="nw">70 岁</span>保费达 <span class="nw">25 岁</span>的 <span class="nw">43–60 倍</span>，且约 <span class="nw">50 岁</span>出现性别费率反转。</b>依据：<span class="nw">27–49 岁</span>因乳腺癌、甲状腺癌高发，女性更贵；<span class="nw">50 岁</span>后心脑血管风险飙升，男性反超。</p>
+<div class="card"><table><thead><tr><th>年龄</th><th>男性年交（相对25岁）</th><th>女性年交（相对25岁）</th></tr></thead><tbody><tr><td>25岁</td><td>441 元（1.0×）</td><td>426 元（1.0×）</td></tr><tr><td>30岁</td><td>618 元（1.4×）</td><td>682 元（1.6×）</td></tr><tr><td>35岁</td><td>1,050 元（2.4×）</td><td>1,287 元（3.0×）</td></tr><tr><td>40岁</td><td>1,789 元（4.1×）</td><td>2,108 元（4.9×）</td></tr><tr><td>50岁</td><td>4,919 元（11.2×）</td><td>4,699 元（11.0×）</td></tr><tr><td>60岁</td><td>12,061 元（27.3×）</td><td>9,062 元（21.3×）</td></tr><tr><td>70岁</td><td>26,246 元（59.5×）</td><td>18,308 元（43.0×）</td></tr></tbody></table>
+<small>口径：25 万基本保额、基本责任、非首年年交，两款产品费率表。</small></div>
+
+<h2>2. 为什么只有 10 年</h2>
+<ul>
+<li><b>压低首年价至不到 <span class="nw">500 元</span></b>：只保 <span class="nw">10 年</span>且 <span class="nw">0</span> 现金价值，无需像保至 <span class="nw">70 岁</span>/终身险那样提前平摊 <span class="nw">50–70 岁</span>高风险（<span class="nw">28 岁</span>均衡费率年交常达 <span class="nw">2,000–4,000 元</span>）。</li>
+<li><b>稳定性优于 <span class="nw">1 年期</span></b>：<span class="nw">10 年</span>期内免于逐年健康告知，不怕中途停售。</li>
+<li><b>保司隔离中老年长尾赔付</b>：<span class="nw">45 岁</span>后才是重疾高发期，<span class="nw">10 年</span>期满直接终止且无保证续保，未来医疗演变风险不进合同。</li>
+</ul>
+
+<h2>3. 涨价机制：与通胀无关</h2>
+<div class="card"><svg viewBox="0 0 720 280" role="img" aria-label="十年合同时间线"><line x1="60" y1="130.0" x2="700" y2="130.0" class="axis"/><text x="60.0" y="154.0" text-anchor="middle" class="ax">投保</text><circle cx="124.0" cy="130.0" r="4" class="dot m"/><text x="124.0" y="154.0" text-anchor="middle" class="ax">第1年</text><circle cx="188.0" cy="130.0" r="4" class="dot m"/><text x="188.0" y="154.0" text-anchor="middle" class="ax">第2年</text><circle cx="252.0" cy="130.0" r="4" class="dot m"/><text x="252.0" y="154.0" text-anchor="middle" class="ax">第3年</text><circle cx="316.0" cy="130.0" r="4" class="dot m"/><text x="316.0" y="154.0" text-anchor="middle" class="ax">第4年</text><circle cx="380.0" cy="130.0" r="4" class="dot m"/><text x="380.0" y="154.0" text-anchor="middle" class="ax">第5年</text><circle cx="444.0" cy="130.0" r="4" class="dot m"/><text x="444.0" y="154.0" text-anchor="middle" class="ax">第6年</text><circle cx="508.0" cy="130.0" r="4" class="dot m"/><text x="508.0" y="154.0" text-anchor="middle" class="ax">第7年</text><circle cx="572.0" cy="130.0" r="4" class="dot m"/><text x="572.0" y="154.0" text-anchor="middle" class="ax">第8年</text><circle cx="636.0" cy="130.0" r="4" class="dot m"/><text x="636.0" y="154.0" text-anchor="middle" class="ax">第9年</text><circle cx="700.0" cy="130.0" r="4" class="dot m"/><text x="700.0" y="154.0" text-anchor="middle" class="ax">第10年</text><rect x="60.0" y="78.0" width="64.0" height="34" class="band a"/><text x="92.0" y="98.0" text-anchor="middle" class="note">90天等待期</text><rect x="124.0" y="78.0" width="576.0" height="34" class="band b"/><text x="412.0" y="98.0" text-anchor="middle" class="note">保额恒定 25万（费率表写死，逐年按年龄爬坡）</text><line x1="700" y1="60.0" x2="700" y2="160.0" class="cross"/><text x="696" y="52.0" text-anchor="end" class="note">期满终止 · 保额归零 · 无保证续保</text><text x="124.0" y="182.0" class="note">第2年取消等待期折让，账单跳涨约22%–28%</text><text x="60" y="20" class="ttl">10年合同的时间结构</text></svg></div>
+<ul>
+<li><b>费率签约即锁定</b>：未来 <span class="nw">10 年</span>各年保费按费率表写死，保司无权因 CPI 或医疗通胀临调。</li>
+<li><b>涨价纯由年龄驱动</b>：自然费率严格按当年年龄的行业重疾经验发生率（CI4）爬坡。</li>
+<li><b>第 <span class="nw">2 年</span>账单跳涨约 <span class="nw">22%–28%</span></b>：首年含 <span class="nw">90 天</span>等待期（实保约 <span class="nw">9 个月</span>，享约 <span class="nw">89 折</span>），第 <span class="nw">2 年</span>起恢复全价。</li>
+</ul>
+
+<h2>4. 保额：期内不变，期满归零</h2>
+<div class="card"><svg viewBox="0 0 720 260" role="img" aria-label="保额购买力稀释"><line x1="60" y1="183.2" x2="700" y2="183.2" class="grid"/><text x="52" y="187.2" text-anchor="end" class="ax">18万</text><line x1="60" y1="146.4" x2="700" y2="146.4" class="grid"/><text x="52" y="150.4" text-anchor="end" class="ax">20万</text><line x1="60" y1="109.6" x2="700" y2="109.6" class="grid"/><text x="52" y="113.6" text-anchor="end" class="ax">22万</text><line x1="60" y1="72.8" x2="700" y2="72.8" class="grid"/><text x="52" y="76.8" text-anchor="end" class="ax">24万</text><line x1="60" y1="54.4" x2="700" y2="54.4" class="grid"/><text x="52" y="58.4" text-anchor="end" class="ax">25万</text><polyline points="60.0,54.4 124.0,63.4 188.0,72.3 252.0,80.9 316.0,89.4 380.0,97.8 444.0,105.9 508.0,113.9 572.0,121.8 636.0,129.5 700.0,137.0" class="line f"/><text x="696.0" y="127.0" text-anchor="end" class="val f">通胀2% → 20.5万</text><polyline points="60.0,54.4 124.0,67.8 188.0,80.8 252.0,93.4 316.0,105.7 380.0,117.6 444.0,129.2 508.0,140.4 572.0,151.3 636.0,161.8 700.0,172.1" class="line m"/><text x="696.0" y="190.1" text-anchor="end" class="val m">通胀3% → 18.6万</text><line x1="60" y1="54.4" x2="700" y2="54.4" class="cross"/><text x="64" y="46.4" class="note">名义保额 25万（不变）</text><text x="60.0" y="240" text-anchor="middle" class="ax">第0年</text><text x="380.0" y="240" text-anchor="middle" class="ax">第5年</text><text x="700.0" y="240" text-anchor="middle" class="ax">第10年</text><text x="60" y="20" class="ttl">25万保额的实际购买力（通胀为假设值）</text></svg></div>
+<ul>
+<li><b>期内名义保额恒定、购买力受通胀稀释</b>：投保 <span class="nw">25 万</span>则第 <span class="nw">1 年</span>至第 <span class="nw">10 年</span>均为 <span class="nw">25 万</span>；按 <span class="nw">2%</span>/<span class="nw">3%</span> 通胀测算，<span class="nw">10 年</span>后实际约值 <span class="nw">20.5 万</span>/<span class="nw">18.6 万</span>。</li>
+<li><b>期满保额归零且重核保门槛高</b>：无保证续保，重买须按新年龄定价并重做健康告知；期内若检出结节、三高，面临除外、加费或拒保。</li>
+</ul>
+
+<h2>5. 收费规则与适用人群</h2>
+<ul>
+<li><b>标准体统一查表定价</b>：仅取决于年龄、性别、责任计划及缴费方式（年交比月交省约 <span class="nw">8.25%</span>）。</li>
+<li><b>生效后不因个体健康恶化单独加价</b>：期内体检异常或轻中症理赔不触发涨价，「风险状况」仅影响投保核保。</li>
+</ul>
+<div class="judge"><b>判断尺</b>：<span class="nw">30 岁</span>以内预算有限、做短期过渡或加保 → <b>适合</b>；想覆盖 <span class="nw">50 岁</span>后大病 → <b>不适合</b>（<span class="nw">50 岁</span>后年交达 <span class="nw">5,000–26,000 元</span>，杠杆消失且期满拒保风险极高）。</div>
+<p><small>数据来源：用户提供的两款 10 年期重疾险费率表与条款分析；通胀稀释图为假设演示，非产品承诺。</small></p>
+</main></body></html>

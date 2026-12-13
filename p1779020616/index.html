@@ -180,6 +180,75 @@ tr:hover td{background:rgba(255,255,255,.012)}
   .summary-table .st-cell{font-size:.72rem;padding:.5rem}
   .cbar-row{grid-template-columns:90px 1fr 50px}
 }
+
+:root {
+  color-scheme: light dark;
+  --bg: #f7f5f1; --surface: #ffffff; --card: #ffffff; --card-h: #f1eee8;
+  --accent: #c95626; --accent2: #0e7c9c; --accent3: #2e8a1b; --gold: #a67c08; --red: #c93434; --purple: #6e3fc4;
+  --text: #1c1916; --t2: #524c45; --t3: #787067; --border: #dfd9cf;
+  --sum-bg: #fdf1eb; --sum-acc: #c95626;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0a0c; --surface: #131519; --card: #181b20; --card-h: #20242c;
+    --accent: #f08556; --accent2: #56cfe8; --accent3: #85e858; --gold: #ecc958; --red: #f06262; --purple: #ad84f0;
+    --text: #ece8e0; --t2: #b5aea6; --t3: #88827a; --border: #2a2e36;
+    --sum-bg: #2b1912; --sum-acc: #f08556;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+.hero, section { overflow-x: clip; }
+.nw { white-space: nowrap; }
+.sum-card {
+  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
+  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
+  border-left: 4px solid var(--sum-acc, #b45309);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 16px auto 22px;
+  max-width: 1000px;
+}
+.sum-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sum-acc, #b45309);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.sum-item {
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  font-weight: 600;
+  color: var(--text, var(--text-primary, var(--text-dark, inherit)));
+  padding: 3px 0 3px 16px;
+  position: relative;
+  text-align: left;
+}
+.sum-item::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--sum-acc, #b45309);
+  font-weight: 900;
+}
+html, body { max-width: 100%; overflow-x: hidden; overflow-wrap: break-word; }
+body { font-size: 16px !important; line-height: 1.68 !important; }
+p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
+button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .tag[onclick] {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+a[href] { display: inline-flex; align-items: center; }
+svg, img, canvas, pre { max-width: 100%; }
+.rv, .reveal, .fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+@media (max-width: 640px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .metric-card, .visual-panel, .data-panel { min-width: 0 !important; max-width: 100% !important; }
+  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
+  nav { overflow-x: auto; max-width: 100%; }
+}
+
 </style>
 </head>
 <body>
@@ -189,7 +258,7 @@ tr:hover td{background:rgba(255,255,255,.012)}
   <div class="hero-c">
     <div class="hero-l">Training Science · 肌群参数</div>
     <h1 class="hero-t">小肌群 vs 大肌群<br><em>训练参数的底层逻辑</em></h1>
-    <p class="hero-s">"小肌群多次数短间歇"——这是简化后的经验，不是定律。真正的训练参数由四个因素共同决定，肌肉大小排第三。</p>
+    <p class="hero-s">核心结论：“小肌群多次数短间歇”只是经验简化而非定律；训练参数由四大因素共同决定，肌肉体积仅排第三。</p>
     <div class="hero-stats">
       <div style="text-align:center"><div class="hero-pn">4</div><div class="hero-pl">决定因素</div></div>
       <div style="text-align:center"><div class="hero-pn">3</div><div class="hero-pl">肌群梯队</div></div>
@@ -200,6 +269,13 @@ tr:hover td{background:rgba(255,255,255,.012)}
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
   </div>
 </section>
+<div style="max-width:1040px;margin:0 auto;padding:0 16px;"><div class="sum-card">
+  <div class="sum-title">先看要点</div>
+  <div class="sum-item">训练参数由<span class="nw">4</span>个因素共同决定，肌肉体积仅排第<span class="nw">3</span>。</div>
+  <div class="sum-item">优先级：训练目标＞肌纤维类型＞肌肉体积＞动作角色。</div>
+  <div class="sum-item">小肌群常用高次数源于力学劣势与护关节，非死定律。</div>
+</div>
+</div>
 
 <!-- ══════════ 4 FACTORS ══════════ -->
 <section class="sec" id="factors">
