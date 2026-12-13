@@ -516,81 +516,7 @@
                 font-size: 23px;
             }
         }
-    
-:root { color-scheme: light dark; --sum-bg: #fdf0eb; --sum-acc: #c75b3a; }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121110; --surface: #1b1a18; --surface-alt: #24221f;
-    --text: #efece6; --text-sec: #c8c2b8; --text-muted: #999186;
-    --border: #33302b; --border-light: #282622;
-    --accent: #ef7d5c; --accent-light: #301c16;
-    --accent-2: #f0a34d; --accent-2-light: #2e2112;
-    --blue: #6aa8dc; --blue-light: #152330;
-    --green: #6cc082; --green-light: #14281a;
-    --purple: #b48ec9; --purple-light: #261b2d;
-    --red: #ef6b5e; --red-light: #2e1715;
-    --sum-bg: #2d1b15; --sum-acc: #ef7d5c;
-  }
-  .quote-block[style] { background: var(--surface-alt) !important; border-color: var(--border) !important; }
-}
-@media (max-width: 560px) {
-  .container { padding-left: 14px !important; padding-right: 14px !important; }
-  div[style*="grid-template-columns:1fr 1fr"], div[style*="grid-template-columns: 1fr 1fr"] {
-    grid-template-columns: 1fr !important;
-  }
-}
-
-.nw { white-space: nowrap; }
-.sum-card {
-  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
-  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
-  border-left: 4px solid var(--sum-acc, #b45309);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 16px 0 22px;
-}
-.sum-title {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--sum-acc, #b45309);
-  margin-bottom: 8px;
-  letter-spacing: 0.02em;
-}
-.sum-item {
-  font-size: 15.5px !important;
-  line-height: 1.65 !important;
-  font-weight: 600;
-  padding: 3px 0 3px 16px;
-  position: relative;
-}
-.sum-item::before {
-  content: "•";
-  position: absolute;
-  left: 2px;
-  color: var(--sum-acc, #b45309);
-  font-weight: 900;
-}
-html, body { max-width: 100%; overflow-wrap: break-word; }
-body { font-size: 16px !important; line-height: 1.68 !important; }
-p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
-button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab {
-  min-height: 44px !important;
-  min-width: 44px !important;
-}
-a[href] { display: inline-flex; align-items: center; }
-input[type="checkbox"], input[type="radio"] {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  flex-shrink: 0 !important;
-}
-svg, img, canvas, pre { max-width: 100%; }
-@media (max-width: 640px) {
-  table { display: block; overflow-x: auto; max-width: 100%; }
-}
-
-</style>
+    </style>
 </head>
 <body>
 
@@ -601,18 +527,12 @@ svg, img, canvas, pre { max-width: 100%; }
             <span class="hero-label">系统观察</span>
             <h1>人生<em>稳定幸福</em>的最大干扰</h1>
             <p class="hero-sub">
-                核心结论：干扰「稳定 + 周期性高质量体验」人生系统的最大根源，在于人类进化目标与个人幸福根本错位。
+                如果把人生看成一个「维持稳定 + 周期性获得高质量体验」的系统，那么中间最大的干扰，本质上来自一个事实。
             </p>
             <div class="hero-divider"></div>
         </header>
 
-        <div class="sum-card">
-  <div class="sum-title">先看要点</div>
-  <div class="sum-item">人类基因专为生存繁殖优化，而非服务于长期稳定幸福。</div>
-  <div class="sum-item">焦虑与持续不满足源于古老驱动程序，并非个人心智故障。</div>
-  <div class="sum-item">现代社交将<span class="nw">100人</span>部落比较放大为全球比较，加剧内耗。</div>
-</div>
-<!-- ═══════════ 核心洞见 ═══════════ -->
+        <!-- ═══════════ 核心洞见 ═══════════ -->
         <div class="insight-card">
             <span class="quote-icon">"</span>
             <p>

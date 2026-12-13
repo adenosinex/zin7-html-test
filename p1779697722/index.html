@@ -794,92 +794,15 @@
         font-size: 12px;
       }
     }
-  
-:root { color-scheme: light dark; --sum-bg: #f9ebe7; --sum-acc: #b5452a; }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #13110f; --surface: #1c1916; --surface-alt: #25211d;
-    --accent: #ef6e50; --accent-hover: #f5866c; --accent-light: #331c16;
-    --green: #65c072; --green-light: #152b18;
-    --yellow: #e8b84b; --yellow-light: #2e2512;
-    --blue: #6aa8ec; --blue-light: #152333;
-    --text: #f0ebe4; --text-sec: #c8c0b4; --text-muted: #9a9083;
-    --border: #342f29; --border-light: #2a2621;
-    --sum-bg: #2e1a15; --sum-acc: #ef6e50;
-  }
-}
-.fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
-@media (max-width: 600px) {
-  .container { padding-left: 14px !important; padding-right: 14px !important; }
-  .two-col { grid-template-columns: 1fr !important; }
-}
-
-.nw { white-space: nowrap; }
-.sum-card {
-  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
-  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
-  border-left: 4px solid var(--sum-acc, #b45309);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 16px 0 22px;
-}
-.sum-title {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--sum-acc, #b45309);
-  margin-bottom: 8px;
-  letter-spacing: 0.02em;
-}
-.sum-item {
-  font-size: 15.5px !important;
-  line-height: 1.65 !important;
-  font-weight: 600;
-  padding: 3px 0 3px 16px;
-  position: relative;
-}
-.sum-item::before {
-  content: "•";
-  position: absolute;
-  left: 2px;
-  color: var(--sum-acc, #b45309);
-  font-weight: 900;
-}
-html, body { max-width: 100%; overflow-wrap: break-word; }
-body { font-size: 16px !important; line-height: 1.68 !important; }
-p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
-button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab {
-  min-height: 44px !important;
-  min-width: 44px !important;
-}
-a[href] { display: inline-flex; align-items: center; }
-input[type="checkbox"], input[type="radio"] {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  flex-shrink: 0 !important;
-}
-svg, img, canvas, pre { max-width: 100%; }
-@media (max-width: 640px) {
-  table { display: block; overflow-x: auto; max-width: 100%; }
-}
-
-</style>
+  </style>
 </head>
 <body>
 <div class="container">
   <header class="hero fade-in">
     <h1>久坐<em>体态</em>自检手册</h1>
-    <p class="hero-sub">聚焦久坐最高发的六大体态问题：先自测锁定根源，再按四阶段流程精准修复。</p>
+    <p class="hero-sub">六种最容易出现、影响最深的体态问题。完整数据——测试、根源、阶梯式改善方案。</p>
     <div class="hero-divider"></div>
   </header>
-<div class="sum-card">
-  <div class="sum-title">先看要点</div>
-  <div class="sum-item">力量训练只补容量，久坐毁掉的运动模式须专项修复。</div>
-  <div class="sum-item">完整改善须按筋膜释放→活动度→拉伸→控制四步执行。</div>
-  <div class="sum-item">只做拉伸极易反弹，筋膜释放必须排在静态拉伸之前。</div>
-</div>
-
 
   <div class="card fade-in" style="animation-delay: 0.05s">
     <h2>为什么力量训练不能解决一切</h2>
