@@ -31,8 +31,8 @@ h2{margin-top:32px}.ok{color:#1a7f37}.wait{color:#b58900}
 <p>一个 token 三处通用：国内主机拉清单、下载 zip、校验浏览器请求。无过期时间，
 泄露或轮换时在 shoc 改 <code>credentials.json</code> 的 <code>cn_token</code>、重启 vidlib、
 更新本页与国内配置，旧 token 立即失效。token 只授权读当前批次包，不授权标记与目录写操作。</p>
-<p>清单链接（国内主机定时拉取）：<br><a class="mono" href="https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo">https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo</a></p>
-<p>健康检查：<br><a class="mono" href="https://shoc4.zin7.de/vidlib-api/cn/health?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo">https://shoc4.zin7.de/vidlib-api/cn/health?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo</a></p>
+<p>清单链接（国内主机定时拉取）：<br><a class="mono" href="https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo">https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo</a></p>
+<p>健康检查：<br><a class="mono" href="https://shoc4.zin7.de/vidlib-api/cn/health?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo">https://shoc4.zin7.de/vidlib-api/cn/health?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo</a></p>
 <p>token 也可放请求头：<code>Authorization: Bearer &lt;token&gt;</code> 或 <code>X-Cn-Token: &lt;token&gt;</code>，
 与 <code>?t=</code> 等效。</p>
 
@@ -41,7 +41,7 @@ h2{margin-top:32px}.ok{color:#1a7f37}.wait{color:#b58900}
 <code>batch.json</code> 实时生成，<b>选包轮转后自动刷新</b>，国内主机定时拉清单比对
 <code>batch_id</code> 与每包 <code>sha256</code>，只下载变化包，旧包本地淘汰。</p>
 <table id="packs"><tr><th>包名</th><th>key</th><th>大小</th><th>条目</th><th>视频</th><th>sha256</th><th>下载</th></tr>
-<tr><td>26-b.zip</td><td>a89739375d17</td><td>210.2 MB</td><td>73</td><td>73</td><td class=mono>d67aae7dd94de9d9...</td><td><a href="https://shoc4.zin7.de/vidlib-api/cn/pack/a89739375d17.zip?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo">下载</a></td></tr><tr><td>25-b.zip</td><td>4a6791d5ae0c</td><td>1449.6 MB</td><td>944</td><td>940</td><td class=mono>e0bb59103c7aa8b2...</td><td><a href="https://shoc4.zin7.de/vidlib-api/cn/pack/4a6791d5ae0c.zip?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo">下载</a></td></tr><tr><td>17-d.zip</td><td>9d47a385ce2f</td><td>4.9 MB</td><td>2</td><td>2</td><td class=mono>47a73470a38bf7fd...</td><td><a href="https://shoc4.zin7.de/vidlib-api/cn/pack/9d47a385ce2f.zip?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo">下载</a></td></tr>
+<tr><td>26-b.zip</td><td>a89739375d17</td><td>210.2 MB</td><td>73</td><td>73</td><td class=mono>d67aae7dd94de9d9...</td><td><a href="https://shoc4.zin7.de/vidlib-api/cn/pack/a89739375d17.zip?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo">下载</a></td></tr><tr><td>25-b.zip</td><td>4a6791d5ae0c</td><td>1449.6 MB</td><td>944</td><td>940</td><td class=mono>e0bb59103c7aa8b2...</td><td><a href="https://shoc4.zin7.de/vidlib-api/cn/pack/4a6791d5ae0c.zip?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo">下载</a></td></tr><tr><td>17-d.zip</td><td>9d47a385ce2f</td><td>4.9 MB</td><td>2</td><td>2</td><td class=mono>47a73470a38bf7fd...</td><td><a href="https://shoc4.zin7.de/vidlib-api/cn/pack/9d47a385ce2f.zip?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo">下载</a></td></tr>
 </table>
 <p id="live">实时清单加载中...</p>
 
@@ -94,11 +94,11 @@ sha256 再原子切换，校验失败保留旧包；磁盘按 LRU 淘汰非当�
 <li>批次轮转后国内自动拉新包，旧包淘汰，feed 不断。</li>
 </ul>
 <script>
-fetch("https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo").then(r=>r.json()).then(d=>{
+fetch("https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo").then(r=>r.json()).then(d=>{
   document.getElementById("live").textContent =
     "实时清单 batch_id="+d.batch_id+"，包数 "+d.packs.length+
     "，总大小 "+(d.total_size/1048576).toFixed(1)+" MB，生成于 "+
     new Date(d.generated_at*1000).toLocaleString();
 }).catch(e=>{document.getElementById("live").textContent="实时清单加载失败："+e;});
 </script>
-</body></html>
+<section id="rotation-20261213"><h2>统一 token 轮换（2026-12-13）</h2><p>新统一 token 已生效，旧 token 过渡期双认；tx 更新配置认新 token 后通知 shoc 吊销旧值。规格：shoc 控制面（目录/标记/选包/签发）、tx 数据面只缓存加速；清单与下载走 shoc /vidlib-api/cn/*，播放 POST tx /vidlib/play（token 进请求体、Range 进请求头），热备 GET tx /sync/manifest.json（Authorization: Bearer 新 token）；失败回退 shoc。</p><p>可复制完整链接（带新 token，打开即对接）：<br><code>https://html.shoc.zin7.de/site/tx-edge/?token=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo</code></p></section></body></html>

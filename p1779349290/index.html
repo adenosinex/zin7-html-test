@@ -664,74 +664,7 @@
       .spec-table td:first-child { width: auto; white-space: normal; }
       .section-header h2 { font-size: 26px; }
     }
-  
-:root { color-scheme: light dark; --sum-bg: #fef0ea; --sum-acc: #e85d26; }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111110; --surface: #1b1a18; --surface-alt: #24221f;
-    --accent: #f27442; --accent-light: #331c14;
-    --text-primary: #f2efe9; --text-secondary: #c4beb6; --text-muted: #948e86;
-    --border: #33302b; --sum-bg: #2e1a12; --sum-acc: #f27442;
-  }
-}
-@media (max-width: 640px) {
-  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .container { padding-left: 14px !important; padding-right: 14px !important; }
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-.hero, section { overflow-x: clip; }
-.nw { white-space: nowrap; }
-.sum-card {
-  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
-  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
-  border-left: 4px solid var(--sum-acc, #b45309);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 16px auto 22px;
-  max-width: 1000px;
-}
-.sum-title {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--sum-acc, #b45309);
-  margin-bottom: 8px;
-  letter-spacing: 0.02em;
-}
-.sum-item {
-  font-size: 15.5px !important;
-  line-height: 1.65 !important;
-  font-weight: 600;
-  color: var(--text, var(--text-primary, var(--text-dark, inherit)));
-  padding: 3px 0 3px 16px;
-  position: relative;
-  text-align: left;
-}
-.sum-item::before {
-  content: "•";
-  position: absolute;
-  left: 2px;
-  color: var(--sum-acc, #b45309);
-  font-weight: 900;
-}
-html, body { max-width: 100%; overflow-x: hidden; overflow-wrap: break-word; }
-body { font-size: 16px !important; line-height: 1.68 !important; }
-p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
-button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab, .tag[onclick] {
-  min-height: 44px !important;
-  min-width: 44px !important;
-}
-a[href] { display: inline-flex; align-items: center; }
-svg, img, canvas, pre { max-width: 100%; }
-.rv, .reveal, .fade-in { opacity: 1 !important; transform: none !important; animation: none !important; }
-@media (max-width: 640px) {
-  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .metric-card, .visual-panel, .data-panel { min-width: 0 !important; max-width: 100% !important; }
-  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
-  nav { overflow-x: auto; max-width: 100%; }
-}
-
-</style>
+  </style>
 </head>
 <body>
 
@@ -761,13 +694,6 @@ svg, img, canvas, pre { max-width: 100%; }
       </div>
     </div>
   </section>
-<div style="max-width:1080px;margin:0 auto;padding:0 16px;"><div class="sum-card">
-  <div class="sum-title">先看要点</div>
-  <div class="sum-item">配骁龙<span class="nw">8</span>至尊版、<span class="nw">6000mAh</span>电池与<span class="nw">3200nits</span>屏。</div>
-  <div class="sum-item">徕卡四摄含<span class="nw">1英寸</span>可变光圈主摄与<span class="nw">200MP</span>潜望长焦。</div>
-  <div class="sum-item">支持<span class="nw">90W</span>有线、<span class="nw">80W</span>无线快充与双卫星通信。</div>
-</div>
-</div>
 
   <!-- ===== QUICK SPECS ===== -->
   <div class="container">
@@ -820,7 +746,7 @@ svg, img, canvas, pre { max-width: 100%; }
       </div>
     </div>
     <p class="section-desc">
-      <b>结论：全焦段无短板旗舰四摄</b>——凭 <span class="nw">1 英寸</span>主摄、<span class="nw">2 亿</span>像素潜望长焦与徕卡 Summilux 光学系统覆盖超广角至超长焦。
+      全焦段四摄系统，搭载精密 1 英寸主摄与 2 亿像素潜望长焦，配合徕卡 Summilux 光学系统，从超广角到超长焦，每个焦段都实现旗舰级画质。
     </p>
 
     <div class="camera-layout">

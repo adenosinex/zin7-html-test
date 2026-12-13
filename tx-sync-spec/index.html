@@ -139,5 +139,5 @@ GET /sync/code/blobs/{project}.tar.zst  # 按项目分包的代码快照</code><
 
 <footer>本页为接口规格与交付状态的唯一维护处；状态变更（待提供 → 已提供 → 已验证）由我方更新。最后更新：2026-12-12。</footer>
 </main>
-</body>
+<section id="rotation-20261213"><h2>统一 token 轮换（2026-12-13）</h2><p>新统一 token 已生效，旧 token 过渡期双认；tx 更新配置认新 token 后通知 shoc 吊销旧值。规格：shoc 控制面（目录/标记/选包/签发）、tx 数据面只缓存加速；清单与下载走 shoc /vidlib-api/cn/*，播放 POST tx /vidlib/play（token 进请求体、Range 进请求头），热备 GET tx /sync/manifest.json（Authorization: Bearer 新 token）；失败回退 shoc。</p><p>可复制完整链接（带新 token，打开即对接）：<br><code>https://html.shoc.zin7.de/site/tx-edge/?token=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo</code></p></section></body>
 </html>

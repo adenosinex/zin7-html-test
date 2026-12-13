@@ -6,132 +6,273 @@
 <title>🔍 生活决策系统 · 视觉速查</title>
 <style>
 :root {
-  color-scheme: light dark;
-  --bg: #f4f7fb;
-  --panel: #ffffff;
-  --panel2: #eef3fa;
-  --sum-bg: #e8f5f4;
-  --fg: #142033;
-  --muted: #4f5f76;
-  --accent: #0f766e;
-  --accent-fg: #ffffff;
-  --line: #d5dfec;
-  --gold: #9a5b08;
-  --hero-bg: linear-gradient(125deg, #e3f3f4, #eaeff9);
+  --bg: #0b1220;
+  --panel: #131e32;
+  --panel2: #1b2940;
+  --fg: #eef4ff;
+  --muted: #a7b6cd;
+  --accent: #79d7d1;
+  --line: #31415b;
+  --gold: #f7cb76;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b1220;
-    --panel: #131e32;
-    --panel2: #1b2940;
-    --sum-bg: #132c33;
-    --fg: #eef4ff;
-    --muted: #a7b6cd;
-    --accent: #79d7d1;
-    --accent-fg: #081922;
-    --line: #31415b;
-    --gold: #f7cb76;
-    --hero-bg: linear-gradient(125deg, #173446, #1c2542);
-  }
-}
-*, *::before, *::after { box-sizing: border-box; }
+* { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--bg);
-  font: 16px/1.68 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background:
+    radial-gradient(ellipse at 80% -10%, #243c55, transparent 55%),
+    var(--bg);
+  font: 16px/1.6 system-ui, -apple-system,
+    "PingFang SC", "Microsoft YaHei", sans-serif;
   color: var(--fg);
-  overflow-wrap: break-word;
 }
-.nw { white-space: nowrap; }
-p, li { font-size: 15.5px; line-height: 1.68; }
-.wrap { max-width: 1100px; margin: auto; padding: 24px 16px 64px; }
-header { text-align: center; padding: 24px 0 18px; }
-h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.24; margin: 0 0 12px; font-weight: 800; }
-header p { max-width: 780px; margin: auto; color: var(--muted); font-size: 16px; line-height: 1.68; }
+.wrap {
+  max-width: 1160px;
+  margin: auto;
+  padding: 36px 20px 90px;
+}
+header { text-align: center; padding: 35px 0 26px; }
+h1 {
+  font-size: clamp(32px, 5vw, 56px);
+  line-height: 1.18;
+  margin: 0 0 14px;
+}
+header p {
+  max-width: 850px;
+  margin: auto;
+  color: var(--muted);
+}
 .tag {
   display: inline-block;
-  color: var(--accent-fg);
+  color: #091b23;
   background: var(--accent);
   font-weight: 800;
   padding: 5px 14px;
   border-radius: 100px;
-  margin-bottom: 14px;
-  font-size: 13.5px;
-  white-space: nowrap;
+  margin-bottom: 20px;
+  font-size: 13px;
 }
-
-.sum-card {
-  background: var(--sum-bg);
+h2 {
+  font-size: 25px;
+  margin: 42px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2:before {
+  content: "";
+  height: 24px;
+  width: 5px;
+  background: var(--accent);
+  border-radius: 10px;
+}
+.hero {
+  background: linear-gradient(125deg, #173446, #1c2542);
+  border: 1px solid #436171;
+  border-radius: 22px;
+  padding: 26px;
+  text-align: center;
+}
+.hero strong { font-size: clamp(20px, 3.5vw, 30px); }
+.hero .flow {
+  color: var(--gold);
+  margin-top: 12px;
+  font-weight: 700;
+  line-height: 2;
+}
+.layers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.card {
+  border-radius: 18px;
+  background: var(--panel);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
+  padding: 20px;
+  break-inside: avoid;
+}
+.card .index {
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 13px;
+}
+.card h3 { margin: 5px 0 7px; font-size: 20px; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; }
+.card .theory {
+  color: var(--gold);
+  font-weight: 650;
+  margin: 10px 0;
+}
+.icon { font-size: 31px; }
+.principles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.principle {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 14px 16px;
-  margin: 0 0 18px;
+  padding: 14px;
 }
-.sum-title { font-size: 15px; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
-.sum-item { font-size: 15.5px; line-height: 1.65; font-weight: 600; padding: 3px 0 3px 16px; position: relative; }
-.sum-item::before { content: "•"; position: absolute; left: 2px; color: var(--accent); font-weight: 900; }
-
-h2 { font-size: 1.25rem; line-height: 1.38; margin: 34px 0 14px; display: flex; align-items: center; gap: 10px; font-weight: 700; }
-h2:before { content: ""; height: 22px; width: 5px; background: var(--accent); border-radius: 10px; flex-shrink: 0; }
-.hero { background: var(--hero-bg); border: 1px solid var(--line); border-radius: 18px; padding: 22px 18px; text-align: center; }
-.hero strong { font-size: clamp(1.15rem, 3.5vw, 1.5rem); }
-.hero .flow { color: var(--gold); margin-top: 10px; font-weight: 700; line-height: 1.8; font-size: 15.5px; }
-
-.layers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.card { border-radius: 16px; background: var(--panel); border: 1px solid var(--line); padding: 18px; }
-.card .index { color: var(--accent); font-weight: 800; font-size: 13.5px; white-space: nowrap; }
-.card h3 { margin: 5px 0 6px; font-size: 1.12rem; }
-.card p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.68; }
-.card .theory { color: var(--gold); font-weight: 700; margin: 8px 0; font-size: 15px; }
-.icon { font-size: 28px; }
-
-.principles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.principle { display: flex; gap: 12px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-.principle .emoji { font-size: 24px; flex-shrink: 0; }
-.principle b { color: var(--fg); font-size: 16px; }
-.principle small { display: block; color: var(--muted); margin-top: 4px; font-size: 15px; line-height: 1.65; }
-
-.steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-.step { background: var(--panel2); padding: 14px 10px; border: 1px solid var(--line); border-radius: 12px; text-align: center; }
-.step .num { font-weight: 900; color: var(--accent); font-size: 20px; white-space: nowrap; }
-.step b { display: block; font-size: 15px; margin-top: 2px; }
-.step small { display: block; font-size: 13.5px; color: var(--muted); line-height: 1.55; margin-top: 4px; }
-
-.example { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-.example > div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-.example b { color: var(--gold); font-size: 15.5px; }
-.example p { font-size: 15px; line-height: 1.65; color: var(--muted); margin: 6px 0 0; }
-
-.rules, .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.rule { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
-.rule b { color: var(--gold); font-size: 1.08rem; }
-.rule p { color: var(--muted); font-size: 15.5px; line-height: 1.68; margin: 8px 0 0; }
-.summary > div { background: var(--panel2); padding: 16px; border-radius: 14px; border: 1px solid var(--line); text-align: center; }
-.summary b { display: block; color: var(--accent); font-size: 1.08rem; margin-bottom: 4px; }
-.summary span { color: var(--muted); font-size: 15px; }
-
-.quote { border-left: 5px solid var(--accent); background: var(--panel2); padding: 18px 20px; border-radius: 0 14px 14px 0; font-size: clamp(1.08rem, 2.5vw, 1.35rem); font-weight: 750; margin: 28px 0; line-height: 1.6; }
-.note { color: var(--muted); font-size: 15px; line-height: 1.68; margin: 10px 0; }
-.toolbar { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.principle .emoji { font-size: 26px; }
+.principle b { color: #fff; }
+.principle small {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+}
+.step {
+  background: var(--panel2);
+  padding: 14px 8px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  text-align: center;
+}
+.step .num {
+  font-weight: 900;
+  color: var(--accent);
+  font-size: 21px;
+}
+.step b { display: block; font-size: 14px; }
+.step small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-top: 5px;
+}
+.example {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+.example > div {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 14px;
+}
+.example b { color: var(--gold); font-size: 14px; }
+.example p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 7px 0 0;
+}
+.rules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.rule {
+  background: linear-gradient(145deg, #20324b, #151e32);
+  border: 1px solid #455473;
+  border-radius: 16px;
+  padding: 20px;
+}
+.rule b { color: var(--gold); font-size: 19px; }
+.rule p { color: var(--muted); font-size: 14px; }
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.summary > div {
+  background: #182a39;
+  padding: 15px;
+  border-radius: 14px;
+  border: 1px solid #345264;
+  text-align: center;
+}
+.summary b {
+  display: block;
+  color: var(--accent);
+  font-size: 18px;
+}
+.summary span { color: var(--muted); font-size: 13px; }
+.quote {
+  border-left: 5px solid var(--accent);
+  background: #1b2d3d;
+  padding: 24px;
+  border-radius: 0 15px 15px 0;
+  font-size: clamp(19px, 2.5vw, 26px);
+  font-weight: 750;
+  margin: 32px 0;
+}
+.note { color: var(--muted); font-size: 13px; }
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 button {
-  min-height: 44px; min-width: 44px;
-  background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 10px;
-  padding: 10px 16px; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  background: var(--accent);
+  color: #081922;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 800;
+  cursor: pointer;
 }
-button.secondary { background: var(--panel2); color: var(--fg); border: 1px solid var(--line); }
-.footer { text-align: center; color: var(--muted); margin-top: 40px; font-size: 15px; line-height: 1.65; }
-
-@media (max-width: 860px) {
-  .layers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .example { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+button.secondary { background: #273e55; color: #fff; }
+.footer {
+  text-align: center;
+  color: var(--muted);
+  margin-top: 50px;
+  font-size: 13px;
+}
+@media(max-width:850px) {
+  .layers { grid-template-columns: repeat(2,1fr); }
+  .steps { grid-template-columns: repeat(2,1fr); }
+  .example { grid-template-columns: repeat(2,1fr); }
   .rules { grid-template-columns: 1fr; }
 }
-@media (max-width: 560px) {
-  .layers, .principles, .summary, .example { grid-template-columns: 1fr; }
-  .wrap { padding: 16px 12px 48px; }
+@media(max-width:530px) {
+  .layers, .principles, .summary {
+    grid-template-columns: 1fr;
+  }
+  .example { grid-template-columns: 1fr; }
+  .wrap { padding: 16px 12px 60px; }
+  header { padding-top: 22px; }
+  .card { padding: 16px; }
+}
+@media print {
+  body {
+    background: #fff;
+    color: #142039;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .wrap { max-width: 100%; padding: 0 14px; }
+  .toolbar { display: none; }
+  header p, .note, .footer { color: #4f6179; }
+  .card, .principle, .step, .example > div, .rule {
+    background: #eaf1f8 !important;
+    color: #13223a;
+    border: 1px solid #d3dce7;
+  }
+  .card p, .principle small, .step small,
+  .example p, .rule p { color: #40546b; }
+  .card h3, .principle b { color: #13223a; }
+  .hero {
+    background: #daeef0 !important;
+    color: #142039;
+  }
+  .hero .flow, .card .theory,
+  .rule b, .example b { color: #86551c; }
+  .summary > div { background: #e5f1f3 !important; }
+  .summary span { color: #40546b; }
+  h2 { break-after: avoid; }
 }
 </style>
 </head>
@@ -151,17 +292,11 @@ button.secondary { background: var(--panel2); color: var(--fg); border: 1px soli
   <span class="tag">一页逻辑 · 多场景复用</span>
   <h1>生活决策系统<br>视觉速查图鉴</h1>
   <p>
-    核心原则：先套通用模型、靠证据识别偏离，仅在偏离改变决策时才做个性化分析，切勿事事从零编造解释。
+    不要为每个人、每件事从零创造解释。
+    优先使用通用模型，依据证据识别偏离，
+    只在偏离影响决策时进行个性化分析。
   </p>
 </header>
-
-<div class="sum-card">
-  <div class="sum-title">先看要点</div>
-  <div class="sum-item">优先套用通用模型，仅当偏离影响决策时做个性化分析。</div>
-  <div class="sum-item">按目标→认知→解释→选择→互动→进化六层闭环推演。</div>
-  <div class="sum-item">用古德哈特、实物期权与复杂系统三条护栏防理性失控。</div>
-</div>
-
 
 <section class="hero">
   <strong>最小充分模型 · 一个完整闭环</strong>

@@ -27,8 +27,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <li><b>控制面在 shoc</b>：目录、标记、选包轮转、清单生成、统一 token 签发与校验。用户状态只存 shoc。</li>
 <li><b>数据面在 tx（国内）</b>：只缓存加速，整包 ZIP 预置落盘，浏览器带统一 token 直连 tx 按成员/偏移回字节，支持 Range 拖动。tx 副本可丢弃，丢了按清单重拉。</li>
 <li><b>回退</b>：tx 不可达或包未缓存，客户端自动回退 shoc 原链路；页面低调小标记区分国内直连与 shoc。</li>
-<li><b>统一 token</b>：一个 token 三处通用（tx 拉清单、下载 zip、校验浏览器请求），进 POST 请求体或请求头，不进 URL 查询串传播到第三方。轮换改 shoc 侧配置并同步 tx。</li>
-<li><b>跨域</b>：放行 zin7.de 全部子域；内部请求 POST 藏参。tx 播放响应需带 <code>Timing-Allow-Origin: *</code>，否则客户端测速样本为 0。</li>
+<li><b>统一 token</b>：一个 token 三处通用（tx 拉清单、下载 zip、校验浏览器请求），浏览器播放进 POST 请求体、同步接口进 Authorization 请求头；shoc 清单与下载链接现行带 <code>?t=</code> 查询串供 tx 定时拉取，不传播到第三方。轮换改 shoc 侧配置并同步 tx。</li>
+<li><b>跨域</b>：放行 zin7.de 全部子域；内部请求 POST 藏参。tx 播放响应已带 <code>Timing-Allow-Origin: *</code>（2026-12-13 实测），客户端测速样本可正常采集。</li>
 <li><b>出口定位</b>：tx 出口 5Mbps，视频默认 720p 定位，源文件不转码。</li>
 </ul>
 </div>
@@ -48,7 +48,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <h2>代码回推护栏（tx 热修）</h2>
 <div class="card">
 <ul>
-<li>tx 现场改代码允许，但只推专属分支 <code>edge/tx-*</code>，不直推 main；确认稳定后在 shoc 侧合并 main 再同步各节点。</li>
+<li>tx 现场改代码允许，但只推专属分支 <code>edge/tx-*</code>，不直推 main；确认稳定后在 shoc 侧合并 main 再同步各节点。状态：tx 尚无仓，edge/* 护栏待 tx 建仓后实施；shoc 侧禁强推与禁删分支已设。</li>
 <li>仓库禁止强推与删分支：shoc 三仓（html/app/python）已设 <code>receive.denyNonFastForwards=true</code>、<code>receive.denyDeletes=true</code>；GitHub 远端 main 分支保护需仓库管理员在 GitHub 设置开启（禁 force push、禁删除）。</li>
 <li>tx 凭据与 shoc 主凭据分离，泄露时只吊销 tx 凭据，edge 分支历史仍在。</li>
 </ul>
@@ -61,14 +61,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <table>
 <tr><th>路径</th><th>方法</th><th>说明</th></tr>
 <tr><td><code>GET /sync/health</code></td><td>GET</td><td>无鉴权，返回 <code>ok</code>。状态：已通（2026-12-13 实测 200）</td></tr>
-<tr><td><code>GET /sync/manifest.json</code></td><td>GET/HEAD</td><td>快照清单，Bearer 鉴权。状态：接口存在，统一 token 当前返回 401，待 tx 改为认统一 token</td></tr>
+<tr><td><code>GET /sync/manifest.json</code></td><td>GET/HEAD</td><td>快照清单，Bearer 鉴权。状态：已通（2026-12-13 实测 Bearer 200，?token= 查询串 401）</td></tr>
 <tr><td><code>GET /sync/blobs/{{project}}.tar.zst</code></td><td>GET/HEAD，支持 Range</td><td>按项目快照包，Bearer 鉴权；也接受 .tar.gz</td></tr>
 </table>
 <h3>统一 token</h3>
 <ul>
 <li>与 vidlib/magnet 同一个统一 token，不另设同步 token。请求头：<code>Authorization: Bearer &lt;统一token&gt;</code>。</li>
-<li>统一 token 值：<code>ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo</code>（可信环境口径，与 vidlib 规格页同一值；轮换时 shoc 与 tx 同步改）。</li>
-<li>无 token 或错 token 返回 401；只读接口不接受写方法。</li>
+<li>统一 token 值：<code>rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo</code>（可信环境口径，与 vidlib 规格页同一值；轮换时 shoc 与 tx 同步改）。</li>
+<li>无 token 或错 token 返回 401；只读接口不接受写方法。鉴权只认 <code>Authorization: Bearer</code> 请求头，旧 sync token 的 <code>?token=</code> 查询串兼容已删除、不再接受。</li>
 </ul>
 <h3>manifest 格式</h3>
 <pre>{{
@@ -94,7 +94,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <ul>
 <li>每日 02:30 CST 定时拉 manifest，比 sha256 只下变化包，校验哈希与 db 完整性后原子切换 <code>current/&lt;project&gt;</code>，保留 7 份快照。</li>
 <li>拉取失败走 ntf alerts 告警；接口未就绪（401/404）记日志不覆盖现有热备。</li>
-<li>状态槽：shoc 拉取通道已建并模拟实测通过；tx 接口待认统一 token 后即接通。</li>
+<li>状态槽：tx 已认统一 token，manifest 对象格式实测 200（2026-12-13 11:43 清单 15 项目）；shoc 今晚 02:30 首轮定时拉取。注：health 与 exercise 两包大小与 sha256 相同，待 tx 核对是否误打包同一内容。</li>
 </ul>
 </div>
 
@@ -121,15 +121,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <tr><td>统一 token</td><td class="ok">已预置（本页链接已带，国内主机直接用）</td></tr>
 <tr><td>清单与 zip 下载接口（shoc）</td><td class="ok">已上线</td></tr>
 <tr><td>国内主机链接</td><td class="ok">已返回并接通：https://101.43.84.79/vidlib（健康 GET /vidlib/health，播放 POST /vidlib/play）</td></tr>
-<tr><td>feed 页面切国内源</td><td class="ok">已接通（2026-12-12）：已缓存包优先国内直连，页面徽标「国内直连·720p」；未缓存/失败自动回退 shoc，徽标「回退 shoc」；目录与标记仍在 shoc。tx 出口 5Mbps，默认 720p 定位。接通时国内已缓存当前批次 1/3 包，其余包同步完成后自动纳入直连（健康状态 60 秒刷新）。</td></tr>
+<tr><td>feed 页面切国内源</td><td class="ok">已接通（2026-12-12）：已缓存包优先国内直连，页面低调小标记「● 国内」；未缓存/失败自动回退 shoc，标记「● shoc」；目录与标记仍在 shoc。tx 出口 5Mbps，默认 720p 定位。2026-12-13 实测国内已缓存当前批次 3/3 包、1015 条全覆盖（健康状态 60 秒刷新）。</td></tr>
 </table>
 
 <h2>统一 token</h2>
 <p>一个 token 三处通用：国内主机拉清单、下载 zip、校验浏览器请求。无过期时间，
 泄露或轮换时在 shoc 改 <code>credentials.json</code> 的 <code>cn_token</code>、重启 vidlib、
 更新本页与国内配置，旧 token 立即失效。token 只授权读当前批次包，不授权标记与目录写操作。</p>
-<p>清单链接（国内主机定时拉取）：<br><a class="mono" href="https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo">https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo</a></p>
-<p>健康检查：<br><a class="mono" href="https://shoc4.zin7.de/vidlib-api/cn/health?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo">https://shoc4.zin7.de/vidlib-api/cn/health?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo</a></p>
+<p>清单链接（国内主机定时拉取）：<br><a class="mono" href="https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo">https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo</a></p>
+<p>健康检查：<br><a class="mono" href="https://shoc4.zin7.de/vidlib-api/cn/health?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo">https://shoc4.zin7.de/vidlib-api/cn/health?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo</a></p>
 <p>token 也可放请求头：<code>Authorization: Bearer &lt;token&gt;</code> 或 <code>X-Cn-Token: &lt;token&gt;</code>，
 与 <code>?t=</code> 等效。</p>
 
@@ -138,7 +138,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <code>batch.json</code> 实时生成，<b>选包轮转后自动刷新</b>，国内主机定时拉清单比对
 <code>batch_id</code> 与每包 <code>sha256</code>，只下载变化包，旧包本地淘汰。</p>
 <table id="packs"><tr><th>包名</th><th>key</th><th>大小</th><th>条目</th><th>视频</th><th>sha256</th><th>下载</th></tr>
-<tr><td>26-b.zip</td><td>a89739375d17</td><td>210.2 MB</td><td>73</td><td>73</td><td class=mono>d67aae7dd94de9d9...</td><td><a href="https://shoc4.zin7.de/vidlib-api/cn/pack/a89739375d17.zip?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo">下载</a></td></tr><tr><td>25-b.zip</td><td>4a6791d5ae0c</td><td>1449.6 MB</td><td>944</td><td>940</td><td class=mono>e0bb59103c7aa8b2...</td><td><a href="https://shoc4.zin7.de/vidlib-api/cn/pack/4a6791d5ae0c.zip?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo">下载</a></td></tr><tr><td>17-d.zip</td><td>9d47a385ce2f</td><td>4.9 MB</td><td>2</td><td>2</td><td class=mono>47a73470a38bf7fd...</td><td><a href="https://shoc4.zin7.de/vidlib-api/cn/pack/9d47a385ce2f.zip?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo">下载</a></td></tr>
+<tr><td>26-b.zip</td><td>a89739375d17</td><td>210.2 MB</td><td>73</td><td>73</td><td class=mono>d67aae7dd94de9d9...</td><td><a href="https://shoc4.zin7.de/vidlib-api/cn/pack/a89739375d17.zip?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo">下载</a></td></tr><tr><td>25-b.zip</td><td>4a6791d5ae0c</td><td>1449.6 MB</td><td>944</td><td>940</td><td class=mono>e0bb59103c7aa8b2...</td><td><a href="https://shoc4.zin7.de/vidlib-api/cn/pack/4a6791d5ae0c.zip?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo">下载</a></td></tr><tr><td>17-d.zip</td><td>9d47a385ce2f</td><td>4.9 MB</td><td>2</td><td>2</td><td class=mono>47a73470a38bf7fd...</td><td><a href="https://shoc4.zin7.de/vidlib-api/cn/pack/9d47a385ce2f.zip?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo">下载</a></td></tr>
 </table>
 <p id="live">实时清单加载中...</p>
 
@@ -191,7 +191,7 @@ sha256 再原子切换，校验失败保留旧包；磁盘按 LRU 淘汰非当�
 <li>批次轮转后国内自动拉新包，旧包淘汰，feed 不断。</li>
 </ul>
 <script>
-fetch("https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=ueLKWzBjjL05_25TQph6_3JpAtD0m8GgVuYVymBPsAo").then(r=>r.json()).then(d=>{
+fetch("https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo").then(r=>r.json()).then(d=>{
   document.getElementById("live").textContent =
     "实时清单 batch_id="+d.batch_id+"，包数 "+d.packs.length+
     "，总大小 "+(d.total_size/1048576).toFixed(1)+" MB，生成于 "+
@@ -199,7 +199,7 @@ fetch("https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=ueLKWzBjjL05_25TQph6_
 }).catch(e=>{document.getElementById("live").textContent="实时清单加载失败："+e;});
 </script>
 <h2>项目分区二：tx 同步与 magnet</h2>
-<p class="note">magnet 同形态：shoc 控制、tx 全库副本缓存、浏览器直连、增量同步。以下为 tx 同步契约与交付状态原文。</p>
+<p class="note">magnet 同形态：shoc 控制、国内全库副本缓存、浏览器直连、增量同步。注：magnet 数据面现仍在 hwd，tx 的 /magnet/ 2026-12-13 实测为导航登录页、非 magnet 接口，tx 部署后更新本节。以下为 tx 同步契约与交付状态原文。</p>
 <div style="background:#fef3c7;color:#92400e;padding:10px 14px;font:14px system-ui">本页已合并到统一规格：<a href="https://html.shoc.zin7.de/site/tx-edge/">国内边缘节点统一规格（tx）</a>，公共介绍以统一页为准，本页保留入口。</div>
 <main>
 
@@ -215,7 +215,7 @@ fetch("https://shoc4.zin7.de/vidlib-api/cn/manifest.json?t=ueLKWzBjjL05_25TQph6_
 GET /sync/blobs/{project}.tar.zst  # 按项目分包的快照，静态直出</code></pre>
 
 <h3>清单 manifest.json</h3>
-<p>JSON 数组，每项一个项目包，字段固定如下：</p>
+<p>JSON 对象，格式与上节一致：<code>{"generated_at": "...", "projects": [{...}, ...]}</code>，projects 数组每项一个项目包，字段固定如下：</p>
 <div class="tblwrap"><table>
 <tr><th>字段</th><th>类型</th><th>说明</th></tr>
 <tr><td><code>project</code></td><td>string</td><td>项目 slug，与部署清单一致，如 <code>docsnew</code></td></tr>
@@ -234,7 +234,7 @@ GET /sync/blobs/{project}.tar.zst  # 按项目分包的快照，静态直出</co
 <li>只允许 <code>GET</code> / <code>HEAD</code>，其余方法一律拒绝。</li>
 <li>支持 HTTP Range 断点续传（静态文件服务原生能力，不要关掉）。</li>
 <li>鉴权二选一：超长随机 Bearer Token（请求头 <code>Authorization: Bearer &lt;token&gt;</code>）或 mTLS 客户端证书。</li>
-<li>非标高端口 + HTTPS，不占用 80/443 业务入口。</li>
+<li>现行走 443 + HTTPS（tx 高端口未开）；非标高端口为可选，非必需。</li>
 <li>拉取端无任何写权限：不能上传、删除、改名，接口不暴露目录浏览之外的路径。</li>
 </ul>
 
@@ -248,15 +248,15 @@ GET /sync/blobs/{project}.tar.zst  # 按项目分包的快照，静态直出</co
 </ul>
 
 <h2>二、对方需要提供什么</h2>
-<p>以下逐项交付后，我方更新状态并验证。Token 本身不写进本页、不进聊天明文，走安全渠道单独交付。</p>
+<p>以下逐项交付后，我方更新状态并验证。统一 token 见上方热备通道节；本页已加 token 访问控制，token 不进聊天明文。</p>
 <div class="tblwrap"><table>
 <tr><th>事项</th><th>要求</th><th>状态</th></tr>
-<tr><td>同步接口 base URL</td><td>形如 <code>https://&lt;域名&gt;:&lt;高端口&gt;/sync/</code>，清单与包路径按上节契约</td><td><span class="badge b-wait">待提供</span></td></tr>
-<tr><td>鉴权方式与 token 交付</td><td>Bearer 长 token 或 mTLS 证书，经安全渠道交付，不进网页与聊天明文</td><td><span class="badge b-wait">待提供</span></td></tr>
-<tr><td>健康检查端点</td><td>一个免鉴权或同鉴权的轻量端点，返回 200 即可，供我方探活</td><td><span class="badge b-wait">待提供</span></td></tr>
-<tr><td>部署完成的项目清单</td><td>每个项目的 slug 与各自访问 URL，与 manifest 中的 <code>project</code> 一一对应</td><td><span class="badge b-wait">待提供</span></td></tr>
-<tr><td>快照首次生成时间</td><td>第一份 manifest 与各项目包就绪的时间，我方据此安排首轮拉取验证</td><td><span class="badge b-wait">待提供</span></td></tr>
-<tr><td>代码同步方式与地址</td><td>git 仓库地址（或在我方既有 pys/html 仓的分支名），或只读代码接口 base URL；二选一，见第四节</td><td><span class="badge b-wait">待提供</span></td></tr>
+<tr><td>同步接口 base URL</td><td>形如 <code>https://&lt;域名&gt;/sync/</code>（现行 443，高端口可选），清单与包路径按上节契约</td><td><span class="badge b-wait">已提供：https://101.43.84.79/sync/（443，2026-12-13 实测）</span></td></tr>
+<tr><td>鉴权方式与 token 交付</td><td>Bearer 长 token 或 mTLS 证书，经安全渠道交付，不进网页与聊天明文</td><td><span class="badge b-wait">已提供：统一 token Bearer，本页热备节（页面已加访问控制）</span></td></tr>
+<tr><td>健康检查端点</td><td>一个免鉴权或同鉴权的轻量端点，返回 200 即可，供我方探活</td><td><span class="badge b-wait">已提供：GET /sync/health，实测 200</span></td></tr>
+<tr><td>部署完成的项目清单</td><td>每个项目的 slug 与各自访问 URL，与 manifest 中的 <code>project</code> 一一对应</td><td><span class="badge b-wait">已提供：manifest 15 个项目（2026-12-13）</span></td></tr>
+<tr><td>快照首次生成时间</td><td>第一份 manifest 与各项目包就绪的时间，我方据此安排首轮拉取验证</td><td><span class="badge b-wait">已生成：2026-12-13 11:43 首份清单与快照包</span></td></tr>
+<tr><td>代码同步方式与地址</td><td>git 仓库地址（或在我方既有 pys/html 仓的分支名），或只读代码接口 base URL；二选一，见第四节</td><td><span class="badge b-wait">已提供：只读代码接口 /sync/code/manifest.json，实测 11 个项目</span></td></tr>
 </table></div>
 
 <h2>三、我方拉取（shoc/debi）</h2>
@@ -277,7 +277,7 @@ GET /sync/blobs/{project}.tar.zst  # 按项目分包的快照，静态直出</co
 <p><strong>备选只读接口：</strong>与数据接口同形态、路径分开，静态直出、仅 GET/HEAD、同鉴权：</p>
 <pre><code>GET /sync/code/manifest.json            # 代码清单
 GET /sync/code/blobs/{project}.tar.zst  # 按项目分包的代码快照</code></pre>
-<p>代码清单为 JSON 数组，每项一个项目，字段：<code>project</code>（slug）、<code>version</code>（版本号或 commit hash）、<code>file</code>（包文件名）、<code>size</code>、<code>mtime</code>（ISO 8601 带时区）、<code>sha256</code>。与数据 manifest 分开维护、互不引用。</p>
+<p>代码清单为 JSON 数组（2026-12-13 实测 11 个项目，与数据 manifest 的对象格式不同，以实测为准） <code>{"generated_at": "...", "projects": [{...}, ...]}</code>，projects 数组每项一个项目，字段：<code>project</code>（slug）、<code>version</code>（版本号或 commit hash）、<code>file</code>（包文件名）、<code>size</code>、<code>mtime</code>（ISO 8601 带时区）、<code>sha256</code>。与数据 manifest 分开维护、互不引用。</p>
 
 <h3>代码包边界</h3>
 <ul>
@@ -305,6 +305,30 @@ GET /sync/code/blobs/{project}.tar.zst  # 按项目分包的代码快照</code><
 </table></div>
 <p class="note">bookcompanion 数据量较大且依赖海外模型 API 网关，本轮不打包，后续单独评估。</p>
 
-<footer>本页为接口规格与交付状态的唯一维护处；状态变更（待提供 → 已提供 → 已验证）由我方更新。最后更新：2026-12-12。</footer>
+<footer>本页为接口规格与交付状态的唯一维护处；状态变更（待提供 → 已提供 → 已验证）由我方更新。最后更新：2026-12-13（接口逐项实测核对）。</footer>
+
+<h2>接口实测核对（2026-12-13）</h2>
+<div class="card">
+<table>
+<tr><th>接口</th><th>实测</th><th>结论</th></tr>
+<tr><td>shoc GET /vidlib-api/cn/manifest.json</td><td>?t= / Bearer / X-Cn-Token 均 200（3 包）；无 token 与错 token 404</td><td>与规格一致</td></tr>
+<tr><td>shoc GET|HEAD /vidlib-api/cn/pack/{key}.zip</td><td>HEAD 200，Range 206 + Content-Range；错 key 404</td><td>一致</td></tr>
+<tr><td>shoc GET /vidlib-api/cn/health、POST /verify</td><td>health 带 token 200、无 token 404；verify 对 200、错 401</td><td>一致</td></tr>
+<tr><td>tx GET /vidlib/health</td><td>200，3/3 包，batch 与 shoc 一致，带 Timing-Allow-Origin</td><td>一致，测速头已补</td></tr>
+<tr><td>tx POST /vidlib/play</td><td>Range 206，错 token 401，坏成员 404，CORS 反射 zin7.de 子域</td><td>一致</td></tr>
+<tr><td>tx GET /sync/health</td><td>200，body 为 ok</td><td>一致</td></tr>
+<tr><td>tx GET /sync/manifest.json</td><td>统一 token Bearer 200，对象格式，15 项目；无/错 token 401；?token= 401；POST 403</td><td>已接通，旧兼容已删</td></tr>
+<tr><td>tx GET|HEAD /sync/blobs/{file}</td><td>HEAD 200，Range 206，无 token 401</td><td>一致</td></tr>
+<tr><td>tx GET /sync/code/manifest.json</td><td>Bearer 200，JSON 数组 11 项目</td><td>与数据 manifest 对象格式不同，规格已按实测标注</td></tr>
+<tr><td>magnet</td><td>tx /magnet/ 为导航登录页；数据面现仍 hwd</td><td>缺口：tx magnet 未部署</td></tr>
+</table>
+<h3>遗留清单</h3>
+<ul>
+<li>health 与 exercise 快照包大小与 sha256 相同，待 tx 核对打包内容。</li>
+<li>shoc 热备今晚 02:30 首轮定时拉取，明早核结果。</li>
+<li>tx magnet 部署后补接口规格；git edge/* 护栏待 tx 建仓。</li>
+<li>GitHub 三仓 main 分支保护待管理员开启。</li>
+</ul>
+</div>
 </main>
-</main></body></html>
+</main><section id="rotation-20261213"><h2>统一 token 轮换（2026-12-13）</h2><p>新统一 token 已生效，旧 token 过渡期双认；tx 更新配置认新 token 后通知 shoc 吊销旧值。规格：shoc 控制面（目录/标记/选包/签发）、tx 数据面只缓存加速；清单与下载走 shoc /vidlib-api/cn/*，播放 POST tx /vidlib/play（token 进请求体、Range 进请求头），热备 GET tx /sync/manifest.json（Authorization: Bearer 新 token）；失败回退 shoc。</p><p>可复制完整链接（带新 token，打开即对接）：<br><code>https://html.shoc.zin7.de/site/tx-edge/?token=rPrH1Lwn0Abs0AMTRM1iI_8qNGp7F9ubZLmP6PMuPgo</code></p></section></body></html>
