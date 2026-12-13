@@ -483,103 +483,7 @@
             .vcard-full { padding: 16px 18px; }
             .hero-stats { grid-template-columns: 1fr; }
         }
-    
-:root {
-  color-scheme: light dark;
-  --bg: #f6f5f2;
-  --bg-warm: #efede8;
-  --surface: #ffffff;
-  --surface-raised: #ffffff;
-  --surface-elevated: #f3f1ec;
-  --border: #dcd8cf;
-  --border-light: #e6e2d9;
-  --accent: #a66b14;
-  --accent-dim: rgba(166, 107, 20, 0.08);
-  --accent-glow: rgba(166, 107, 20, 0.16);
-  --text-primary: #1c1a17;
-  --text-secondary: #4a4640;
-  --text-muted: #666057;
-  --text-bright: #12100e;
-  --sum-bg: #fbf4e6;
-  --sum-acc: #a66b14;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0a0d14;
-    --bg-warm: #0e1118;
-    --surface: #131822;
-    --surface-raised: #171d29;
-    --surface-elevated: #1e2636;
-    --border: #263042;
-    --border-light: #303c52;
-    --accent: #e0af58;
-    --text-primary: #ece8e0;
-    --text-secondary: #aeb5c4;
-    --text-muted: #8b94a6;
-    --text-bright: #f8f4ec;
-    --sum-bg: #261e12;
-    --sum-acc: #e0af58;
-  }
-}
-.hero-eyebrow, .hero h1, .hero-subtitle, .hero-stats { opacity: 1 !important; animation: none !important; }
-.nav-bar, .sticky-nav, nav { overflow-x: auto; max-width: 100%; }
-.nav-link { white-space: nowrap; padding: 8px 12px !important; }
-@media (max-width: 640px) {
-  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .container { padding-left: 14px !important; padding-right: 14px !important; }
-}
-
-.nw { white-space: nowrap; }
-.sum-card {
-  background: var(--sum-bg, rgba(180, 83, 9, 0.08));
-  border: 1px solid var(--sum-bd, rgba(127, 127, 127, 0.25));
-  border-left: 4px solid var(--sum-acc, #b45309);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin: 16px 0 22px;
-}
-.sum-title {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--sum-acc, #b45309);
-  margin-bottom: 8px;
-  letter-spacing: 0.02em;
-}
-.sum-item {
-  font-size: 15.5px !important;
-  line-height: 1.65 !important;
-  font-weight: 600;
-  padding: 3px 0 3px 16px;
-  position: relative;
-}
-.sum-item::before {
-  content: "•";
-  position: absolute;
-  left: 2px;
-  color: var(--sum-acc, #b45309);
-  font-weight: 900;
-}
-html, body { max-width: 100%; overflow-wrap: break-word; }
-body { font-size: 16px !important; line-height: 1.68 !important; }
-p, li { font-size: 15.5px !important; line-height: 1.68 !important; }
-button, a[href], select, summary, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="button"], .tab {
-  min-height: 44px !important;
-  min-width: 44px !important;
-}
-a[href] { display: inline-flex; align-items: center; }
-input[type="checkbox"], input[type="radio"] {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  flex-shrink: 0 !important;
-}
-svg, img, canvas, pre { max-width: 100%; }
-@media (max-width: 640px) {
-  table { display: block; overflow-x: auto; max-width: 100%; }
-}
-
-</style>
+    </style>
 </head>
 <body>
 
@@ -589,15 +493,9 @@ svg, img, canvas, pre { max-width: 100%; }
             <div class="hero-eyebrow">Deep Research Report &mdash; 2026</div>
             <h1>10万元级汽车<em>全生命周期价值</em>与使用体验深度研究报告</h1>
             <p class="hero-subtitle">
-                核心结论：<span class="nw">10万元</span>内自主新能源新车凭极低能耗重塑市场，并直接击穿合资二手车残值；下文从全周期成本、驾乘、调性与交易风险四维交叉研判。
+                新车市场的价格坍塌与价值重构，正在产生强烈的二阶效应——二手车市场资产价格的剧烈波动。本报告从全生命周期成本、驾驶体验、品牌调性及深层风险四个维度，对10万元以内极具代表性的新车与二手车展开交叉分析。
             </p>
-            <div class="sum-card">
-  <div class="sum-title">先看要点</div>
-  <div class="sum-item">落地≤<span class="nw">10万</span>区间，自主新能源凭低能耗确立绝对优势。</div>
-  <div class="sum-item">插混新车月均TCO低至<span class="nw">700–900</span>，显著省于燃油车。</div>
-  <div class="sum-item">新车降价剧烈冲击二手残值，购二手车须严防调表事故。</div>
-</div>
-<div class="hero-stats">
+            <div class="hero-stats">
                 <div class="h-stat">
                     <span class="h-stat-label">价格带定义</span>
                     <div class="h-stat-value">≤10万</div>
@@ -936,7 +834,7 @@ svg, img, canvas, pre { max-width: 100%; }
                         <div style="padding: 0 28px 20px;">
                             <div class="vcard-cost-bar">
                                 <div class="cost-row">
-                                    <span class="cost-label">年均燃油费（2 万 km · 92# · <span class="nw">8 元</span>/L）</span>
+                                    <span class="cost-label">年均燃油费（2 万 km · 92# · ¥8/L）</span>
                                     <span class="cost-value">~11,680</span>
                                 </div>
                                 <div class="cost-row">
@@ -1164,19 +1062,19 @@ svg, img, canvas, pre { max-width: 100%; }
                 <div class="platform-grid reveal">
                     <div class="platform-card">
                         <div class="platform-name">查博士</div>
-                        <div class="platform-price"><span class="nw">399 元</span>–599</div>
+                        <div class="platform-price">¥399–599</div>
                         <p class="platform-pro">AI 视觉诊断（5 分钟外观检测，准确率 98%）；90 天原价回购兜底；全国 200+ 城市覆盖</p>
                         <p class="platform-con">三四线及县城覆盖极差，响应 48h；曾发生不同网点定级标准争议</p>
                     </div>
                     <div class="platform-card">
                         <div class="platform-name">检车家</div>
-                        <div class="platform-price"><span class="nw">599 元</span>–899</div>
+                        <div class="platform-price">¥599–899</div>
                         <p class="platform-pro">深度依赖人工资深经验（江浙沪技师平均从业 8 年+）；调表车识别能力行业顶尖</p>
                         <p class="platform-con">收费偏高；无原价回购承诺，仅提供报告终身追溯；西北/西南网点不足</p>
                     </div>
                     <div class="platform-card">
                         <div class="platform-name">车明鉴</div>
-                        <div class="platform-price"><span class="nw">499 元</span></div>
+                        <div class="platform-price">¥499</div>
                         <p class="platform-pro">新能源二手车专项检测能力；三电系统深度检测，电池衰减误差 ≤5%；支持错检回购</p>
                         <p class="platform-con">线上预约+合作师傅模式，基层检测师水平参差不齐</p>
                     </div>
